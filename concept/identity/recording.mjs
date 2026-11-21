@@ -5,6 +5,7 @@ import { near, pathTopics, view, mapToView, focalLength, project } from "./recor
 
 const canvas = document.querySelector(".scan");
 const button = document.querySelector(".pause");
+const playLabel = button.textContent;
 const status = document.querySelector(".scan-status");
 const seek = document.querySelector("[data-replay-seek]");
 const time = document.querySelector("[data-replay-time]");
@@ -293,14 +294,18 @@ function resize() {
   draw();
 }
 
-function stop(label) {
+function pause(label) {
   playing = false;
-  seekRevision++;
-  if (buffering) status.textContent = "";
-  buffering = false;
   button.textContent = label;
   cancelAnimationFrame(animation);
   animation = 0;
+}
+
+function stop(label) {
+  pause(label);
+  seekRevision++;
+  if (buffering) status.textContent = "";
+  buffering = false;
 }
 
 function tick(now) {
@@ -371,11 +376,14 @@ let scrollInput = false;
 let scrollLoading = false;
 
 function loadScrollRecording() {
+  if (download) return download;
   const current = selection;
   scrollLoading = true;
-  requestRecording().then(() => {
+  const pending = requestRecording();
+  pending.then(() => {
     if (selection === current) scrollLoading = false;
   });
+  return pending;
 }
 
 function cancelScrollRecording() {
@@ -389,6 +397,8 @@ function cancelScrollRecording() {
   points = undefined;
   status.textContent = "";
   button.disabled = false;
+  button.hidden = false;
+  button.textContent = scrollEnabled() ? playLabel.replace("Play", "Load") : playLabel;
 }
 
 function queueScrollFrame() {
@@ -407,7 +417,10 @@ function drawScrollFrame() {
   lastScrollY = scrollY;
   // Scroll events also fire for fragment links and automatic scroll restoration.
   if (scrolledDown && rect.top < 0 && rect.bottom >= heroHeight &&
-      !document.hidden && !download && !loadFailed) loadScrollRecording();
+      !document.hidden && !download && !loadFailed) {
+    button.hidden = true;
+    loadScrollRecording();
+  }
   if (rect.bottom <= 0 || rect.top > 0 || !recording || !loadedBytes) return;
 
   const travel = rect.height - heroHeight;
@@ -437,7 +450,9 @@ function updateScrollMode() {
   scrollInput = false;
   scrollStory.toggleAttribute("data-scroll-ready", enabled);
   if (scrollHint) scrollHint.hidden = !enabled;
-  button.hidden = enabled && !loadFailed;
+  button.hidden = enabled && Boolean(download) && !loadFailed;
+  if (!download && !loadFailed)
+    button.textContent = enabled ? playLabel.replace("Play", "Load") : playLabel;
   if (enabled) {
     if (playing) stop("Resume recording");
     queueScrollFrame();
@@ -446,11 +461,12 @@ function updateScrollMode() {
 
 button.addEventListener("click", async () => {
   if (playing) {
-    stop("Resume recording");
+    pause("Resume recording");
     return;
   }
   const { signal } = selection;
-  if (!await requestRecording() || signal.aborted) return;
+  const pending = scrollEnabled() ? loadScrollRecording() : requestRecording();
+  if (!await pending || signal.aborted) return;
   if (scrollEnabled()) {
     button.hidden = true;
     queueScrollFrame();
