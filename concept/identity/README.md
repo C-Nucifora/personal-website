@@ -17,15 +17,19 @@ JavaScript. Serve recorded playback over HTTP with the headers below.
 
 `site.html` and `site.css` hold the homepage and portfolio styles.
 `content.js` supplies the portfolio copy and data. `views.js` renders the
-pages. The hero styles and timeline renderer are shared with the earlier
-Sweep and Channels studies. Run `npm run build:identity` for local copies of
-those studies under `dist/identity/`.
+pages. `hero.css` styles the LiDAR hero, and `channels.js` and `channels.css`
+hold the timeline interactions and styles.
 
 ## Links
 
-- Sweep: `#work-<id>` opens that project row. Each project page links back there.
-- Portfolio: `#<id>` jumps to a project entry. Each project page links back to its entry in Selected work or Other projects.
-- Channels: `#<id>` selects that project tab, and `#YYYY-MM` (for example `#2025-06`) sets the timeline month. Moving the cursor or choosing a project updates the shared link without adding a history entry. The range input takes arrow keys, Page Up and Down, Home and End. Pressing or dragging on the chart also moves it. The Zoom slider changes the visible span. Drag the highlighted window in Timeline overview, or scroll sideways over the plot, to pan. Shift-scroll also pans and Alt-scroll zooms around the pointer. Fit restores the full span. Compact reduces track heights and Channels sets which tracks and readout groups are visible.
+- `#<id>` jumps to a project in Selected work or Other projects.
+- `#YYYY-MM` sets the timeline month. Moving the cursor updates the link without
+  adding a history entry. The range input takes arrow keys, Page Up and Down,
+  Home and End. You can also tap or drag the chart.
+- Zoom changes the visible span. Drag the overview window or scroll sideways
+  to pan. Shift-scroll pans and Alt-scroll zooms around the pointer. Fit shows
+  the full span. Compact reduces track height. Channels controls which tracks
+  and readout groups are visible.
 
 ## Edit the timeline and featured projects
 
@@ -44,13 +48,11 @@ use GitHub repository creation dates.
 Point the build at the verified Foxglove export:
 
 ```sh
-SWEEP_RECORDING_DIR=/home/christian/Downloads/personal-site-lidar npm run build:identity -- sweep
 SWEEP_RECORDING_DIR=/home/christian/Downloads/personal-site-lidar npm run build:site
 ```
 
 The build copies `manifest.json`, `lidar.bin.br`, `paths.json.gz` and
-`decode.mjs` to `recording/` in each site that has the hero
-(`dist/` for the portfolio). If `cones.json.gz`
+`decode.mjs` to `dist/recording/`. If `cones.json.gz`
 is present, the build checks its timestamps against the cloud manifest and
 copies it alongside the other assets. The source export stays outside Git.
 
@@ -81,8 +83,7 @@ For browsers that omit Brotli from `Accept-Encoding`, the preview server can
 transcode a cloud response to gzip, or mark a decoded response with
 `Content-Encoding: identity`. Vary the response on `Accept-Encoding`.
 
-Serve `.mjs` as `text/javascript`. Opening the build directly from disk shows
-the static content and recorded still.
+Serve `.mjs` as `text/javascript`. Use an HTTP server to preview the whole site locally.
 
 The homepage clip retains all 210 frames and 9,526,675 XYZ samples from the
 September 30, 2026 clip. Timed playback uses the original timestamp
@@ -106,8 +107,7 @@ omitted from runs with measured markers.
 Put each verified export in `$SWEEP_RECORDING_DIR/runs/<id>/`. Add an entry
 to `$SWEEP_RECORDING_DIR/runs.json`, an array of objects with an `id`,
 `title` and `description`. The build adds a slide to the UQ Racing carousel
-and a standalone page at `lidar-<id>.html`. The older `lidar.html` URL also
-opens the UQ Racing carousel.
+and a standalone page at `lidar-<id>.html`.
 
 Each run uses the same `manifest.json` format and shared decoder. For
 segmented exports, replace the manifest's `data` field with `chunks`, an
@@ -124,7 +124,6 @@ Vercel passes `--require-recordings` so a hosted build fails if the recording
 source, run catalog, or any of Trackdrive, Skidpad and EBS is missing.
 It checks planner-path data and stream-checks each LiDAR file against its
 frame index before writing the site.
-Previous `/combined/` links redirect to their root-level equivalents.
 `vercel.json` sets Brotli and gzip response headers for recordings and
 disables automatic Git deployments until launch. Browsers fetch compressed
 chunks on demand.
@@ -156,22 +155,9 @@ use the standard width. The hero name uses Barlow Condensed ExtraBold. Code uses
 the system monospace. The three Latin WOFF2 files come from Google Fonts and
 are served locally with the SIL Open Font License.
 
-The standalone prototypes use the scales below.
-
-| Token       | Sweep (Bricolage Grotesque)         | Channels (Archivo)                                |
-| ----------- | ----------------------------------- | ------------------------------------------------- |
-| `--small`   | 0.875rem: captions, dates, facts    | 0.875rem: notes, facts, stages                    |
-| `--body`    | 1.0625rem: text, nav, headings      | 1.0625rem: text, nav, headings                    |
-| `--heading` | 1.375 to 1.75rem: lede, rows, email | 1.5 to 2.25rem: project name, month, email |
-| `--display` | 3.1 to 9.5rem: the name             | 2.375 to 5.25rem: the name                        |
-
-Channels also has `--label` (14 SVG units) for every chart label.
-
-Weights: Sweep uses 400 and 650, plus 720 for the name. Channels uses 400, 650 and 800. Widths: Sweep sets the name at `wdth` 76 and project names and email at 80. Channels uses 125% for the name, project names and email, and 72% for labels, nav and readouts.
-
 ## Content and claims
 
-`content.js` adapts `../rack/software-content.js`, `../rack/experience-content.js` and `../rack/sources/software-sources.json`. Dates come from the August 2026 LinkedIn snapshot. Roles listed as current then are shown as current as of that snapshot, and Channels dashes them after August 2026.
+`content.js` adapts `../rack/software-content.js`, `../rack/experience-content.js` and `../rack/sources/software-sources.json`. Dates come from the August 2026 LinkedIn snapshot. Roles listed as current then are shown as current as of that snapshot, and the timeline dashes them after August 2026.
 
 - M1 Toolchain and Islet credit co-development with Ned Lane. M1 is described as independent community work with no MoTeC affiliation.
 - UQ Racing is described as a team contribution to perception and electrical work. The experience text describes team contributions.
@@ -180,16 +166,9 @@ Weights: Sweep uses 400 and 650, plus 720 for the name. Channels uses 400, 650 a
 - Project pages reuse the same content. They add no copy beyond navigation labels.
 - `personal-website` (the rack itself) and the reserved hardware placeholder are left out on purpose.
 
-## Palettes
-
-**Sweep.** Petrol `#0b1f2a` scan field, mist `#edf1ee` reading ground, ink `#0f2430`, slate `#536873`, and Formula Student cone colours: blue `#3d8bff` for the left edge, yellow `#ffd43b` for the right. The scan is the only ambient motion. Project rows deep-link as `#work-<id>`.
-
-**Channels.** Cool paper `#eef3f6`, grid `#cbd8e1`, ink `#132033`, plus one colour per channel: school `#7a5cc2`, study `#1f5fd6`, work `#0e9f75` and team `#e5452f`. Projects use an ARIA tab list and deep-link as `#<id>`. Choosing a project runs a signal once along its chain.
-
 ## Behaviour and checks
 
 - Responsive from 320 px upward with no horizontal overflow, checked at 320, 390 and 1440 px in headless Chromium.
 - Visible focus styles and a skip link on every page.
-- `prefers-reduced-motion`: The simulated Sweep draws a still and hides its pause control. Recorded Sweep starts on Play. Channels skips the signal animation, and smooth scrolling is off.
-- Sweep pauses playback while its hero is off screen or paused.
-- The portfolio uses Sweep's type and colours inside the hero and Channels' below it.
+- With reduced motion, the simulation draws a still, recorded playback starts on Play, and smooth scrolling is off.
+- The hero pauses playback offscreen.

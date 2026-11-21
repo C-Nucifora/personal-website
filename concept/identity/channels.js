@@ -1,12 +1,7 @@
-// Channels: the timeline cursor and the project viewer. Markup comes from
-// views.js, either pre-rendered by the build or mounted here in the preview.
-// The portfolio uses the timeline with featured project milestones and static work links.
+// Timeline interactions for the portfolio.
 (function () {
-  const view = document.body.dataset.view === "site" ? CNViews.site : null;
-  const pages = !document.querySelector("[data-preview-only]");
-  const CN = view ? view.content(window.CN, { pages }) : window.CN;
   const V = CNViews.channels;
-  CNViews.mount((view || V).slots(window.CN, { pages }));
+  const CN = CNViews.site.content(window.CN);
   const slot = (name) => document.querySelector(`[data-slot="${name}"]`);
 
   // Timeline ----------------------------------------------------------------
@@ -202,86 +197,17 @@
     if (chart.clientWidth !== geometry.W) drawChart();
   }).observe(chart);
 
-  // Project viewer (tabs) -------------------------------------------------
-  // Without JavaScript the tabs are links to project pages and every panel shows.
-
-  const tabs = slot("tabs");
-  const tabList = [...(tabs?.querySelectorAll(".tab") || [])];
-  const panelList = [...(slot("panels")?.querySelectorAll(".panel") || [])];
-  tabs?.setAttribute("role", "tablist");
-  tabs?.setAttribute("aria-orientation", "vertical");
-
-  tabList.forEach((tab, i) => {
-    const panel = panelList[i];
-    tab.setAttribute("role", "tab");
-    tab.setAttribute("aria-controls", panel.id);
-    panel.setAttribute("role", "tabpanel");
-    panel.setAttribute("aria-labelledby", tab.id);
-    panel.tabIndex = 0;
-    tab.addEventListener("click", (e) => {
-      e.preventDefault();
-      select(i, true);
-    });
-  });
-
-  function select(i, focus) {
-    tabList.forEach((t, k) => {
-      const on = k === i;
-      t.setAttribute("aria-selected", String(on));
-      t.tabIndex = on ? 0 : -1;
-      panelList[k].hidden = !on;
-      panelList[k].classList.remove("run");
-    });
-    void panelList[i].offsetWidth; // restart the one-off signal animation
-    panelList[i].classList.add("run");
-    if (focus) {
-      const tab = tabList[i];
-      tab.focus();
-      history.replaceState(null, "", `#${tab.id.slice(4)}`);
-    }
-  }
-
-  tabs?.addEventListener("keydown", (e) => {
-    const i = tabList.indexOf(document.activeElement);
-    if (i < 0) return;
-    const keys = {
-      ArrowDown: i + 1,
-      ArrowRight: i + 1,
-      ArrowUp: i - 1,
-      ArrowLeft: i - 1,
-      Home: 0,
-      End: tabList.length - 1,
-    };
-    if (e.key === " ") {
-      e.preventDefault();
-      select(i, true);
-      return;
-    }
-    if (!(e.key in keys)) return;
-    e.preventDefault();
-    select((keys[e.key] + tabList.length) % tabList.length, true);
-  });
-
   function fromHash(scroll) {
     const month = /^#(\d{4})-(\d{2})$/.exec(location.hash);
     if (month) {
       const monthNumber = Number(month[2]);
       const m = V.index(Number(month[1]), monthNumber);
       if (monthNumber < 1 || monthNumber > 12 || m < 0 || m >= V.TOTAL)
-        return false;
+        return;
       setMonth(m, false);
       if (scroll) document.getElementById("log").scrollIntoView();
-      return false;
     }
-    const i = tabList.findIndex((t) =>
-      location.hash === `#${t.id}` || location.hash === `#${t.id.slice(4)}`,
-    );
-    if (i >= 0) {
-      select(i, false);
-      if (scroll) document.getElementById("work").scrollIntoView();
-    }
-    return i >= 0;
   }
   window.addEventListener("hashchange", () => fromHash(true));
-  if (!fromHash(true) && tabList.length) select(0, false);
+  fromHash(true);
 })();

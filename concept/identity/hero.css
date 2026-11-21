@@ -1,24 +1,12 @@
-/* Sweep hero: the scan field, name, lede and caption. Sweep and the portfolio both use it, so every rule is scoped to .hero and the hero keeps
-   Sweep's type and colours on either page. The page supplies --gutter. */
-
-@font-face {
-  font-family: "Bricolage Grotesque";
-  src: url("fonts/bricolage-grotesque-var.woff2") format("woff2");
-  font-weight: 200 800;
-  font-stretch: 75% 100%;
-  font-display: swap;
-}
+/* The LiDAR hero, name, introduction and caption. */
 
 .hero {
-  /* Sweep's scale; sweep.css repeats --small, --heading and --bold for the
-     reading page. */
   --petrol: #0b1f2a;
   --cone-yellow: #ffd43b;
   --small: 0.875rem;
   --heading: clamp(1.375rem, 2.4vw, 1.75rem);
   --display: clamp(3.1rem, 10.5vw, 9.5rem);
   --bold: 650;
-  font-family: "Bricolage Grotesque", system-ui, sans-serif;
   font-optical-sizing: auto;
   font-variation-settings: "wdth" 100;
   -webkit-font-smoothing: antialiased;
@@ -151,21 +139,6 @@
 }
 .hero .scan-status:not(:empty) {
   margin-bottom: 8px;
-}
-
-/* Sweep project pages reuse the bar and name without the scan. */
-.hero-page {
-  min-height: 0;
-  grid-template-rows: auto auto;
-}
-.hero-page::after {
-  content: none;
-}
-.hero-page .hero-text {
-  padding-block: clamp(48px, 9vw, 128px) clamp(32px, 5vw, 64px);
-}
-.hero-page h1 {
-  overflow-wrap: break-word;
 }
 
 @media (max-width: 420px) {

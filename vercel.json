@@ -75,22 +75,5 @@
   ],
   "git": {
     "deploymentEnabled": false
-  },
-  "redirects": [
-    {
-      "source": "/combined",
-      "destination": "/",
-      "permanent": true
-    },
-    {
-      "source": "/combined/",
-      "destination": "/",
-      "permanent": true
-    },
-    {
-      "source": "/combined/:path+",
-      "destination": "/:path+",
-      "permanent": true
-    }
-  ]
+  }
 }

@@ -16,7 +16,7 @@
       document.documentElement.classList.add("js");
     </script>
   </head>
-  <body data-view="site">
+  <body>
     <a class="skip" href="#main">Skip to content</a>
 
     <div class="scan-story" id="top" data-slot="hero"></div>
@@ -58,15 +58,8 @@
 
     <footer class="foot">
       <p data-slot="signature"></p>
-      <p data-preview-only><a href="index.html">All directions</a></p>
     </footer>
 
-    <noscript data-preview-only
-      ><p class="noscript">
-        This preview renders its content with JavaScript. Run
-        <code>npm run build:site</code> for static pages.
-      </p></noscript
-    >
     <script src="content.js"></script>
     <script src="views.js"></script>
     <script src="channels.js"></script>

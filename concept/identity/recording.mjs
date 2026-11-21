@@ -1,4 +1,4 @@
-// Sweep playback. Clouds stay in laser_link. Recorded map paths use the
+// LiDAR playback. Clouds stay in laser_link. Recorded map paths use the
 // inverse of each frame's mapFromLaser transform before camera projection.
 import { decodeFrame } from "./recording/decode.mjs";
 import { near, pathTopics, view, mapToView, focalLength, project } from "./recording-camera.mjs";
@@ -360,7 +360,7 @@ function requestRecording() {
     return true;
   }).catch((error) => {
     if (signal.aborted) return false;
-    console.warn("Sweep playback:", error);
+    console.warn("LiDAR playback:", error);
     download = undefined;
     loadFailed = true;
     status.textContent = "Recording unavailable. Try again over HTTP in a current browser.";

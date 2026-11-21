@@ -48,14 +48,6 @@ async function fetchRecordings(directory) {
   if (failed) throw failed.reason;
 }
 
-function build(script, ...args) {
-  execFileSync(process.execPath, [`scripts/${script}.mjs`, ...args], {
-    cwd: root,
-    env,
-    stdio: "inherit",
-  });
-}
-
 let temporary;
 try {
   if (!prefix && (env.SWEEP_RECORDING_BLOB_PREFIX != null || env.SWEEP_RECORDING_BLOB_TOKEN != null))
@@ -71,7 +63,7 @@ try {
     await fetchRecordings(temporary);
     env.SWEEP_RECORDING_DIR = temporary;
   }
-  build("build-identity", "site", "--root");
+  execFileSync(process.execPath, ["scripts/build-identity.mjs"], { cwd: root, env, stdio: "inherit" });
 } finally {
   if (temporary) await rm(temporary, { recursive: true, force: true });
 }

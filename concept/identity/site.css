@@ -80,7 +80,7 @@
   color: #dfe8f2;
 }
 
-/* Align Sweep's lettering with the Channels reading column. */
+/* Align the LiDAR hero with the reading column. */
 .hero {
   --gutter: max(var(--pad), calc((100% - var(--page)) / 2 + var(--pad)));
   --bold: inherit;
