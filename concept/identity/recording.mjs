@@ -6,6 +6,7 @@ import { near, pathTopics, view, mapToView, focalLength, project } from "./recor
 const canvas = document.querySelector(".scan");
 const button = document.querySelector(".pause");
 const playLabel = button.textContent;
+const loadLabel = playLabel.replace("Play", "Load");
 const status = document.querySelector(".scan-status");
 const seek = document.querySelector("[data-replay-seek]");
 const time = document.querySelector("[data-replay-time]");
@@ -398,7 +399,7 @@ function cancelScrollRecording() {
   status.textContent = "";
   button.disabled = false;
   button.hidden = false;
-  button.textContent = scrollEnabled() ? playLabel.replace("Play", "Load") : playLabel;
+  button.textContent = scrollEnabled() ? loadLabel : playLabel;
 }
 
 function queueScrollFrame() {
@@ -451,8 +452,8 @@ function updateScrollMode() {
   scrollStory.toggleAttribute("data-scroll-ready", enabled);
   if (scrollHint) scrollHint.hidden = !enabled;
   button.hidden = enabled && Boolean(download) && !loadFailed;
-  if (!download && !loadFailed)
-    button.textContent = enabled ? playLabel.replace("Play", "Load") : playLabel;
+  if ((!download && !loadFailed) || (!enabled && button.textContent === loadLabel))
+    button.textContent = enabled ? loadLabel : playLabel;
   if (enabled) {
     if (playing) stop("Resume recording");
     queueScrollFrame();
