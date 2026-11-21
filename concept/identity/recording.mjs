@@ -352,6 +352,7 @@ function requestRecording() {
     recording = clip;
     button.disabled = false;
     status.textContent = "";
+    if (scrollStory) button.textContent = "Play recording";
     if (seek) {
       seek.max = String(recording.manifest.frames.length - 1);
       seek.closest("label").hidden = false;
@@ -452,7 +453,7 @@ function updateScrollMode() {
   scrollStory.toggleAttribute("data-scroll-ready", enabled);
   if (scrollHint) scrollHint.hidden = !enabled;
   button.hidden = enabled && Boolean(download) && !loadFailed;
-  if ((!download && !loadFailed) || (!enabled && button.textContent === loadLabel))
+  if (!download && !loadFailed)
     button.textContent = enabled ? loadLabel : playLabel;
   if (enabled) {
     if (playing) stop("Resume recording");
