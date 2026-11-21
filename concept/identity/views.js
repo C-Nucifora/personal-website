@@ -46,7 +46,6 @@
   const span = (x) =>
     `${month(x.start)} to ${x.end ? `${month(x.end)}${x.expectedEnd ? " (expected)" : ""}` : "present"}`;
   const repo = (p) => `https://github.com/C-Nucifora/${p.repo}`;
-  const page = (p) => `work/${p.id}.html`;
 
   function facts(p) {
     const list = [
@@ -254,14 +253,15 @@ ${body}
 
   function readoutEvent(event, snapshot) {
     const title = esc(event.title);
-    const name = event.projectId
-      ? `<a href="#${esc(event.projectId)}">${title}</a>`
-      : title;
+    const projectUrl = event.projectId && event.source?.url;
+    const name = projectUrl ? `<a href="${esc(projectUrl)}">${title}</a>` : title;
     const org = !event.org ? "" : event.pageHref
       ? ` <span><a href="${esc(event.pageHref)}">${esc(event.org)}</a></span>`
       : ` <span>${esc(event.org)}</span>`;
     let when = event.milestone ? month(event.start) : span(event);
-    if (event.source)
+    if (projectUrl)
+      when += ` · ${esc(event.source.label)}`;
+    else if (event.source)
       when += ` · <a href="${esc(event.source.url)}">${esc(event.source.label)}</a>`;
     else if (event.fromSnapshot && !event.end)
       when = `${month(event.start)} · Current as of ${esc(snapshot)}`;
@@ -413,7 +413,7 @@ ${body}
         selected: join(
           featured,
           (p) => `<li id="${esc(p.id)}">
-            <a class="project-brief" href="${esc(page(p))}">
+            <a class="project-brief" href="${esc(repo(p))}">
               <h3>${esc(p.name)}</h3>
               <p>${esc(p.what)}</p>
             </a>
@@ -422,8 +422,8 @@ ${body}
         others:
           join(
             CN.projects.filter((p) => !isFeatured(CN, p.id)),
-            (p) => other(p.name, page(p), p.id),
-          ) + join(CN.smaller, (s) => other(s.name, s.url)),
+            (p) => other(p.name, repo(p), p.id),
+          ) + join(CN.smaller, (s) => other(s.name, repo(s))),
         signature: esc(CN.person.name),
       };
     },

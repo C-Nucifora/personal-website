@@ -23,6 +23,8 @@ hold the timeline interactions and styles.
 ## Links
 
 - `#<id>` jumps to a project in Selected work or Other projects.
+- Project links on the homepage and timeline open GitHub. Write-ups are available
+  at `/work/<id>.html`.
 - `#YYYY-MM` sets the timeline month. Moving the cursor updates the link without
   adding a history entry. The range input takes arrow keys, Page Up and Down,
   Home and End. You can also tap or drag the chart.

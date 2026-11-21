@@ -354,19 +354,19 @@
   const smaller = [
     {
       name: "iOS Shortcuts",
-      url: at("iOS-Shortcuts", "f3237a5f54b19b2d165568579bd720b8bdb2739f"),
+      repo: "iOS-Shortcuts",
       kind: "Shortcuts",
       what: "Shortcuts kept as reviewable XML source, including a meal-nutrition entry flow into Apple Health.",
     },
     {
       name: "Instagram Unliker",
-      url: at("instagram-unliker", "7e87b20ec158bae40999373fb3310298946625fb"),
+      repo: "instagram-unliker",
       kind: "Script",
       what: "A resumable script with dry-run mode, built on an unofficial API.",
     },
     {
       name: "LeetCode",
-      url: at("leetcode", "8a1150a7561366e40f625856ebfc170e67d6a6b5"),
+      repo: "leetcode",
       kind: "Practice",
       what: "Practice solutions, mostly Python. Exercises, not a product.",
     },
