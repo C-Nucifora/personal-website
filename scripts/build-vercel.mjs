@@ -8,7 +8,8 @@ import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const env = { ...process.env };
-const prefix = env.SWEEP_RECORDING_BLOB_PREFIX?.replace(/\/+$/, "");
+const prefix = env.SWEEP_RECORDING_BLOB_PREFIX?.trim().replace(/\/+$/, "");
+const requireRecordings = process.argv.includes("--require-recordings");
 
 async function fetchRecordings(directory) {
   const token = env.SWEEP_RECORDING_BLOB_TOKEN;
@@ -51,6 +52,13 @@ function build(script, ...args) {
 
 let temporary;
 try {
+  if (!prefix && (env.SWEEP_RECORDING_BLOB_PREFIX != null || env.SWEEP_RECORDING_BLOB_TOKEN != null))
+    throw new Error("Set SWEEP_RECORDING_BLOB_PREFIX to a non-empty replay bundle path");
+  if (requireRecordings) {
+    if (!prefix && !env.SWEEP_RECORDING_DIR)
+      throw new Error("A recorded build requires SWEEP_RECORDING_BLOB_PREFIX or SWEEP_RECORDING_DIR");
+    env.SWEEP_REQUIRE_RECORDINGS = "1";
+  }
   if (prefix) {
     if (env.SWEEP_RECORDING_DIR) throw new Error("Choose a local directory or a private Blob replay bundle");
     temporary = await mkdtemp(path.join(os.tmpdir(), "portfolio-replays-"));

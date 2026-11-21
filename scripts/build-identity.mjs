@@ -3,7 +3,7 @@
 //   dist/identity/index.html (chooser, full build only)
 // Content comes from concept/identity/content.js, rendered by views.js (the same
 // templates the browser preview uses). The site release writes directly to dist/.
-import { access, copyFile, mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { access, copyFile, mkdir, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
@@ -279,20 +279,36 @@ if (recording) {
   scan.poster = await optionalFile(path.join(recording, "recording-poster.webp"));
   if (!target || target === "site") {
     const catalog = await optionalFile(path.join(recording, "runs.json"));
+    const requireRecordings = process.env.SWEEP_REQUIRE_RECORDINGS === "1";
+    const files = await readdir(path.join(recording, "runs"), { withFileTypes: true }).catch((error) => {
+      if (error.code !== "ENOENT") throw error;
+      return [];
+    });
+    const runFolders = files.filter((file) => file.isDirectory() || file.isSymbolicLink());
+    if (!catalog && (requireRecordings || runFolders.length))
+      throw new Error("The replay bundle is missing runs.json");
     const entries = catalog ? JSON.parse(catalog) : [];
+    if (catalog && (!Array.isArray(entries) || !entries.length))
+      throw new Error("runs.json must list at least one replay");
     const ids = new Set();
-    replays = await Promise.all(entries.map(async ({ id, title, description }) => {
+    for (const { id, title, description } of entries) {
       if (typeof id !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id) ||
           typeof title !== "string" || !title.trim() || typeof description !== "string" || ids.has(id))
         throw new Error(`Invalid LiDAR recording entry: ${id}`);
       ids.add(id);
-      return {
-        ...await readRecording(path.join(recording, "runs", id)),
-        assetPath: `recording/runs/${id}`,
-        href: `lidar-${id}.html`,
-        title, description,
-      };
-    }));
+    }
+    for (const folder of runFolders)
+      if (!ids.has(folder.name)) throw new Error(`runs.json does not list ${folder.name}`);
+    if (requireRecordings) {
+      const missing = ["trackdrive", "skidpad", "ebs"].filter((id) => !ids.has(id));
+      if (missing.length) throw new Error(`runs.json is missing required replays: ${missing.join(", ")}`);
+    }
+    replays = await Promise.all(entries.map(async ({ id, title, description }) => ({
+      ...await readRecording(path.join(recording, "runs", id)),
+      assetPath: `recording/runs/${id}`,
+      href: `lidar-${id}.html`,
+      title, description,
+    })));
     const trackdrive = replays.findIndex((replay) => replay.href === "lidar-trackdrive.html");
     if (trackdrive >= 0) {
       const [primary] = replays.splice(trackdrive, 1);

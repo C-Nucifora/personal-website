@@ -17,7 +17,8 @@ the encoding headers described in the [recording notes](concept/identity/README.
 
 ## Deployment
 
-Vercel runs `npm run build:vercel` and serves the portfolio at the domain root.
+Vercel runs `npm run build:vercel -- --require-recordings` and serves the
+portfolio at the domain root.
 The build can load a versioned replay bundle from private Blob storage.
 See the [Vercel setup](concept/identity/README.md#vercel) for the build variables.
 Git-triggered deployments are disabled until launch.

@@ -54,9 +54,11 @@ The build copies `manifest.json`, `lidar.bin.br`, `paths.json.gz` and
 is present, the build checks its timestamps against the cloud manifest and
 copies it alongside the other assets. The source export stays outside Git.
 
-The portfolio starts the roughly 80 MB download on the first scroll through the
-hero. The hero stays in view while scrolling scrubs through complete frames
-as they arrive. With reduced motion enabled, the hero uses a Play button.
+The portfolio starts the roughly 80 MB download when you scroll down into the
+hero. Following a link past the hero skips the download. The hero stays in view
+while scrolling scrubs through complete frames as they arrive, and unfinished
+downloads stop when the hero goes offscreen. With reduced motion enabled, the
+hero uses a Play button.
 The portfolio replays start on Play. The UQ Racing page
 (`uq-racing.html#recordings`) features an inline carousel that draws a
 recorded scan for the selected run in the active theme. The build
@@ -117,6 +119,8 @@ All data stays outside Git.
 ### Vercel
 
 `npm run build:vercel` writes the portfolio to `dist/` at the domain root.
+Vercel passes `--require-recordings` so a hosted build fails if the recording
+source, run catalog, or any of Trackdrive, Skidpad and EBS is missing.
 Previous `/combined/` links redirect to their root-level equivalents.
 `vercel.json` sets Brotli and gzip response headers for recordings and
 disables automatic Git deployments until launch. Browsers fetch compressed
@@ -135,10 +139,11 @@ Set `SWEEP_RECORDING_BLOB_PREFIX` to the release prefix and
 deployment environment. The build streams the assets into a temporary
 directory, validates them and includes the replays in the static output.
 Recording URLs use the same access settings as the site. Without a
-recording source the build displays the simulation.
+recording source a local build displays the simulation.
 
-Use `SWEEP_RECORDING_DIR` with the same build for a local check of the assets
-and routes before uploading.
+Use `SWEEP_RECORDING_DIR` with `npm run build:vercel -- --require-recordings`
+for a local check before uploading. CI exercises that build with a small
+synthetic bundle.
 
 ## Type scales
 
