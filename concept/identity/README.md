@@ -122,7 +122,8 @@ All data stays outside Git.
 `npm run build:vercel` writes the portfolio to `dist/` at the domain root.
 Vercel passes `--require-recordings` so a hosted build fails if the recording
 source, run catalog, or any of Trackdrive, Skidpad and EBS is missing.
-It stream-checks each LiDAR file against its frame index before writing the site.
+It checks planner-path data and stream-checks each LiDAR file against its
+frame index before writing the site.
 Previous `/combined/` links redirect to their root-level equivalents.
 `vercel.json` sets Brotli and gzip response headers for recordings and
 disables automatic Git deployments until launch. Browsers fetch compressed

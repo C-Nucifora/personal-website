@@ -128,6 +128,28 @@ function carryConeColours(observed, mapped) {
   });
 }
 
+async function readRecordedPaths(file) {
+  try {
+    const events = JSON.parse(gunzipSync(await readFile(file)));
+    if (!events || typeof events !== "object" || Array.isArray(events))
+      throw new Error("expected an object indexed by path topic");
+    for (const [topic] of pathTopics) {
+      const entries = events[topic];
+      if (entries == null) continue;
+      if (!Array.isArray(entries) || !entries.every((entry) => {
+        const poses = entry?.poses;
+        return poses == null || (Array.isArray(poses) && poses.every((pose) =>
+          Array.isArray(pose?.position) && pose.position.length === 3 &&
+          pose.position.every(Number.isFinite)));
+      }))
+        throw new Error(`invalid poses for ${topic}`);
+    }
+    return events;
+  } catch (error) {
+    throw new Error(`Invalid LiDAR paths ${file}: ${error.message}`, { cause: error });
+  }
+}
+
 async function readRecording(directory) {
   const manifest = JSON.parse(await readFile(path.join(directory, "manifest.json"), "utf8"));
   const cloudFiles = manifest.chunks ?? [manifest.data];
@@ -168,7 +190,8 @@ async function readRecording(directory) {
           let length = 0;
           for await (const bytes of stream) {
             length += bytes.length;
-            if (length > lengths[index]) break;
+            if (length > lengths[index])
+              throw new Error(`expected ${lengths[index]} decoded bytes, read at least ${length}`);
           }
           if (length !== lengths[index]) throw new Error(`expected ${lengths[index]} decoded bytes, read ${length}`);
         });
@@ -180,9 +203,10 @@ async function readRecording(directory) {
 
   const assets = ["manifest.json", ...cloudFiles];
   if (manifest.paths) assets.push(manifest.paths.data);
-  const [labels, measurements] = await Promise.all([
+  const [labels, measurements, events] = await Promise.all([
     optionalFile(path.join(directory, "cones.json.gz")),
     optionalFile(path.join(directory, "cones-observed.json.gz")),
+    manifest.paths && readRecordedPaths(path.join(directory, manifest.paths.data)),
   ]);
   const mapped = labels && parseCones(labels, manifest, directory);
   let cones = mapped;
@@ -212,6 +236,7 @@ async function readRecording(directory) {
     duration: manifest.durationSeconds,
     frameCount: manifest.frames.length,
     manifest,
+    events,
     coneFrames: cones?.frames,
     recorded: new Date(Number(BigInt(manifest.frames[0].timestampNs) / 1000000n)).toISOString().slice(0, 10),
   };
@@ -230,10 +255,7 @@ function inReplayView(point) {
 }
 
 async function replayStill(replay) {
-  const { manifest, coneFrames, directory } = replay;
-  const events = manifest.paths
-    ? JSON.parse(gunzipSync(await readFile(path.join(directory, manifest.paths.data))))
-    : {};
+  const { manifest, coneFrames, directory, events } = replay;
   let selected;
   let best = -1;
   for (const [index, frame] of manifest.frames.entries()) {
@@ -242,7 +264,7 @@ async function replayStill(replay) {
     const transform = frame.mapFromLaserRowMajor;
     if (transform) {
       for (const [topic] of pathTopics) {
-        const poses = events[topic]?.[frame.pathEvents?.[topic]?.index]?.poses;
+        const poses = events?.[topic]?.[frame.pathEvents?.[topic]?.index]?.poses;
         if (poses?.length > 1) paths[topic] = poses;
       }
     }
