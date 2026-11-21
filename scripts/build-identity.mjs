@@ -3,11 +3,12 @@
 //   dist/identity/index.html (chooser, full build only)
 // Content comes from concept/identity/content.js, rendered by views.js (the same
 // templates the browser preview uses). The site release writes directly to dist/.
-import { access, copyFile, mkdir, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
 import { createReadStream } from "node:fs";
+import { pipeline } from "node:stream/promises";
 import { brotliCompressSync, createBrotliDecompress, gunzipSync, gzipSync } from "node:zlib";
 import { near, pathTopics, view, mapToView, focalLength, project } from "../concept/identity/recording-camera.mjs";
 
@@ -87,6 +88,7 @@ if ((!atRoot && extra.length) || (target && !Object.hasOwn(sites, target))) {
 
 // The verified recording stays outside Git. The hosting job supplies its directory.
 const recording = (!target || sites[target].scan) && process.env.SWEEP_RECORDING_DIR;
+const requireRecordings = process.env.SWEEP_REQUIRE_RECORDINGS === "1";
 const coneColors = new Set(["blue", "yellow", "orange", "unknown"]);
 function optionalFile(file) {
   return readFile(file).catch((error) => {
@@ -131,26 +133,49 @@ async function readRecording(directory) {
   const cloudFiles = manifest.chunks ?? [manifest.data];
   if (
     !cloudFiles.length || new Set(cloudFiles).size !== cloudFiles.length ||
-    !cloudFiles.every((file) => /^[a-z0-9-]+\.bin\.br$/.test(file)) ||
+    !cloudFiles.every((file) => /^[a-z0-9-]+\.bin\.br$/.test(file) && file !== "still.bin.br") ||
     (manifest.paths && manifest.paths.data !== "paths.json.gz") ||
-    !manifest.frames.length
+    !Array.isArray(manifest.frames) || !manifest.frames.length ||
+    !Number.isFinite(manifest.durationSeconds)
   ) throw new Error(`Invalid LiDAR manifest in ${directory}`);
 
-  if (manifest.chunks) {
-    let chunk = -1;
-    let offset = 0;
-    for (const frame of manifest.frames) {
-      if (frame.chunk === chunk + 1) {
-        chunk++;
-        offset = 0;
-      }
-      if (chunk < 0 || frame.chunk !== chunk || frame.byteOffset !== offset ||
-          frame.byteLength !== frame.pointCount * 12)
-        throw new Error(`Invalid LiDAR chunk index in ${directory}`);
-      offset += frame.byteLength;
+  const lengths = manifest.chunks ? [] : [0];
+  let chunk = manifest.chunks ? -1 : 0;
+  let previousTime = 0;
+  for (const frame of manifest.frames) {
+    if (manifest.chunks && frame.chunk === chunk + 1) {
+      chunk++;
+      lengths.push(0);
     }
-    if (chunk + 1 !== cloudFiles.length)
-      throw new Error(`LiDAR chunks do not match the frame index in ${directory}`);
+    if (chunk < 0 || (manifest.chunks ? frame.chunk !== chunk : frame.chunk != null) ||
+        frame.byteOffset !== lengths[chunk] ||
+        !Number.isSafeInteger(frame.byteLength) || frame.byteLength < 0 ||
+        frame.byteLength !== frame.pointCount * 12 ||
+        !Number.isSafeInteger(frame.pointCount) ||
+        !Number.isFinite(frame.timeSeconds) || frame.timeSeconds < previousTime ||
+        frame.timeSeconds > manifest.durationSeconds)
+      throw new Error(`Invalid LiDAR frame index in ${directory}`);
+    lengths[chunk] += frame.byteLength;
+    previousTime = frame.timeSeconds;
+  }
+  if (lengths.length !== cloudFiles.length || !lengths.some(Boolean))
+    throw new Error(`LiDAR files do not match the frame index in ${directory}`);
+  if (requireRecordings) {
+    for (const [index, name] of cloudFiles.entries()) {
+      const file = path.join(directory, name);
+      try {
+        await pipeline(createReadStream(file), createBrotliDecompress(), async (stream) => {
+          let length = 0;
+          for await (const bytes of stream) {
+            length += bytes.length;
+            if (length > lengths[index]) break;
+          }
+          if (length !== lengths[index]) throw new Error(`expected ${lengths[index]} decoded bytes, read ${length}`);
+        });
+      } catch (error) {
+        throw new Error(`Invalid LiDAR cloud ${file}: ${error.message}`, { cause: error });
+      }
+    }
   }
 
   const assets = ["manifest.json", ...cloudFiles];
@@ -212,6 +237,7 @@ async function replayStill(replay) {
   let selected;
   let best = -1;
   for (const [index, frame] of manifest.frames.entries()) {
+    if (!frame.pointCount) continue;
     const paths = {};
     const transform = frame.mapFromLaserRowMajor;
     if (transform) {
@@ -273,13 +299,15 @@ let scan;
 let replays = [];
 if (recording) {
   scan = await readRecording(recording);
-  await access(path.join(recording, "decode.mjs"));
+  if ((!target || target === "site") && scan.manifest.chunks)
+    throw new Error("The scroll hero requires a single-file LiDAR clip");
+  if (!(await readFile(path.join(recording, "decode.mjs"), "utf8")).trim())
+    throw new Error("The replay bundle has an empty decode.mjs");
   scan.assets.push("decode.mjs");
   scan.sizeMB = Math.round(scan.sizeMB);
   scan.poster = await optionalFile(path.join(recording, "recording-poster.webp"));
   if (!target || target === "site") {
     const catalog = await optionalFile(path.join(recording, "runs.json"));
-    const requireRecordings = process.env.SWEEP_REQUIRE_RECORDINGS === "1";
     const files = await readdir(path.join(recording, "runs"), { withFileTypes: true }).catch((error) => {
       if (error.code !== "ENOENT") throw error;
       return [];

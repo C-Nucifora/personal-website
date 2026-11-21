@@ -1,18 +1,20 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdir, mkdtemp, readFile, rename, rm, writeFile } from "node:fs/promises";
+import { cp, mkdir, mkdtemp, readFile, rename, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { brotliCompressSync } from "node:zlib";
 
 const root = new URL("../", import.meta.url);
-const bundle = await mkdtemp(path.join(os.tmpdir(), "portfolio-recorded-build-"));
+const scratch = await mkdtemp(path.join(os.tmpdir(), "portfolio-recorded-build-"));
+const project = path.join(scratch, "site");
+const bundle = path.join(scratch, "bundle");
 const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith("SWEEP_")));
 const ids = ["trackdrive", "skidpad", "ebs"];
 
 function build(overrides) {
-  const result = spawnSync(process.execPath, ["scripts/build-vercel.mjs", "--require-recordings"], {
-    cwd: root, env: { ...env, ...overrides }, encoding: "utf8",
+  const result = spawnSync("npm", ["run", "build:vercel", "--", "--require-recordings"], {
+    cwd: project, env: { ...env, ...overrides }, encoding: "utf8",
   });
   if (result.error) throw result.error;
   return result;
@@ -48,6 +50,10 @@ async function writeClip(directory, chunks) {
 }
 
 try {
+  const config = JSON.parse(await readFile(new URL("vercel.json", root), "utf8"));
+  assert.equal(config.buildCommand, "npm run build:vercel -- --require-recordings");
+  for (const file of ["package.json", "scripts/build-vercel.mjs", "scripts/build-identity.mjs", "concept/identity"])
+    await cp(new URL(file, root), path.join(project, file), { recursive: true });
   fails({}, /recorded build requires/);
   fails({ SWEEP_RECORDING_BLOB_PREFIX: "/" }, /non-empty replay bundle path/);
   fails({ SWEEP_RECORDING_BLOB_TOKEN: "fixture" }, /non-empty replay bundle path/);
@@ -67,23 +73,38 @@ try {
   fails(local, /missing runs\.json/);
   const entries = ids.map((id) => ({ id, title: id, description: "CI fixture" }));
   const catalog = path.join(bundle, "runs.json");
+  await writeFile(catalog, "{");
+  fails(local, /SyntaxError/);
   await writeFile(catalog, JSON.stringify(entries.slice(0, 2)));
   fails(local, /missing required replays: ebs/);
   for (const id of ids) await writeClip(path.join(bundle, "runs", id), true);
   fails(local, /runs\.json does not list ebs/);
   await writeFile(catalog, JSON.stringify(entries));
+  const finalChunk = path.join(bundle, "runs", "ebs", "cloud-1.bin.br");
+  const originalChunk = await readFile(finalChunk);
+  await rename(finalChunk, `${finalChunk}.missing`);
+  fails(local, /Invalid LiDAR cloud.*cloud-1\.bin\.br.*ENOENT/);
+  await writeFile(finalChunk, Buffer.from("invalid Brotli"));
+  fails(local, /Invalid LiDAR cloud.*cloud-1\.bin\.br/);
+  await writeFile(finalChunk, brotliCompressSync(Buffer.alloc(8)));
+  fails(local, /expected 12 decoded bytes, read 8/);
+  await writeFile(finalChunk, originalChunk);
 
   const result = build(local);
   assert.equal(result.status, 0, result.stderr);
-  const page = await readFile(new URL("dist/uq-racing.html", root), "utf8");
+  const built = (file) => readFile(path.join(project, "dist", file));
+  const page = (await built("uq-racing.html")).toString();
   assert.equal(page.match(/data-replay-card\b/g)?.length, ids.length);
+  for (const file of ["manifest.json", "lidar.bin.br", "decode.mjs"])
+    assert.ok((await built(`recording/${file}`)).length);
   for (const id of ids) {
-    assert.match(await readFile(new URL(`dist/lidar-${id}.html`, root), "utf8"), /recording\.mjs/);
-    assert.ok((await readFile(new URL(`dist/recording/runs/${id}/cloud-1.bin.br`, root))).length);
+    assert.match((await built(`lidar-${id}.html`)).toString(), /recording\.mjs/);
+    for (const file of ["cloud-1.bin.br", "still.bin.br", "still.json"])
+      assert.ok((await built(`recording/runs/${id}/${file}`)).length);
   }
-  await rename(catalog, path.join(bundle, "Runs.json"));
+  await rename(catalog, `${catalog}.missing`);
   fails(local, /missing runs\.json/);
   console.log("Recorded Vercel build verified all three replays and rejected incomplete bundles");
 } finally {
-  await rm(bundle, { recursive: true, force: true });
+  await rm(scratch, { recursive: true, force: true });
 }

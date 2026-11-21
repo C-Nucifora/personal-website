@@ -58,7 +58,8 @@ The portfolio starts the roughly 80 MB download when you scroll down into the
 hero. Following a link past the hero skips the download. The hero stays in view
 while scrolling scrubs through complete frames as they arrive, and unfinished
 downloads stop when the hero goes offscreen. With reduced motion enabled, the
-hero uses a Play button.
+hero uses a Play button. The Load recording button also starts scroll mode
+when using the scrollbar.
 The portfolio replays start on Play. The UQ Racing page
 (`uq-racing.html#recordings`) features an inline carousel that draws a
 recorded scan for the selected run in the active theme. The build
@@ -121,6 +122,7 @@ All data stays outside Git.
 `npm run build:vercel` writes the portfolio to `dist/` at the domain root.
 Vercel passes `--require-recordings` so a hosted build fails if the recording
 source, run catalog, or any of Trackdrive, Skidpad and EBS is missing.
+It stream-checks each LiDAR file against its frame index before writing the site.
 Previous `/combined/` links redirect to their root-level equivalents.
 `vercel.json` sets Brotli and gzip response headers for recordings and
 disables automatic Git deployments until launch. Browsers fetch compressed

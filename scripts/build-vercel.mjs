@@ -22,6 +22,12 @@ async function fetchRecordings(directory) {
   let cursor;
   do {
     const page = await list({ prefix: key, cursor, token });
+    for (const { pathname } of page.blobs) {
+      if (!pathname.startsWith(`${key}runs/`)) continue;
+      const [id, file] = pathname.slice(`${key}runs/`.length).split("/");
+      if (file && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id))
+        throw new Error(`Invalid replay folder: ${id}`);
+    }
     blobs.push(...page.blobs.filter(({ pathname }) =>
       pathname.startsWith(key) && input.test(pathname.slice(key.length))));
     if (page.hasMore && !page.cursor) throw new Error("Incomplete replay Blob listing");
