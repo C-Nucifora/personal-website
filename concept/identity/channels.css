@@ -294,10 +294,12 @@ main > nav,
   transform: none;
 }
 
-.chart {
+.chart,
+.scrub {
   touch-action: pan-y pinch-zoom;
 }
-.js .chart {
+.js .chart,
+.js .scrub {
   cursor: ew-resize;
   user-select: none;
 }
@@ -355,6 +357,9 @@ main > nav,
   background: transparent;
   cursor: ew-resize;
   accent-color: var(--ink);
+}
+.js .scrub input {
+  pointer-events: none;
 }
 /* The scrubber sits under the plot area, so it shares its left inset. */
 .scrub {
