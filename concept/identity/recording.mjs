@@ -269,7 +269,10 @@ async function bufferFrame(index) {
     if (revision !== seekRevision) return false;
     retryFrame = undefined;
     status.textContent = "";
-    return showFrame(index);
+    const ready = showFrame(index);
+    buffering = false;
+    if (ready) resume();
+    return ready;
   } catch (error) {
     if (revision !== seekRevision) return false;
     stop("Retry recording");
@@ -277,8 +280,6 @@ async function bufferFrame(index) {
     status.textContent = "This part of the recording couldn’t load. Try again.";
     console.warn("LiDAR playback:", error);
     return false;
-  } finally {
-    if (revision === seekRevision) buffering = false;
   }
 }
 
@@ -312,7 +313,7 @@ function tick(now) {
       return;
     }
     if (!showFrame(frameIndex + 1)) {
-      bufferFrame(frameIndex + 1).then((ready) => { if (ready) resume(); });
+      bufferFrame(frameIndex + 1);
       return;
     }
     const following = frames[frameIndex + 1]?.timeSeconds ?? recording.manifest.durationSeconds;
@@ -365,6 +366,31 @@ function requestRecording() {
 }
 
 let scrollFrame = 0;
+let lastScrollY = scrollY;
+let scrollInput = false;
+let scrollLoading = false;
+
+function loadScrollRecording() {
+  const current = selection;
+  scrollLoading = true;
+  requestRecording().then(() => {
+    if (selection === current) scrollLoading = false;
+  });
+}
+
+function cancelScrollRecording() {
+  if (!scrollLoading) return;
+  scrollLoading = false;
+  selection.abort();
+  selection = new AbortController();
+  download = undefined;
+  recording = undefined;
+  loadedBytes = 0;
+  points = undefined;
+  status.textContent = "";
+  button.disabled = false;
+}
+
 function queueScrollFrame() {
   if (scrollEnabled() && !scrollFrame) {
     scrollFrame = requestAnimationFrame(drawScrollFrame);
@@ -375,11 +401,16 @@ function drawScrollFrame() {
   scrollFrame = 0;
   if (!scrollEnabled()) return;
   const rect = scrollStory.getBoundingClientRect();
-  if (rect.bottom <= 0 || rect.top > 0) return;
-  if (rect.top < 0 && !download && !loadFailed) requestRecording();
-  if (!recording || !loadedBytes) return;
+  const heroHeight = scrollStory.firstElementChild.offsetHeight;
+  const scrolledDown = scrollInput && scrollY > lastScrollY;
+  if (scrollY !== lastScrollY) scrollInput = false;
+  lastScrollY = scrollY;
+  // Scroll events also fire for fragment links and automatic scroll restoration.
+  if (scrolledDown && rect.top < 0 && rect.bottom >= heroHeight &&
+      !document.hidden && !download && !loadFailed) loadScrollRecording();
+  if (rect.bottom <= 0 || rect.top > 0 || !recording || !loadedBytes) return;
 
-  const travel = rect.height - scrollStory.firstElementChild.offsetHeight;
+  const travel = rect.height - heroHeight;
   if (travel <= 0) return;
   const progress = Math.max(0, Math.min(1, -rect.top / travel));
   const frames = recording.manifest.frames;
@@ -402,6 +433,8 @@ function drawScrollFrame() {
 function updateScrollMode() {
   if (!scrollStory) return;
   const enabled = scrollEnabled();
+  lastScrollY = scrollY;
+  scrollInput = false;
   scrollStory.toggleAttribute("data-scroll-ready", enabled);
   if (scrollHint) scrollHint.hidden = !enabled;
   button.hidden = enabled && !loadFailed;
@@ -425,7 +458,7 @@ button.addEventListener("click", async () => {
   }
   const beginning = !points || frameIndex === recording.manifest.frames.length - 1;
   const index = retryFrame ?? (beginning ? 0 : undefined);
-  if (index != null && !showFrame(index)) {
+  if (!buffering && index != null && !showFrame(index)) {
     button.disabled = true;
     const ready = await bufferFrame(index);
     if (signal.aborted) return;
@@ -465,6 +498,7 @@ if (fullscreen && document.fullscreenEnabled) {
 function syncVisibility() {
   if (visible && !document.hidden) resume();
   else {
+    cancelScrollRecording();
     cancelAnimationFrame(animation);
     animation = 0;
   }
@@ -477,6 +511,29 @@ new IntersectionObserver(([entry]) => {
 document.addEventListener("visibilitychange", syncVisibility);
 button.hidden = false;
 if (scrollStory) {
+  const noteScrollInput = () => {
+    if (scrollEnabled() && scrollStory.getBoundingClientRect().bottom > 0)
+      scrollInput = true;
+  };
+  window.addEventListener("wheel", (event) => {
+    if (event.deltaY > 0 && !event.ctrlKey && !event.metaKey) noteScrollInput();
+  }, { passive: true });
+  window.addEventListener("touchmove", (event) => {
+    if (event.touches.length === 1) noteScrollInput();
+  }, { passive: true });
+  window.addEventListener("keydown", (event) => {
+    if (!event.defaultPrevented && !event.ctrlKey && !event.metaKey && !event.altKey &&
+        ["ArrowDown", "PageDown", " "].includes(event.key) &&
+        !event.target.closest("input, select, textarea, [contenteditable]") &&
+        !(event.key === " " && event.target.closest("button"))) {
+      lastScrollY = scrollY;
+      noteScrollInput();
+    }
+  });
+  document.addEventListener("click", (event) => {
+    if (event.target.closest("a[href]")) scrollInput = false;
+  });
+  window.addEventListener("hashchange", () => { scrollInput = false; });
   window.addEventListener("scroll", queueScrollFrame, { passive: true });
   window.addEventListener("resize", queueScrollFrame);
   reducedMotion.addEventListener("change", updateScrollMode);
