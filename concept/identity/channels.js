@@ -157,13 +157,34 @@
   // scroll the page, and the range input offers the same action by keyboard.
   const scrubChart = (event) =>
     setMonth(start + Math.min(size - 1, Math.floor(plotFraction(event.clientX) * size)));
+  const touchSlop = 8;
+  let touch;
   chart.addEventListener("pointerdown", (event) => {
     if (event.button || !event.isPrimary) return;
     chart.setPointerCapture(event.pointerId);
-    scrubChart(event);
+    if (event.pointerType === "touch") touch = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    else scrubChart(event);
   });
   chart.addEventListener("pointermove", (event) => {
-    if (chart.hasPointerCapture(event.pointerId)) scrubChart(event);
+    if (!chart.hasPointerCapture(event.pointerId)) return;
+    if (touch?.id === event.pointerId) {
+      const dx = Math.abs(event.clientX - touch.x);
+      const dy = Math.abs(event.clientY - touch.y);
+      if (!touch.direction && Math.max(dx, dy) >= touchSlop)
+        touch.direction = dx > dy ? "horizontal" : "vertical";
+      if (touch.direction !== "horizontal") return;
+    }
+    scrubChart(event);
+  });
+  chart.addEventListener("pointerup", (event) => {
+    if (touch?.id !== event.pointerId) return;
+    const withinTap = Math.abs(event.clientX - touch.x) < touchSlop &&
+      Math.abs(event.clientY - touch.y) < touchSlop;
+    if (!touch.direction && withinTap) scrubChart(event);
+    touch = undefined;
+  });
+  chart.addEventListener("lostpointercapture", (event) => {
+    if (touch?.id === event.pointerId) touch = undefined;
   });
 
   controls.hidden = false;

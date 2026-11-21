@@ -295,10 +295,11 @@ main > nav,
 }
 
 .chart {
-  touch-action: pan-y;
+  touch-action: pan-y pinch-zoom;
 }
 .js .chart {
   cursor: ew-resize;
+  user-select: none;
 }
 .chart svg {
   display: block;
