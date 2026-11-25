@@ -198,7 +198,7 @@ ${body}
     const { x } = g;
     const hi = lo - (g.compact ? 8 : g.narrow ? 12 : 16);
     let out = `<line class="trace" stroke="${color}" x1="${x(g.start)}" x2="${x(g.end)}" y1="${lo}" y2="${lo}" opacity=".38"/>`;
-    for (const event of events) {
+    for (const [index, event] of events.entries()) {
       if (event.milestone) {
         out += `<ellipse class="milestone" cx="${x(event.s + 0.5)}" cy="${lo}" rx="${Math.min(4, (x(1) - x(0)) / 3)}" ry="4" fill="${color}"><title>${esc(event.title)}</title></ellipse>`;
         continue;
@@ -208,8 +208,13 @@ ${body}
       const start = x(Math.max(event.s, g.start));
       const end = x(Math.min(event.e + 1, g.end));
       const split = event.fromSnapshot ? Math.max(start, Math.min(end, x(SNAP + 1))) : end;
-      if (!g.narrow && !g.compact)
-        out += `<text class="pulse-label" x="${start + 4}" y="${hi - 5}">${esc(event.label || event.title)}</text>`;
+      const labelStart = start + 4;
+      const labelEnd = x(events[index + 1]?.s ?? g.end);
+      if (!g.narrow && !g.compact && labelEnd > labelStart) {
+        const label = esc(event.label || event.title);
+        const clip = `label-${esc(event.id)}`;
+        out += `<clipPath id="${clip}"><rect x="${labelStart}" y="0" width="${labelEnd - labelStart}" height="${g.H}"/></clipPath><text class="pulse-label" x="${labelStart}" y="${hi - 5}" clip-path="url(#${clip})">${label}</text>`;
+      }
       if (split > start) {
         out += `<rect class="fill" x="${start}" y="${hi}" width="${split - start}" height="${lo - hi}" fill="${color}"/>`;
         out += `<path class="trace" stroke="${color}" d="M ${start} ${startsHere ? lo : hi} V ${hi} H ${split}${split === end && endsHere ? ` V ${lo}` : ""}"/>`;
