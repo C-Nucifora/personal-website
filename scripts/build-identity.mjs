@@ -4,6 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
 import { createReadStream } from "node:fs";
+import { Writable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { brotliCompressSync, createBrotliDecompress, gunzipSync, gzipSync } from "node:zlib";
 import { near, pathTopics, view, mapToView, focalLength, project } from "../concept/identity/recording-camera.mjs";
@@ -148,15 +149,15 @@ async function readRecording(directory) {
     for (const [index, name] of cloudFiles.entries()) {
       const file = path.join(directory, name);
       try {
-        await pipeline(createReadStream(file), createBrotliDecompress(), async (stream) => {
-          let length = 0;
-          for await (const bytes of stream) {
+        const expected = lengths[index];
+        let length = 0;
+        await pipeline(createReadStream(file), createBrotliDecompress(), new Writable({
+          write(bytes, _encoding, done) {
             length += bytes.length;
-            if (length > lengths[index])
-              throw new Error(`expected ${lengths[index]} decoded bytes, read at least ${length}`);
-          }
-          if (length !== lengths[index]) throw new Error(`expected ${lengths[index]} decoded bytes, read ${length}`);
-        });
+            done(length > expected ? new Error(`expected ${expected} decoded bytes, read at least ${length}`) : undefined);
+          },
+        }));
+        if (length !== expected) throw new Error(`expected ${expected} decoded bytes, read ${length}`);
       } catch (error) {
         throw new Error(`Invalid LiDAR cloud ${file}: ${error.message}`, { cause: error });
       }
