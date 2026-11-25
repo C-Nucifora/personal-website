@@ -14,7 +14,8 @@ const scrollStory = document.querySelector(".scan-story");
 const scrollHint = document.querySelector(".scan-scroll-hint");
 const carousel = document.querySelector("[data-replay-carousel]");
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-const scrollEnabled = () => scrollStory && !reducedMotion.matches;
+const shortViewport = matchMedia("(max-height: 350px)");
+const scrollEnabled = () => scrollStory && !reducedMotion.matches && !shortViewport.matches;
 // The transparent canvas leaves the still visible until the first frame draws.
 const ctx = canvas.getContext("2d");
 const asset = (name) => new URL(`${canvas.dataset.recording ?? "recording"}/${name}`, import.meta.url);
@@ -528,6 +529,37 @@ new IntersectionObserver(([entry]) => {
 }).observe(canvas);
 document.addEventListener("visibilitychange", syncVisibility);
 button.hidden = false;
+
+async function loadStill(pointCount, signal) {
+  try {
+    const [bytes, overlay] = await Promise.all([
+      loadClouds("still.bin.br", pointCount * 12, { signal }),
+      fetchAsset("still.json", signal).then((response) => response.json()),
+    ]);
+    if (signal.aborted || points) return;
+    still = { ...overlay, points: decodeFrame(bytes, { pointCount, byteOffset: 0 }) };
+    resize();
+  } catch (error) {
+    if (signal.aborted) return;
+    console.warn("LiDAR still:", error);
+    if (!download && !loadFailed) status.textContent = "Preview unavailable. Press Play to try the recording.";
+  }
+}
+
+if (seek) {
+  canvas.closest(".replay-stage").hidden = false;
+  const systemTheme = matchMedia("(prefers-color-scheme: light)");
+  const root = document.documentElement;
+  function updateTheme() {
+    lightTheme = root.dataset.theme ? root.dataset.theme === "light" : systemTheme.matches;
+    draw();
+  }
+  new MutationObserver(updateTheme).observe(root, { attributeFilter: ["data-theme"] });
+  systemTheme.addEventListener("change", updateTheme);
+  updateTheme();
+  if (!carousel) loadStill(Number(canvas.dataset.pointCount), selection.signal);
+}
+
 if (scrollStory) {
   const noteScrollInput = () => {
     if (scrollEnabled() && scrollStory.getBoundingClientRect().bottom > 0)
@@ -555,6 +587,7 @@ if (scrollStory) {
   window.addEventListener("scroll", queueScrollFrame, { passive: true });
   window.addEventListener("resize", queueScrollFrame);
   reducedMotion.addEventListener("change", updateScrollMode);
+  shortViewport.addEventListener("change", updateScrollMode);
   updateScrollMode();
 }
 
@@ -563,7 +596,7 @@ if (carousel) {
   const choices = [...carousel.querySelectorAll("[data-replay-index]")];
   let active;
 
-  async function select(index) {
+  function select(index) {
     if (index === active) return;
     active = index;
     selection.abort();
@@ -591,18 +624,7 @@ if (carousel) {
     if (slide.hasAttribute("data-cone-overlay")) canvas.dataset.coneOverlay = slide.dataset.coneOverlay;
     else delete canvas.dataset.coneOverlay;
     canvas.closest(".replay").setAttribute("aria-label", `${slide.querySelector("h3").textContent} playback`);
-    const pointCount = Number(slide.dataset.pointCount);
-    try {
-      const [bytes, overlay] = await Promise.all([
-        loadClouds("still.bin.br", pointCount * 12, { signal }),
-        fetchAsset("still.json", signal).then((response) => response.json()),
-      ]);
-      if (signal.aborted || points) return;
-      still = { ...overlay, points: decodeFrame(bytes, { pointCount, byteOffset: 0 }) };
-      resize();
-    } catch (error) {
-      if (!signal.aborted) console.warn("LiDAR still:", error);
-    }
+    loadStill(Number(slide.dataset.pointCount), signal);
   }
 
   const step = (offset) => select((active + offset + slides.length) % slides.length);
@@ -634,14 +656,5 @@ if (carousel) {
     stage.addEventListener("touchcancel", () => { touchStart = undefined; });
   }
 
-  const systemTheme = matchMedia("(prefers-color-scheme: light)");
-  const root = document.documentElement;
-  function updateTheme() {
-    lightTheme = root.dataset.theme ? root.dataset.theme === "light" : systemTheme.matches;
-    draw();
-  }
-  new MutationObserver(updateTheme).observe(root, { attributeFilter: ["data-theme"] });
-  systemTheme.addEventListener("change", updateTheme);
-  updateTheme();
   select(0);
 }

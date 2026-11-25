@@ -101,8 +101,11 @@
   max-width: none;
 }
 
+.scan-story {
+  --hero-height: max(560px, min(100svh, 980px));
+}
 .scan-story[data-scroll-ready] {
-  min-height: calc(max(560px, min(100svh, 980px)) + 75svh);
+  min-height: calc(var(--hero-height) + 75svh);
 }
 .scan-story[data-scroll-ready] > .hero {
   position: sticky;
@@ -111,6 +114,25 @@
 .scan-scroll-hint {
   color: #c9dbd6;
   font-size: var(--small);
+}
+
+@media (max-height: 560px) {
+  .scan-story {
+    --hero-height: 100svh;
+  }
+  .hero {
+    --display: clamp(2.5rem, min(10.5vw, 17svh), 6rem);
+  }
+  .hero .bar {
+    padding-block: 12px;
+  }
+  .hero .lede {
+    margin-top: 10px;
+  }
+  .hero-foot {
+    gap: 8px 20px;
+    padding-block: 12px;
+  }
 }
 
 .log {

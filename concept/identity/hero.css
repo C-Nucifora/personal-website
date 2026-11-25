@@ -12,8 +12,7 @@
   -webkit-font-smoothing: antialiased;
 
   position: relative;
-  min-height: min(100svh, 980px);
-  min-height: max(560px, min(100svh, 980px));
+  min-height: var(--hero-height);
   background: var(--petrol);
   color: #e8f0ee;
   display: grid;
