@@ -1,6 +1,4 @@
-// Markup for Sweep, Channels and the portfolio, built from window.CN as HTML strings.
-// The browser preview mounts these into empty slots; scripts/build-identity.mjs
-// runs the same functions in Node to write static pages. Keep copy in content.js.
+// Portfolio templates are rendered to static HTML at build time.
 
 (function (root) {
   const esc = (s) =>
@@ -48,7 +46,6 @@
   const span = (x) =>
     `${month(x.start)} to ${x.end ? `${month(x.end)}${x.expectedEnd ? " (expected)" : ""}` : "present"}`;
   const repo = (p) => `https://github.com/C-Nucifora/${p.repo}`;
-  const page = (p) => `work/${p.id}.html`;
 
   function facts(p) {
     const list = [
@@ -70,14 +67,7 @@
   const sourceLinks = (p) =>
     `<a href="${esc(p.source)}">README at ${esc(p.rev)}</a><a href="${repo(p)}">Repository</a>`;
   const shared = (CN) => ({
-    oneLine: esc(CN.person.oneLine),
-    snapshot: esc(CN.snapshot),
     intro: join(CN.person.intro, (p) => `<p>${esc(p)}</p>`),
-    smaller: join(
-      CN.smaller,
-      (s) =>
-        `<li><a href="${esc(s.url)}">${esc(s.name)}</a><p>${esc(s.what)}</p></li>`,
-    ),
     email: `<a class="email" href="mailto:${esc(CN.person.email)}">${esc(CN.person.email)}</a>`,
     elsewhere: `<li><a href="${esc(CN.person.github)}">GitHub</a></li><li><a href="${esc(CN.person.linkedin)}">LinkedIn</a></li>`,
   });
@@ -111,11 +101,6 @@ ${body}
         <p class="back"><a href="${back}">Back to work</a></p>`;
   }
 
-  // Sweep hero ---------------------------------------------------------------
-  // The scan, name and caption, shared by Sweep and the portfolio. `nav`
-  // lists [id, label] pairs. `recording` swaps the simulation's pause control for
-  // the recorded Play button; recording.mjs owns that button and the status line.
-
   function themePicker() {
     return `<li><label class="theme-picker" hidden>Theme
       <select data-theme-select>
@@ -131,94 +116,18 @@ ${body}
     return ` data-cone-overlay="${recording.classifiedCones ? "classified" : ""}"`;
   }
 
-  function hero(CN, { nav, recording, replay = false, theme = false }) {
+  function hero(CN, { nav, recording }) {
     const name = esc(CN.person.name);
     const foot = recording
-      ? `<p class="caption">${esc(recording.cones ? "Recorded LiDAR, cones and planner paths. Alignment is approximate." : CN.scan.recorded)}${replay ? ' <a href="uq-racing.html#recordings">Open replays</a>' : ""}</p><div class="scan-controls"><p class="scan-status" role="status"></p><button class="pause" type="button" hidden>Play recording (${recording.sizeMB} MB)</button>${replay ? `<p class="scan-scroll-hint" hidden>Scroll to replay (${recording.sizeMB} MB)</p>` : ""}</div>`
+      ? `<p class="caption">${esc(recording.cones ? "Recorded LiDAR, cones and planner paths. Alignment is approximate." : CN.scan.recorded)} <a href="uq-racing.html#recordings">Open replays</a></p><div class="scan-controls"><p class="scan-status" role="status"></p><button class="pause" type="button" hidden>Play recording (${recording.sizeMB} MB)</button><p class="scan-scroll-hint" hidden>Scroll to replay</p></div>`
       : `<p class="caption">${esc(CN.scan.simulated)}</p><button class="pause" type="button" aria-pressed="false">Pause scan</button>`;
-    const poster = recording?.poster
-      ? ' class="scan scan-recorded" style="background-image:url(recording-poster.webp)"'
-      : ' class="scan"';
-    return `<canvas${poster}${coneOverlay(recording)} aria-hidden="true"></canvas><nav class="bar" aria-label="Primary"><a class="mark" href="#top">${name}</a><ul>${join(nav, ([id, label]) => `<li><a href="#${id}">${label}</a></li>`)}${theme ? themePicker() : ""}</ul></nav><div class="hero-text"><h1>${name}</h1><p class="lede">${esc(CN.person.oneLine)}</p></div><div class="hero-foot">${foot}</div>`;
+    const posterClasses = [
+      "scan",
+      recording?.poster && "scan-recorded",
+      recording?.portraitPoster && "scan-recorded-portrait",
+    ].filter(Boolean).join(" ");
+    return `<canvas class="${posterClasses}"${coneOverlay(recording)} aria-hidden="true"></canvas><nav class="bar" aria-label="Primary"><a class="mark" href="#top">${name}</a><ul>${join(nav, ([id, label]) => `<li><a href="#${id}">${label}</a></li>`)}${themePicker()}</ul></nav><div class="hero-text"><h1>${name}</h1><p class="lede">${esc(CN.person.oneLine)}</p></div><div class="hero-foot">${foot}</div>`;
   }
-
-  // Sweep --------------------------------------------------------------------
-
-  function sweepFlow(p, h) {
-    return `<${h} class="flow-h">Flow</${h}><ol class="flow">${join(
-      p.path,
-      (s) =>
-        `<li><strong>${esc(s.label)}</strong><span>${esc(s.note)}</span></li>`,
-    )}</ol>`;
-  }
-  const sweepFacts = (p) =>
-    `<dl class="facts">${join(facts(p), ([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`)}</dl>`;
-
-  const sweepNav = [
-    ["work", "Work"],
-    ["about", "About"],
-    ["experience", "Experience"],
-    ["contact", "Contact"],
-  ];
-
-  const sweep = {
-    // `pages`: link each row to its own page and keep the long notes there.
-    slots(CN, { pages, recording }) {
-      return {
-        ...shared(CN),
-        hero: hero(CN, { nav: sweepNav, recording }),
-        projects: join(
-          CN.projects,
-          (p) =>
-            `<li id="work-${p.id}"><h3><a class="row" href="${pages ? page(p) : `#work-${p.id}`}"><span class="row-name">${esc(p.name)}</span><span class="row-what">${esc(p.what)}</span><span class="row-kind">${esc(p.kind)}</span></a></h3><div class="panel" id="panel-${p.id}" hidden><div class="panel-text"><p class="panel-summary">${esc(p.summary)}</p>${pages ? "" : notes(p)}<p class="links">${pages ? `<a href="${page(p)}">Project page</a>` : ""}${sourceLinks(p)}</p></div><div class="panel-side">${sweepFacts(p)}${sweepFlow(p, "h4")}</div></div></li>`,
-        ),
-        experience: join(
-          CN.experience.slice().reverse(),
-          (x) =>
-            `<li><time>${span(x)}</time><div><p><span class="exp-role">${esc(x.title)}</span>${x.end ? "" : '<span class="now">current</span>'}</p><p class="exp-org">${esc(x.org)}</p><p class="exp-sum">${esc(x.summary)}</p></div></li>`,
-        ),
-      };
-    },
-
-    projectPage(CN, i) {
-      const p = CN.projects[i];
-      return doc({
-        title: `${p.name}, Christian Nucifora`,
-        description: p.what,
-        css: ["../hero.css", "../sweep.css"],
-        body: `    <a class="skip" href="#main">Skip to content</a>
-    <header class="hero hero-page">
-      <nav class="bar" aria-label="Primary">
-        <a class="mark" href="../index.html">Christian Nucifora</a>
-        <ul>${join(sweepNav, ([id, n]) => `<li><a href="../index.html#${id}">${n}</a></li>`)}</ul>
-      </nav>
-      <div class="hero-text">
-        <h1>${esc(p.name)}</h1>
-        <p class="lede">${esc(p.what)}</p>
-      </div>
-    </header>
-    <main id="main">
-      <section class="block" aria-labelledby="notes-h">
-        <h2 id="notes-h">${esc(p.kind)}</h2>
-        <div class="block-body panel">
-          <div class="panel-text">
-            <p class="panel-summary">${esc(p.summary)}</p>${notes(p)}
-            <p class="links">${sourceLinks(p)}</p>
-          </div>
-          <div class="panel-side">${sweepFacts(p)}${sweepFlow(p, "h3")}</div>
-        </div>
-      </section>
-      <nav class="block pager" aria-labelledby="more-h">
-        <h2 id="more-h">More work</h2>
-        <div class="block-body">${pager(CN, i, `../index.html#work-${p.id}`)}</div>
-      </nav>
-    </main>
-    <footer class="foot">
-      <p>Notes summarise the README at revision ${esc(p.rev)}.</p>
-    </footer>`,
-      });
-    },
-  };
 
   // Channels -----------------------------------------------------------------
   // Months are indexed from January 2018. Ongoing roles are only known up to
@@ -291,7 +200,7 @@ ${body}
     const { x } = g;
     const hi = lo - (g.compact ? 8 : g.narrow ? 12 : 16);
     let out = `<line class="trace" stroke="${color}" x1="${x(g.start)}" x2="${x(g.end)}" y1="${lo}" y2="${lo}" opacity=".38"/>`;
-    for (const event of events) {
+    for (const [index, event] of events.entries()) {
       if (event.milestone) {
         out += `<ellipse class="milestone" cx="${x(event.s + 0.5)}" cy="${lo}" rx="${Math.min(4, (x(1) - x(0)) / 3)}" ry="4" fill="${color}"><title>${esc(event.title)}</title></ellipse>`;
         continue;
@@ -301,8 +210,13 @@ ${body}
       const start = x(Math.max(event.s, g.start));
       const end = x(Math.min(event.e + 1, g.end));
       const split = event.fromSnapshot ? Math.max(start, Math.min(end, x(SNAP + 1))) : end;
-      if (!g.narrow && !g.compact)
-        out += `<text class="pulse-label" x="${start + 4}" y="${hi - 5}">${esc(event.label || event.title)}</text>`;
+      const labelStart = start + 4;
+      const labelEnd = x(events[index + 1]?.s ?? g.end);
+      if (!g.narrow && !g.compact && labelEnd > labelStart) {
+        const label = esc(event.label || event.title);
+        const clip = `label-${esc(event.id)}`;
+        out += `<clipPath id="${clip}"><rect x="${labelStart}" y="0" width="${labelEnd - labelStart}" height="${g.H}"/></clipPath><text class="pulse-label" x="${labelStart}" y="${hi - 5}" clip-path="url(#${clip})">${label}</text>`;
+      }
       if (split > start) {
         out += `<rect class="fill" x="${start}" y="${hi}" width="${split - start}" height="${lo - hi}" fill="${color}"/>`;
         out += `<path class="trace" stroke="${color}" d="M ${start} ${startsHere ? lo : hi} V ${hi} H ${split}${split === end && endsHere ? ` V ${lo}` : ""}"/>`;
@@ -346,14 +260,15 @@ ${body}
 
   function readoutEvent(event, snapshot) {
     const title = esc(event.title);
-    const name = event.projectId
-      ? `<a href="#${esc(event.projectAnchor ?? `tab-${event.projectId}`)}">${title}</a>`
-      : title;
+    const projectUrl = event.projectId && event.source?.url;
+    const name = projectUrl ? `<a href="${esc(projectUrl)}">${title}</a>` : title;
     const org = !event.org ? "" : event.pageHref
       ? ` <span><a href="${esc(event.pageHref)}">${esc(event.org)}</a></span>`
       : ` <span>${esc(event.org)}</span>`;
     let when = event.milestone ? month(event.start) : span(event);
-    if (event.source)
+    if (projectUrl)
+      when += ` · ${esc(event.source.label)}`;
+    else if (event.source)
       when += ` · <a href="${esc(event.source.url)}">${esc(event.source.label)}</a>`;
     else if (event.fromSnapshot && !event.end)
       when = `${month(event.start)} · Current as of ${esc(snapshot)}`;
@@ -376,19 +291,6 @@ ${body}
     };
   }
 
-  function chain(p) {
-    return `<div class="chain-wrap"><ol class="chain" aria-label="${esc(p.name)}, step by step">${p.path
-      .map(
-        (s, k) =>
-          (k
-            ? `<li class="wire" aria-hidden="true"><i style="--n:${k - 1}"></i></li>`
-            : "") +
-          `<li class="stage"><strong>${esc(s.label)}</strong><span>${esc(s.note)}</span></li>`,
-      )
-      .join("")}</ol></div>`;
-  }
-  // The timeline section: chart, month cursor and readout. Without JavaScript
-  // it shows the chart at the snapshot and every event in the readout.
   function log(CN) {
     const all = readout(CN, null);
     return `<div class="log-head">
@@ -425,9 +327,6 @@ ${body}
     <div class="readout" aria-live="polite"><p class="readout-month" data-slot="month">${all.month}</p><ul class="readout-list" data-slot="active">${all.active}</ul></div>`;
   }
 
-  const channelFacts = (p) =>
-    `<dl class="facts">${join(facts(p), ([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`)}</dl>`;
-
   const channels = {
     TOTAL,
     SNAP,
@@ -437,67 +336,6 @@ ${body}
     readout,
     monthName,
     index: (y, m) => index([y, m]),
-
-    slots(CN, { pages }) {
-      return {
-        ...shared(CN),
-        log: log(CN),
-        tabs: join(
-          CN.projects,
-          (p) =>
-            `<a class="tab" id="tab-${p.id}" href="${pages ? page(p) : `#${p.id}`}"><span>${esc(p.name)}</span><small>${esc(p.kind)}</small></a>`,
-        ),
-        panels: join(
-          CN.projects,
-          (p) =>
-            `<section class="panel" id="project-${p.id}" aria-labelledby="project-${p.id}-h" hidden><div class="panel-head"><h3 id="project-${p.id}-h">${esc(p.name)}</h3><span class="panel-kind">${esc(p.kind)}</span></div><p class="panel-what">${esc(p.what)}</p>${channelFacts(p)}${chain(p)}<div class="panel-body"><p class="summary">${esc(p.summary)}</p>${pages ? "" : notes(p)}</div><p class="panel-links">${pages ? `<a href="${page(p)}">Project page</a>` : ""}${sourceLinks(p)}</p></section>`,
-        ),
-      };
-    },
-
-    // `back` is the home-page anchor for this project.
-    projectPage(CN, i, back = `#${CN.projects[i].id}`) {
-      const p = CN.projects[i];
-      const nav = [
-        ["log", "Timeline"],
-        ["work", "Work"],
-        ["about", "About"],
-        ["contact", "Contact"],
-      ];
-      return doc({
-        title: `${p.name}, Christian Nucifora`,
-        description: p.what,
-        css: "../channels.css",
-        body: `    <a class="skip" href="#main">Skip to content</a>
-    <header class="top">
-      <a class="mark" href="../index.html">Christian Nucifora</a>
-      <nav aria-label="Primary">
-        <ul>${join(nav, ([id, n]) => `<li><a href="../index.html#${id}">${n}</a></li>`)}</ul>
-      </nav>
-    </header>
-    <main id="main">
-      <section class="intro" aria-labelledby="name">
-        <h1 id="name">${esc(p.name)}</h1>
-        <p class="intro-text">${esc(p.what)}</p>
-      </section>
-      <section class="project" aria-labelledby="project-h">
-        <h2 id="project-h">${esc(p.kind)}</h2>
-        <article class="panel run">
-          ${channelFacts(p)}${chain(p)}
-          <div class="panel-body"><p class="summary">${esc(p.summary)}</p>${notes(p)}</div>
-          <p class="panel-links">${sourceLinks(p)}</p>
-        </article>
-      </section>
-      <nav class="pager" aria-labelledby="more-h">
-        <h2 id="more-h">More work</h2>
-        <div>${pager(CN, i, `../index.html${back}`)}</div>
-      </nav>
-    </main>
-    <footer class="foot">
-      <p>Notes and flow summarise the README at revision ${esc(p.rev)}.</p>
-    </footer>`,
-      });
-    },
   };
 
   // Portfolio -----------------------------------------------------------------
@@ -513,12 +351,17 @@ ${body}
       title: `${title}, ${CN.person.name}`,
       description,
       css: [`${base}channels.css`, `${base}site.css`],
-      head: `<script src="${base}theme.js"></script>`,
+      head: [
+        `<script src="${base}theme.js"></script>`,
+        `<link rel="preload" href="${base}fonts/barlow-regular.woff2" as="font" type="font/woff2" crossorigin />`,
+        `<link rel="preload" href="${base}fonts/barlow-semibold.woff2" as="font" type="font/woff2" crossorigin />`,
+        `<link rel="preload" href="${base}fonts/barlow-condensed-extrabold.woff2" as="font" type="font/woff2" crossorigin />`,
+      ].join("\n    "),
       body: `    <a class="skip" href="#main">Skip to content</a>
     <header class="top">
-      <a class="mark" href="${base}index.html">${esc(CN.person.name)}</a>
+      <a class="mark" href="${base || "./"}">${esc(CN.person.name)}</a>
       <nav aria-label="Primary"><ul>${join(siteNav, ([id, name]) =>
-        `<li><a href="${base}index.html#${id}">${name}</a></li>`,
+        `<li><a href="${base || "./"}#${id}">${name}</a></li>`,
       )}${themePicker()}</ul></nav>
     </header>
     <main id="main">
@@ -554,7 +397,7 @@ ${body}
 
   const isFeatured = (CN, id) => CN.featured.includes(id);
   const site = {
-    content(CN, { pages = false } = {}) {
+    content(CN) {
       return {
         ...CN,
         timeline: {
@@ -562,29 +405,27 @@ ${body}
           events: CN.timeline.events
             .filter((event) => !event.projectId || isFeatured(CN, event.projectId))
             .map((event) => {
-              if (event.projectId) return { ...event, projectAnchor: event.projectId };
-              if (pages && event.id === "uqr") return { ...event, pageHref: "uq-racing.html" };
+              if (event.id === "uqr") return { ...event, pageHref: "uq-racing.html" };
               return event;
             }),
         },
       };
     },
 
-    slots(CN, { pages, recording }) {
+    slots(CN, { recording }) {
       const featured = CN.featured.map((id) => CN.projects.find((p) => p.id === id));
       const common = shared(CN);
-      const href = (p) => pages ? page(p) : repo(p);
       const other = (name, href, id) =>
         `<li${id ? ` id="${esc(id)}"` : ""}><a href="${esc(href)}">${esc(name)}</a></li>`;
       return {
         ...common,
-        intro: common.intro + (pages ? '<p><a href="uq-racing.html">UQ Racing contribution</a></p>' : ""),
-        log: log(site.content(CN, { pages })),
-        hero: `<header class="hero">${hero(CN, { nav: siteNav, recording, replay: pages, theme: true })}</header>`,
+        intro: common.intro + '<p><a href="uq-racing.html">UQ Racing contribution</a></p>',
+        log: log(site.content(CN)),
+        hero: `<header class="hero">${hero(CN, { nav: siteNav, recording })}</header>`,
         selected: join(
           featured,
           (p) => `<li id="${esc(p.id)}">
-            <a class="project-brief" id="tab-${esc(p.id)}" href="${esc(href(p))}">
+            <a class="project-brief" href="${esc(repo(p))}">
               <h3>${esc(p.name)}</h3>
               <p>${esc(p.what)}</p>
             </a>
@@ -593,15 +434,15 @@ ${body}
         others:
           join(
             CN.projects.filter((p) => !isFeatured(CN, p.id)),
-            (p) => other(p.name, href(p), p.id),
-          ) + join(CN.smaller, (s) => other(s.name, s.url)),
+            (p) => other(p.name, repo(p), p.id),
+          ) + join(CN.smaller, (s) => other(s.name, repo(s))),
         signature: esc(CN.person.name),
       };
     },
 
     projectPage(CN, i) {
       const p = CN.projects[i];
-      const home = `../index.html#${p.id}`;
+      const home = `../#${p.id}`;
       return sitePage(CN, {
         title: p.name,
         description: p.summary,
@@ -635,7 +476,7 @@ ${body}
       return sitePage(CN, {
         title: "UQ Racing",
         description: team.summary,
-        back: "index.html#log",
+        back: "./#log",
         backLabel: "Back to timeline",
         script: replays.length ? '<script type="module" src="recording.mjs"></script>' : "",
         body: `${replays.length ? replayCarousel(replays) : ""}
@@ -682,6 +523,7 @@ ${body}
   };
 
   function replayPlayer(recording, inline = false) {
+    const poster = recording.poster && !inline;
     return `<section class="replay" aria-label="LiDAR playback">
         <div class="replay-controls">
           <button class="pause" type="button" hidden>Play recording</button>
@@ -693,14 +535,18 @@ ${body}
           <button type="button" data-replay-fullscreen hidden>Fullscreen</button>
           <p class="scan-status" role="status"></p>
         </div>
-        <div class="replay-stage">
-          ${recording.poster && !inline ? '<img src="recording-poster.webp" alt="LiDAR returns and the planned path through the scene" />' : ""}
-          <canvas class="scan replay-canvas" data-recording="${esc(recording.assetPath)}"${coneOverlay(recording)} aria-hidden="true"></canvas>
+        <noscript><p>Enable JavaScript to play the LiDAR recording.</p></noscript>
+        <div class="replay-stage"${poster ? "" : " hidden"}>
+          ${poster ? '<img src="recording-poster.webp" alt="LiDAR returns and the planned path through the scene" />' : ""}
+          <canvas class="scan replay-canvas" data-recording="${esc(recording.assetPath)}" data-point-count="${recording.stillPointCount}"${coneOverlay(recording)} aria-hidden="true"></canvas>
         </div>
       </section>`;
   }
 
-  function replayCarousel(replays) {
+  function replayCarousel(allReplays) {
+    const fullSkidpad = allReplays.find(({ href }) => href === "lidar-skidpad-full.html");
+    const filtered = allReplays.filter((replay) => replay !== fullSkidpad);
+    const replays = filtered.length ? filtered : allReplays;
     return `<section class="replay-carousel" id="recordings" data-replay-carousel aria-labelledby="recordings-h" aria-roledescription="carousel">
       <div class="replay-carousel-bar">
         <h2 id="recordings-h">LiDAR recordings</h2>
@@ -714,13 +560,14 @@ ${body}
           <h3>${esc(replay.title)}</h3>
           <p><time datetime="${replay.recorded}">${replay.recorded}</time> · ${replayLength(replay.duration)}</p>
           <p>${esc(replay.description)}</p>
+          <p><a href="${esc(replay.href)}">Open replay</a>${replay.href === "lidar-skidpad.html" && fullSkidpad ? ` · <a href="${esc(fullSkidpad.href)}">Full four-lap run</a>` : ""}</p>
         </div>`)}
       </div>
       ${replayPlayer(replays[0], true)}
       ${replays.length > 1 ? `<div class="replay-tabs" aria-label="Choose a recording" role="group" hidden data-replay-tabs>
         ${join(replays, (replay, index) => `<button type="button" data-replay-index="${index}" aria-pressed="${index === 0}">${esc(replay.title)}</button>`)}
       </div>` : ""}
-      <noscript><ul>${join(replays, (replay) => `<li><a href="${esc(replay.href)}">${esc(replay.title)}</a></li>`)}</ul></noscript>
+      <noscript><ul>${join(allReplays, (replay) => `<li><a href="${esc(replay.href)}">${esc(replay.title)}</a></li>`)}</ul></noscript>
     </section>`;
   }
 
@@ -731,12 +578,5 @@ ${body}
   }
 
   // Fill empty [data-slot] elements; slots that already hold markup are left alone.
-  function mount(slots) {
-    for (const node of document.querySelectorAll("[data-slot]")) {
-      const html = slots[node.dataset.slot];
-      if (html != null && !node.childNodes.length) node.innerHTML = html;
-    }
-  }
-
-  root.CNViews = { esc, sweep, channels, site, mount };
+  root.CNViews = { channels, site };
 })(typeof window === "undefined" ? globalThis : window);

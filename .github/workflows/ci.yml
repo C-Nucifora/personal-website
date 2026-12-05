@@ -25,3 +25,5 @@ jobs:
         run: npm run test
       - name: build Vercel artifact
         run: npm run build:vercel
+      - name: verify Vercel artifact with recordings
+        run: node scripts/check-recorded-build.mjs

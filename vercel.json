@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "buildCommand": "npm run build:vercel",
+  "buildCommand": "npm run build:vercel -- --require-recordings",
   "outputDirectory": "dist",
   "headers": [
     {
@@ -75,22 +75,5 @@
   ],
   "git": {
     "deploymentEnabled": false
-  },
-  "redirects": [
-    {
-      "source": "/combined",
-      "destination": "/",
-      "permanent": true
-    },
-    {
-      "source": "/combined/",
-      "destination": "/",
-      "permanent": true
-    },
-    {
-      "source": "/combined/:path+",
-      "destination": "/:path+",
-      "permanent": true
-    }
-  ]
+  }
 }

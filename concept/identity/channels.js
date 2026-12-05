@@ -1,12 +1,7 @@
-// Channels: the timeline cursor and the project viewer. Markup comes from
-// views.js, either pre-rendered by the build or mounted here in the preview.
-// The portfolio uses the timeline with featured project milestones and static work links.
+// Timeline interactions for the portfolio.
 (function () {
-  const view = document.body.dataset.view === "site" ? CNViews.site : null;
-  const pages = !document.querySelector("[data-preview-only]");
-  const CN = view ? view.content(window.CN, { pages }) : window.CN;
   const V = CNViews.channels;
-  CNViews.mount((view || V).slots(window.CN, { pages }));
+  const CN = CNViews.site.content(window.CN);
   const slot = (name) => document.querySelector(`[data-slot="${name}"]`);
 
   // Timeline ----------------------------------------------------------------
@@ -153,18 +148,47 @@
     keepCursorInView();
   }, { passive: false });
 
-  // Dragging the chart scrubs within the current view. Vertical swipes still
-  // scroll the page, and the range input offers the same action by keyboard.
-  const scrubChart = (event) =>
+  // The chart and range hit area share pointer gestures. The native range
+  // still handles keyboard input and exposes the selected month.
+  const scrubAt = (event) =>
     setMonth(start + Math.min(size - 1, Math.floor(plotFraction(event.clientX) * size)));
-  chart.addEventListener("pointerdown", (event) => {
-    if (event.button || !event.isPrimary) return;
-    chart.setPointerCapture(event.pointerId);
-    scrubChart(event);
-  });
-  chart.addEventListener("pointermove", (event) => {
-    if (chart.hasPointerCapture(event.pointerId)) scrubChart(event);
-  });
+  const touchSlop = 8;
+  for (const surface of [chart, scrub]) {
+    let touch;
+    surface.addEventListener("pointerdown", (event) => {
+      if (event.button || !event.isPrimary) return;
+      surface.setPointerCapture(event.pointerId);
+      if (event.pointerType === "touch") touch = { id: event.pointerId, x: event.clientX, y: event.clientY };
+      else {
+        if (surface === scrub) {
+          event.preventDefault();
+          cursor.focus({ preventScroll: true });
+        }
+        scrubAt(event);
+      }
+    });
+    surface.addEventListener("pointermove", (event) => {
+      if (!surface.hasPointerCapture(event.pointerId)) return;
+      if (touch?.id === event.pointerId) {
+        const dx = Math.abs(event.clientX - touch.x);
+        const dy = Math.abs(event.clientY - touch.y);
+        if (!touch.direction && Math.max(dx, dy) >= touchSlop)
+          touch.direction = dx > dy ? "horizontal" : "vertical";
+        if (touch.direction !== "horizontal") return;
+      }
+      scrubAt(event);
+    });
+    surface.addEventListener("pointerup", (event) => {
+      if (touch?.id !== event.pointerId) return;
+      const withinTap = Math.abs(event.clientX - touch.x) < touchSlop &&
+        Math.abs(event.clientY - touch.y) < touchSlop;
+      if (!touch.direction && withinTap) scrubAt(event);
+      touch = undefined;
+    });
+    surface.addEventListener("lostpointercapture", (event) => {
+      if (touch?.id === event.pointerId) touch = undefined;
+    });
+  }
 
   controls.hidden = false;
   scrub.hidden = false;
@@ -173,86 +197,17 @@
     if (chart.clientWidth !== geometry.W) drawChart();
   }).observe(chart);
 
-  // Project viewer (tabs) -------------------------------------------------
-  // Without JavaScript the tabs are links to project pages and every panel shows.
-
-  const tabs = slot("tabs");
-  const tabList = [...(tabs?.querySelectorAll(".tab") || [])];
-  const panelList = [...(slot("panels")?.querySelectorAll(".panel") || [])];
-  tabs?.setAttribute("role", "tablist");
-  tabs?.setAttribute("aria-orientation", "vertical");
-
-  tabList.forEach((tab, i) => {
-    const panel = panelList[i];
-    tab.setAttribute("role", "tab");
-    tab.setAttribute("aria-controls", panel.id);
-    panel.setAttribute("role", "tabpanel");
-    panel.setAttribute("aria-labelledby", tab.id);
-    panel.tabIndex = 0;
-    tab.addEventListener("click", (e) => {
-      e.preventDefault();
-      select(i, true);
-    });
-  });
-
-  function select(i, focus) {
-    tabList.forEach((t, k) => {
-      const on = k === i;
-      t.setAttribute("aria-selected", String(on));
-      t.tabIndex = on ? 0 : -1;
-      panelList[k].hidden = !on;
-      panelList[k].classList.remove("run");
-    });
-    void panelList[i].offsetWidth; // restart the one-off signal animation
-    panelList[i].classList.add("run");
-    if (focus) {
-      const tab = tabList[i];
-      tab.focus();
-      history.replaceState(null, "", `#${tab.id.slice(4)}`);
-    }
-  }
-
-  tabs?.addEventListener("keydown", (e) => {
-    const i = tabList.indexOf(document.activeElement);
-    if (i < 0) return;
-    const keys = {
-      ArrowDown: i + 1,
-      ArrowRight: i + 1,
-      ArrowUp: i - 1,
-      ArrowLeft: i - 1,
-      Home: 0,
-      End: tabList.length - 1,
-    };
-    if (e.key === " ") {
-      e.preventDefault();
-      select(i, true);
-      return;
-    }
-    if (!(e.key in keys)) return;
-    e.preventDefault();
-    select((keys[e.key] + tabList.length) % tabList.length, true);
-  });
-
   function fromHash(scroll) {
     const month = /^#(\d{4})-(\d{2})$/.exec(location.hash);
     if (month) {
       const monthNumber = Number(month[2]);
       const m = V.index(Number(month[1]), monthNumber);
       if (monthNumber < 1 || monthNumber > 12 || m < 0 || m >= V.TOTAL)
-        return false;
+        return;
       setMonth(m, false);
       if (scroll) document.getElementById("log").scrollIntoView();
-      return false;
     }
-    const i = tabList.findIndex((t) =>
-      location.hash === `#${t.id}` || location.hash === `#${t.id.slice(4)}`,
-    );
-    if (i >= 0) {
-      select(i, false);
-      if (scroll) document.getElementById("work").scrollIntoView();
-    }
-    return i >= 0;
   }
   window.addEventListener("hashchange", () => fromHash(true));
-  if (!fromHash(true) && tabList.length) select(0, false);
+  fromHash(true);
 })();

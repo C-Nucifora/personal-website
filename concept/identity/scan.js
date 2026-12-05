@@ -1,4 +1,4 @@
-// Sweep hero: a simulated LiDAR sweep of a cone track, drawn into canvas.scan.
+// Simulated hero: a simulated LiDAR sweep of a cone track, drawn into canvas.scan.
 // Self-contained so a recorded scan renderer can replace this file. Contract:
 // draw into `canvas.scan`, honour `button.pause` and prefers-reduced-motion.
 (function () {
