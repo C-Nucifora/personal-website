@@ -7,7 +7,7 @@ import { createReadStream } from "node:fs";
 import { Writable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { brotliCompressSync, createBrotliDecompress, gunzipSync, gzipSync } from "node:zlib";
-import { near, pathTopics, view, mapToView, focalLength, project } from "../concept/identity/recording-camera.mjs";
+import { near, pathTopics, view, clipPathToSensor, focalLength, project } from "../concept/identity/recording-camera.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const source = path.join(root, "concept/identity");
@@ -201,7 +201,9 @@ async function readRecording(directory) {
     manifest,
     events,
     coneFrames: cones?.frames,
-    recorded: new Date(Number(BigInt(manifest.frames[0].timestampNs) / 1000000n)).toISOString().slice(0, 10),
+    recorded: new Intl.DateTimeFormat("sv-SE", { timeZone: "Australia/Brisbane" }).format(
+      new Date(Number(BigInt(manifest.frames[0].timestampNs) / 1000000n)),
+    ),
   };
 }
 
@@ -234,7 +236,8 @@ async function replayStill(replay) {
     const cones = (coneFrames?.[index]?.detections ?? []).filter(({ color }) =>
       !replay.classifiedCones || color !== "unknown");
     const pathVisible = Object.values(paths).some((poses) =>
-      poses.some(({ position }) => inReplayView(mapToView(position, transform))));
+      clipPathToSensor(poses, transform).some((polyline) =>
+        polyline.some((point) => inReplayView(view(...point)))));
     const hasBlue = cones.some(({ color }) => color === "blue");
     const hasYellow = cones.some(({ color }) => color === "yellow");
     const visibleCones = cones.filter(({ position }) => inReplayView(view(...position)));
@@ -291,6 +294,7 @@ if (recording) {
   scan.assets.push("decode.mjs");
   scan.sizeMB = Math.round(scan.sizeMB);
   scan.poster = await optionalFile(path.join(recording, "recording-poster.webp"));
+  scan.portraitPoster = await optionalFile(path.join(recording, "recording-poster-portrait.webp"));
   const catalog = await optionalFile(path.join(recording, "runs.json"));
   const files = await readdir(path.join(recording, "runs"), { withFileTypes: true }).catch((error) => {
     if (error.code !== "ENOENT") throw error;
@@ -344,6 +348,7 @@ if (scan) {
   );
   assets.push("recording.mjs", "recording-camera.mjs");
   if (scan.poster) files.set("recording-poster.webp", scan.poster);
+  if (scan.portraitPoster) files.set("recording-poster-portrait.webp", scan.portraitPoster);
   for (const file of scan.assets)
     files.set(`recording/${file}`, recordingAsset(scan, file));
 } else {

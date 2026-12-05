@@ -119,12 +119,14 @@ ${body}
   function hero(CN, { nav, recording }) {
     const name = esc(CN.person.name);
     const foot = recording
-      ? `<p class="caption">${esc(recording.cones ? "Recorded LiDAR, cones and planner paths. Alignment is approximate." : CN.scan.recorded)} <a href="uq-racing.html#recordings">Open replays</a></p><div class="scan-controls"><p class="scan-status" role="status"></p><button class="pause" type="button" hidden>Play recording (${recording.sizeMB} MB)</button><p class="scan-scroll-hint" hidden>Scroll to replay (${recording.sizeMB} MB)</p></div>`
+      ? `<p class="caption">${esc(recording.cones ? "Recorded LiDAR, cones and planner paths. Alignment is approximate." : CN.scan.recorded)} <a href="uq-racing.html#recordings">Open replays</a></p><div class="scan-controls"><p class="scan-status" role="status"></p><button class="pause" type="button" hidden>Play recording (${recording.sizeMB} MB)</button><p class="scan-scroll-hint" hidden>Scroll to replay</p></div>`
       : `<p class="caption">${esc(CN.scan.simulated)}</p><button class="pause" type="button" aria-pressed="false">Pause scan</button>`;
-    const poster = recording?.poster
-      ? ' class="scan scan-recorded" style="background-image:url(recording-poster.webp)"'
-      : ' class="scan"';
-    return `<canvas${poster}${coneOverlay(recording)} aria-hidden="true"></canvas><nav class="bar" aria-label="Primary"><a class="mark" href="#top">${name}</a><ul>${join(nav, ([id, label]) => `<li><a href="#${id}">${label}</a></li>`)}${themePicker()}</ul></nav><div class="hero-text"><h1>${name}</h1><p class="lede">${esc(CN.person.oneLine)}</p></div><div class="hero-foot">${foot}</div>`;
+    const posterClasses = [
+      "scan",
+      recording?.poster && "scan-recorded",
+      recording?.portraitPoster && "scan-recorded-portrait",
+    ].filter(Boolean).join(" ");
+    return `<canvas class="${posterClasses}"${coneOverlay(recording)} aria-hidden="true"></canvas><nav class="bar" aria-label="Primary"><a class="mark" href="#top">${name}</a><ul>${join(nav, ([id, label]) => `<li><a href="#${id}">${label}</a></li>`)}${themePicker()}</ul></nav><div class="hero-text"><h1>${name}</h1><p class="lede">${esc(CN.person.oneLine)}</p></div><div class="hero-foot">${foot}</div>`;
   }
 
   // Channels -----------------------------------------------------------------
@@ -349,7 +351,12 @@ ${body}
       title: `${title}, ${CN.person.name}`,
       description,
       css: [`${base}channels.css`, `${base}site.css`],
-      head: `<script src="${base}theme.js"></script>`,
+      head: [
+        `<script src="${base}theme.js"></script>`,
+        `<link rel="preload" href="${base}fonts/barlow-regular.woff2" as="font" type="font/woff2" crossorigin />`,
+        `<link rel="preload" href="${base}fonts/barlow-semibold.woff2" as="font" type="font/woff2" crossorigin />`,
+        `<link rel="preload" href="${base}fonts/barlow-condensed-extrabold.woff2" as="font" type="font/woff2" crossorigin />`,
+      ].join("\n    "),
       body: `    <a class="skip" href="#main">Skip to content</a>
     <header class="top">
       <a class="mark" href="${base || "./"}">${esc(CN.person.name)}</a>
@@ -536,7 +543,10 @@ ${body}
       </section>`;
   }
 
-  function replayCarousel(replays) {
+  function replayCarousel(allReplays) {
+    const fullSkidpad = allReplays.find(({ href }) => href === "lidar-skidpad-full.html");
+    const filtered = allReplays.filter((replay) => replay !== fullSkidpad);
+    const replays = filtered.length ? filtered : allReplays;
     return `<section class="replay-carousel" id="recordings" data-replay-carousel aria-labelledby="recordings-h" aria-roledescription="carousel">
       <div class="replay-carousel-bar">
         <h2 id="recordings-h">LiDAR recordings</h2>
@@ -550,13 +560,14 @@ ${body}
           <h3>${esc(replay.title)}</h3>
           <p><time datetime="${replay.recorded}">${replay.recorded}</time> · ${replayLength(replay.duration)}</p>
           <p>${esc(replay.description)}</p>
+          <p><a href="${esc(replay.href)}">Open replay</a>${replay.href === "lidar-skidpad.html" && fullSkidpad ? ` · <a href="${esc(fullSkidpad.href)}">Full four-lap run</a>` : ""}</p>
         </div>`)}
       </div>
       ${replayPlayer(replays[0], true)}
       ${replays.length > 1 ? `<div class="replay-tabs" aria-label="Choose a recording" role="group" hidden data-replay-tabs>
         ${join(replays, (replay, index) => `<button type="button" data-replay-index="${index}" aria-pressed="${index === 0}">${esc(replay.title)}</button>`)}
       </div>` : ""}
-      <noscript><ul>${join(replays, (replay) => `<li><a href="${esc(replay.href)}">${esc(replay.title)}</a></li>`)}</ul></noscript>
+      <noscript><ul>${join(allReplays, (replay) => `<li><a href="${esc(replay.href)}">${esc(replay.title)}</a></li>`)}</ul></noscript>
     </section>`;
   }
 

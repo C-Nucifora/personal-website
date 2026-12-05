@@ -33,7 +33,12 @@
   display: block;
 }
 .hero .scan-recorded {
-  background: center / cover no-repeat;
+  background: url("recording-poster.webp") 50% 41% / cover no-repeat;
+}
+@media (max-aspect-ratio: 3/4) {
+  .hero .scan-recorded-portrait {
+    background-image: url("recording-poster-portrait.webp");
+  }
 }
 /* Keeps text readable where it sits on the scan. */
 .hero::after {
@@ -110,6 +115,9 @@
   line-height: 1.45;
   color: #93aeb0;
 }
+.hero .caption a {
+  white-space: nowrap;
+}
 .hero .pause {
   font: inherit;
   font-size: var(--small);
@@ -120,10 +128,15 @@
   padding: 7px 14px;
   cursor: pointer;
 }
+.js .hero .pause[hidden] {
+  display: inline-block;
+  visibility: hidden;
+}
 .hero .pause:hover {
   border-color: #e8f0ee;
 }
-.hero .pause:disabled {
+.hero .pause:disabled,
+.hero .pause[aria-disabled="true"] {
   cursor: wait;
 }
 /* Recorded builds: the Play button and its loading status. */
@@ -133,11 +146,11 @@
 }
 .hero .scan-status {
   max-width: 24rem;
-  font-size: var(--small);
-  color: #c9dbd6;
-}
-.hero .scan-status:not(:empty) {
+  min-height: 1.45em;
   margin-bottom: 8px;
+  font-size: var(--small);
+  line-height: 1.45;
+  color: #c9dbd6;
 }
 
 @media (max-width: 420px) {

@@ -136,7 +136,10 @@ a private Blob store under a versioned prefix, keeping their directory
 structure. Include the homepage `manifest.json`, `lidar.bin.br` and
 `decode.mjs`, the `runs.json` catalog, and each listed run's manifest, chunks
 and available path and cone overlays. An optional `recording-poster.webp`
-at the bundle root provides the hero's still. Exclude original MCAP bags
+at the bundle root provides the hero's still. Add an optional
+`recording-poster-portrait.webp` for tall viewports. The catalog entry
+`skidpad-full` adds a linked full run alongside the short Skidpad carousel
+clip. Exclude original MCAP bags
 and logs.
 
 Set `SWEEP_RECORDING_BLOB_PREFIX` to the release prefix and

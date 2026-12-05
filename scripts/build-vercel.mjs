@@ -17,7 +17,7 @@ async function fetchRecordings(directory) {
   const { get, list } = await import("@vercel/blob");
   const key = `${prefix}/`;
   // A release contains derived replay assets only, never source bags or logs.
-  const input = /^(?:decode\.mjs|runs\.json|recording-poster\.webp|(?:runs\/[a-z0-9]+(?:-[a-z0-9]+)*\/)?(?:manifest\.json|[a-z0-9-]+\.bin\.br|paths\.json\.gz|cones(?:-observed)?\.json\.gz))$/;
+  const input = /^(?:decode\.mjs|runs\.json|recording-poster(?:-portrait)?\.webp|(?:runs\/[a-z0-9]+(?:-[a-z0-9]+)*\/)?(?:manifest\.json|[a-z0-9-]+\.bin\.br|paths\.json\.gz|cones(?:-observed)?\.json\.gz))$/;
   const blobs = [];
   let cursor;
   do {
