@@ -132,6 +132,7 @@
 .hero .lede {
   font-size: var(--body);
   line-height: inherit;
+  text-wrap: balance;
 }
 .hero-text {
   max-width: none;
@@ -289,7 +290,7 @@
   margin-inline: auto;
   padding: 0 var(--pad) clamp(40px, 7vw, 88px);
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(11rem, 15rem);
+  grid-template-columns: minmax(0, 1fr) minmax(16rem, 32%);
   gap: 20px clamp(32px, 6vw, 80px);
 }
 .closing::before {
@@ -306,10 +307,19 @@
   border: 0;
   margin-bottom: 12px;
 }
+.contact address {
+  font-style: normal;
+}
+.contact address p {
+  color: var(--slate);
+}
 .closing .email {
-  font-size: var(--body);
+  display: inline-block;
+  margin-block: 6px;
+  font-size: clamp(1.125rem, 2vw, 1.5rem);
 }
 .closing .elsewhere {
+  flex-wrap: wrap;
   margin-top: 8px;
 }
 

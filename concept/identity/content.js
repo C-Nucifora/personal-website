@@ -1,29 +1,28 @@
-// Shared content for the identity prototypes.
-// Adapted from ../rack/software-content.js, ../rack/experience-content.js and
-// ../rack/sources/software-sources.json. Dates come from the August 2026
-// LinkedIn snapshot and have not been re-verified.
+// Public portfolio content. The timeline opens at the latest profile update.
 
 (function () {
+  const snapshot = [2026, 12];
   const gh = "https://github.com/C-Nucifora/";
   const at = (repo, commit, path = "README.md") =>
     `${gh}${repo}/blob/${commit}/${path}`;
 
   const person = {
     name: "Christian Nucifora",
+    location: "Brisbane, Australia",
     email: "cgnucifora@proton.me",
     github: "https://github.com/C-Nucifora",
     githubHandle: "C-Nucifora",
     linkedin: "https://www.linkedin.com/in/christian-nucifora-501432387/",
-    oneLine:
-      "Engineering and computer science at UQ. Perception and electrical work with UQ Racing.",
+    oneLine: "Electrical engineering student at UQ. Software Lead at UQ Racing.",
     intro: [
-      "I study a combined engineering and computer science degree at the University of Queensland, expected to finish in July 2029.",
-      "I joined UQ Racing in March 2026 as an Electrical Systems Engineer, contributing to perception and electrical work on the team's autonomous and electric cars.",
-      "Outside the team I build my own software, mostly native tools for macOS, Linux and STM32 development.",
+      "I study electrical engineering and computer science at the University of Queensland. I expect to graduate in July 2029.",
+      "At UQ Racing, I lead the software team and work on perception and electrical systems for our Formula SAE cars.",
+      "I also build tools for writing MoTeC M1 scripts and working with STM32 boards in Neovim.",
     ],
   };
 
-  // Ordered oldest first. `end: null` means listed as current in the August 2026 snapshot.
+  // Dates use [year, month, optional day]. An open role can have its own
+  // confirmation date when only part of the profile has been updated.
   const experience = [
     {
       id: "school",
@@ -42,7 +41,7 @@
       start: [2024, 2],
       end: [2029, 7],
       expectedEnd: true,
-      summary: "Combined degree, electrical and electronics engineering field.",
+      summary: "Dual degree in electrical engineering and computer science.",
     },
     {
       id: "st-leos",
@@ -52,27 +51,40 @@
       start: [2025, 2],
       end: [2025, 11],
       summary:
-        "Part-time, on site. Level 1 support and troubleshooting for college staff and residents, including after-hours help.",
+        "Provided first-line IT support for college staff and residents, including after-hours troubleshooting.",
     },
     {
       id: "uqr",
       kind: "team",
       title: "Electrical Systems Engineer",
       org: "UQ Racing",
+      label: "Electrical systems",
+      pageHref: "uq-racing.html",
       start: [2026, 3],
       end: null,
       summary:
-        "Part-time, hybrid, St Lucia. Team contribution to perception and electrical systems on the autonomous and electric Formula SAE cars.",
+        "I work on perception for the autonomous car and electrical systems across both Formula SAE cars.",
     },
     {
       id: "dataannotation",
       kind: "work",
-      title: "Software Engineer (contract)",
+      title: "Software Engineer",
       org: "DataAnnotation",
       start: [2026, 8],
       end: null,
-      summary:
-        "Remote contract. The published role covers writing code and reviewing generated implementations.",
+      confirmedThrough: [2026, 8],
+      summary: "Remote software engineering contract with an AI training platform.",
+    },
+    {
+      id: "uqr-software",
+      kind: "team",
+      title: "Software Lead",
+      org: "UQ Racing",
+      label: "Software Lead",
+      pageHref: "uq-racing.html",
+      start: [2026, 12, 14],
+      end: null,
+      summary: "I lead the software team alongside my electrical systems role.",
     },
   ];
 
@@ -383,8 +395,8 @@
   };
 
   const racing = {
-    summary: "I joined UQ Racing as an Electrical Systems Engineer in March 2026. I contribute to perception and electrical systems across the team's autonomous and electric Formula SAE cars.",
-    example: "An earlier public project from the autonomous program generated depth maps from LiDAR for cone detection. The team also publishes ROS messages used by its vehicle software.",
+    summary: "I joined UQ Racing as an Electrical Systems Engineer in March 2026. I became Software Lead on 14 December 2026 and continue to work on perception and electrical systems for our autonomous and electric Formula SAE cars.",
+    example: "The autonomous car uses LiDAR to sense the track. An earlier UQ Racing project turned LiDAR scans into depth maps to help detect cones.",
     software: "https://github.com/UQRacing/lidar_processing",
     university: "https://www.eait.uq.edu.au/community/high-school-activities-and-digital-resources/high-school-workshops-and-activities/uq-racing-visit",
   };
@@ -406,8 +418,8 @@
     ...experience.map((event) => ({
       ...event,
       group: groups.find((group) => group.kinds.includes(event.kind)).id,
-      label: event.org,
-      fromSnapshot: true,
+      label: event.label ?? event.org,
+      confirmedThrough: event.confirmedThrough ?? snapshot,
     })),
     ...projects
       .filter((project) => project.repositoryCreated)
@@ -431,6 +443,6 @@
     scan,
     racing,
     timeline: { groups, events },
-    snapshot: "August 2026",
+    snapshot,
   };
 })();

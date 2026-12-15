@@ -42,9 +42,9 @@
     "November",
     "December",
   ];
-  const month = ([y, m]) => `${SHORT[m - 1]} ${y}`;
+  const date = ([y, m, day]) => `${day ? day + " " : ""}${SHORT[m - 1]} ${y}`;
   const span = (x) =>
-    `${month(x.start)} to ${x.end ? `${month(x.end)}${x.expectedEnd ? " (expected)" : ""}` : "present"}`;
+    `${date(x.start)} to ${x.end ? `${date(x.end)}${x.expectedEnd ? " (expected)" : ""}` : "present"}`;
   const repo = (p) => `https://github.com/C-Nucifora/${p.repo}`;
 
   function facts(p) {
@@ -68,8 +68,12 @@
     `<a href="${esc(p.source)}">README at ${esc(p.rev)}</a><a href="${repo(p)}">Repository</a>`;
   const shared = (CN) => ({
     intro: join(CN.person.intro, (p) => `<p>${esc(p)}</p>`),
-    email: `<a class="email" href="mailto:${esc(CN.person.email)}">${esc(CN.person.email)}</a>`,
-    elsewhere: `<li><a href="${esc(CN.person.github)}">GitHub</a></li><li><a href="${esc(CN.person.linkedin)}">LinkedIn</a></li>`,
+    contact: `<p>${esc(CN.person.location)}</p>
+          <a class="email" href="mailto:${esc(CN.person.email)}">${esc(CN.person.email)}</a>
+          <ul class="elsewhere">
+            <li><a href="${esc(CN.person.linkedin)}">LinkedIn</a></li>
+            <li><a href="${esc(CN.person.github)}">GitHub</a></li>
+          </ul>`,
   });
 
   function doc({ title, description, css, body, head = "", base = "" }) {
@@ -131,14 +135,14 @@ ${body}
   }
 
   // Channels -----------------------------------------------------------------
-  // Months are indexed from January 2018. Ongoing roles are only known up to
-  // the snapshot month; after that their channel is dashed.
+  // Months are indexed from January 2018. Each role is dashed after its
+  // last confirmed month, independently of the selected month.
 
   const FIRST_YEAR = 2018,
     LAST_YEAR = 2029;
   const TOTAL = (LAST_YEAR - FIRST_YEAR + 1) * 12;
   const index = ([y, m]) => (y - FIRST_YEAR) * 12 + (m - 1);
-  const SNAP = index([2026, 8]);
+  const SNAP = index(root.CN.snapshot);
   const monthName = (i) => `${LONG[i % 12]} ${FIRST_YEAR + Math.floor(i / 12)}`;
   const eventsIn = (CN, group) =>
     CN.timeline.events
@@ -201,7 +205,7 @@ ${body}
     const { x } = g;
     const hi = lo - (g.compact ? 8 : g.narrow ? 12 : 16);
     let out = `<line class="trace" stroke="${color}" x1="${x(g.start)}" x2="${x(g.end)}" y1="${lo}" y2="${lo}" opacity=".38"/>`;
-    for (const [index, event] of events.entries()) {
+    for (const [position, event] of events.entries()) {
       if (event.milestone) {
         out += `<ellipse class="milestone" cx="${x(event.s + 0.5)}" cy="${lo}" rx="${Math.min(4, (x(1) - x(0)) / 3)}" ry="4" fill="${color}"><title>${esc(event.title)}</title></ellipse>`;
         continue;
@@ -210,9 +214,11 @@ ${body}
       const endsHere = event.e < g.end;
       const start = x(Math.max(event.s, g.start));
       const end = x(Math.min(event.e + 1, g.end));
-      const split = event.fromSnapshot ? Math.max(start, Math.min(end, x(SNAP + 1))) : end;
+      const split = event.confirmedThrough
+        ? Math.max(start, Math.min(end, x(index(event.confirmedThrough) + 1)))
+        : end;
       const labelStart = start + 4;
-      const labelEnd = x(events[index + 1]?.s ?? g.end);
+      const labelEnd = x(events[position + 1]?.s ?? g.end);
       if (!g.narrow && !g.compact && labelEnd > labelStart) {
         const label = esc(event.label || event.title);
         const clip = `label-${esc(event.id)}`;
@@ -259,20 +265,20 @@ ${body}
     return out;
   }
 
-  function readoutEvent(event, snapshot) {
+  function readoutEvent(event) {
     const title = esc(event.title);
     const projectUrl = event.projectId && event.source?.url;
     const name = projectUrl ? `<a href="${esc(projectUrl)}">${title}</a>` : title;
     const org = !event.org ? "" : event.pageHref
       ? ` <span><a href="${esc(event.pageHref)}">${esc(event.org)}</a></span>`
       : ` <span>${esc(event.org)}</span>`;
-    let when = event.milestone ? month(event.start) : span(event);
+    let when = event.milestone ? date(event.start) : span(event);
     if (projectUrl)
       when += ` · ${esc(event.source.label)}`;
     else if (event.source)
       when += ` · <a href="${esc(event.source.url)}">${esc(event.source.label)}</a>`;
-    else if (event.fromSnapshot && !event.end)
-      when = `${month(event.start)} · Current as of ${esc(snapshot)}`;
+    else if (!event.end && event.confirmedThrough && index(event.confirmedThrough) < SNAP)
+      when = `Started ${date(event.start)}`;
     return `<li><strong>${name}</strong>${org}<p>${when}. ${esc(event.summary)}</p></li>`;
   }
 
@@ -283,7 +289,7 @@ ${body}
         .filter((event) => m == null || (event.s <= m && m <= event.e))
         .sort((a, b) => b.s - a.s);
       return events.length
-        ? [`<li class="readout-group" style="--c:${groupColor(group)}"><strong>${esc(group.label)}</strong><ul>${join(events, (event) => readoutEvent(event, CN.snapshot))}</ul></li>`]
+        ? [`<li class="readout-group" style="--c:${groupColor(group)}"><strong>${esc(group.label)}</strong><ul>${join(events, readoutEvent)}</ul></li>`]
         : [];
     });
     return {
@@ -296,7 +302,7 @@ ${body}
     const all = readout(CN, null);
     return `<div class="log-head">
       <h2 id="log-h">Timeline, ${FIRST_YEAR} to ${LAST_YEAR}</h2>
-      <p class="log-note">Experience from <a href="${esc(CN.person.linkedin)}">LinkedIn</a> as of ${esc(CN.snapshot)}. Hatched ranges extend those dates. Dots mark GitHub repository creation.</p>
+      <p class="log-note">Updated ${monthName(SNAP)} · <a href="${esc(CN.person.linkedin)}">LinkedIn</a>. Hatched lines extend past confirmed dates. Dots mark new GitHub repositories.</p>
     </div>
     <div class="timeline-controls" data-timeline-controls role="group" aria-label="Timeline view" hidden>
       <label class="timeline-zoom">Zoom
@@ -404,12 +410,7 @@ ${body}
         ...CN,
         timeline: {
           ...CN.timeline,
-          events: CN.timeline.events
-            .filter((event) => !event.projectId || isFeatured(CN, event.projectId))
-            .map((event) => {
-              if (event.id === "uqr") return { ...event, pageHref: "uq-racing.html" };
-              return event;
-            }),
+          events: CN.timeline.events.filter((event) => !event.projectId || isFeatured(CN, event.projectId)),
         },
       };
     },
@@ -488,7 +489,7 @@ ${body}
         body: `${replays.length ? replayCarousel(replays) : ""}
       <section class="case-body" aria-labelledby="team-h">
         <div class="case-notes">
-          <h2 id="team-h">Perception and electrical</h2>
+          <h2 id="team-h">How the car sees the track</h2>
           <p>${esc(team.example)}</p>
         </div>
         <aside class="case-facts" aria-label="Team sources">

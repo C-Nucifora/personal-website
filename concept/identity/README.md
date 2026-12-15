@@ -164,10 +164,15 @@ are served locally with the SIL Open Font License.
 
 ## Content and claims
 
-`content.js` adapts `../rack/software-content.js`, `../rack/experience-content.js` and `../rack/sources/software-sources.json`. Dates come from the August 2026 LinkedIn snapshot. Roles listed as current then are shown as current as of that snapshot, and the timeline dashes them after August 2026.
+`content.js` uses the August 2026 LinkedIn history and the December 2026
+profile update. Christian confirmed that he became Software Lead on
+14 December 2026 and continues as Electrical Systems Engineer. The timeline
+opens at `snapshot`. Set `confirmedThrough` on a role to keep an earlier
+confirmation date. The chart hatches later months for that role.
 
 - M1 Toolchain and Islet credit co-development with Ned Lane. M1 is described as independent community work with no MoTeC affiliation.
-- UQ Racing is described as a team contribution to perception and electrical work. The experience text describes team contributions.
+- The DataAnnotation entry gives the contract start date and omits private
+  assignments and clients.
 - Project flows (`path`) and notes paraphrase each README at the linked commit.
 - The hero caption (`scan` in `content.js`) identifies the recorded and simulated builds.
 - Project pages reuse the same content. They add no copy beyond navigation labels.
