@@ -21,6 +21,7 @@ for (const name of ["content.js", "views.js"])
 const { CN, CNViews: { site } } = context.window;
 
 const assets = [
+  "favicon.svg",
   "channels.css",
   "hero.css",
   "site.css",

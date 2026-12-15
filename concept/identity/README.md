@@ -23,8 +23,8 @@ hold the timeline interactions and styles.
 ## Links
 
 - `#<id>` jumps to a project in Selected work or Other projects.
-- Project links on the homepage and timeline open GitHub. Write-ups are available
-  at `/work/<id>.html`.
+- Project titles on the homepage and timeline open GitHub. Each featured
+  project also links to its write-up at `/work/<id>.html`.
 - `#YYYY-MM` sets the timeline month. Moving the cursor updates the link without
   adding a history entry. The range input takes arrow keys, Page Up and Down,
   Home and End. You can also tap or drag the chart.
@@ -58,7 +58,7 @@ The build copies `manifest.json`, `lidar.bin.br`, `paths.json.gz` and
 is present, the build checks its timestamps against the cloud manifest and
 copies it alongside the other assets. The source export stays outside Git.
 
-The portfolio starts the roughly 80 MB download when you scroll down into the
+The portfolio starts the recording download when you scroll down into the
 hero. Following a link past the hero skips the download. The hero stays in view
 while scrolling scrubs through complete frames as they arrive, and unfinished
 downloads stop when the hero goes offscreen. In very short windows and with
@@ -88,8 +88,9 @@ transcode a cloud response to gzip, or mark a decoded response with
 
 Serve `.mjs` as `text/javascript`. Use an HTTP server to preview the whole site locally.
 
-The homepage clip retains all 210 frames and 9,526,675 XYZ samples from the
-September 30, 2026 clip. Timed playback uses the original timestamp
+The September 30, 2026 excerpt on dev-box contains 106 frames and 4,547,865
+XYZ samples. The build calculates the download size for each bundle.
+Timed playback uses the original timestamp
 intervals, pauses off screen and draws every frame in order. The camera displays
 points in the visible part of the sensor frame. Each cloud's inverse
 `mapFromLaserRowMajor` transform brings both recorded planner paths into

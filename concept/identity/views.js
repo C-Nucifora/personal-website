@@ -72,13 +72,14 @@
     elsewhere: `<li><a href="${esc(CN.person.github)}">GitHub</a></li><li><a href="${esc(CN.person.linkedin)}">LinkedIn</a></li>`,
   });
 
-  function doc({ title, description, css, body, head = "" }) {
+  function doc({ title, description, css, body, head = "", base = "" }) {
     return `<!doctype html>
-<html lang="en">
+<html lang="en-AU">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content="${esc(description)}" />
+    <link rel="icon" href="${base}favicon.svg" type="image/svg+xml" />
     <title>${esc(title)}</title>
 ${head ? `    ${head}\n` : ""}${[css].flat().map((href) => `    <link rel="stylesheet" href="${href}" />`).join("\n")}
   </head>
@@ -120,7 +121,7 @@ ${body}
     const name = esc(CN.person.name);
     const foot = recording
       ? `<p class="caption">${esc(recording.cones ? "Recorded LiDAR, cones and planner paths. Alignment is approximate." : CN.scan.recorded)} <a href="uq-racing.html#recordings">Open replays</a></p><div class="scan-controls"><p class="scan-status" role="status"></p><button class="pause" type="button" hidden>Play recording (${recording.sizeMB} MB)</button><p class="scan-scroll-hint" hidden>Scroll to replay</p></div>`
-      : `<p class="caption">${esc(CN.scan.simulated)}</p><button class="pause" type="button" aria-pressed="false">Pause scan</button>`;
+      : `<p class="caption">${esc(CN.scan.simulated)}</p><button class="pause" type="button" aria-pressed="false" hidden>Pause scan</button>`;
     const posterClasses = [
       "scan",
       recording?.poster && "scan-recorded",
@@ -348,6 +349,7 @@ ${body}
   ];
   function sitePage(CN, { title, description, back, backLabel, body, base = "", script = "" }) {
     return doc({
+      base,
       title: `${title}, ${CN.person.name}`,
       description,
       css: [`${base}channels.css`, `${base}site.css`],
@@ -419,16 +421,20 @@ ${body}
         `<li${id ? ` id="${esc(id)}"` : ""}><a href="${esc(href)}">${esc(name)}</a></li>`;
       return {
         ...common,
-        intro: common.intro + '<p><a href="uq-racing.html">UQ Racing contribution</a></p>',
+        intro: common.intro + '<p><a href="uq-racing.html">My work with UQ Racing</a></p>',
         log: log(site.content(CN)),
         hero: `<header class="hero">${hero(CN, { nav: siteNav, recording })}</header>`,
         selected: join(
           featured,
-          (p) => `<li id="${esc(p.id)}">
-            <a class="project-brief" href="${esc(repo(p))}">
-              <h3>${esc(p.name)}</h3>
+          (p) => `<li class="project-brief" id="${esc(p.id)}">
+            <div>
+              <h3><a href="${esc(repo(p))}">${esc(p.name)}<span class="visually-hidden"> on GitHub</span></a></h3>
+              <p class="project-kind">${esc(p.kind)}</p>
+            </div>
+            <div>
               <p>${esc(p.what)}</p>
-            </a>
+              <a class="project-notes" href="work/${esc(p.id)}.html">Project notes<span class="visually-hidden"> for ${esc(p.name)}</span></a>
+            </div>
           </li>`,
         ),
         others:

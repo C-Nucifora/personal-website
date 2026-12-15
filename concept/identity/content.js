@@ -91,7 +91,7 @@
       credit: "Co-developed with Ned Lane",
       creditUrl: "https://github.com/nedlane",
       status: "Independent community project, no MoTeC affiliation",
-      what: "Formatting, diagnostics and editor support for MoTeC M1 Script.",
+      what: "Format and check MoTeC M1 Script in the editor and in CI using the same project rules.",
       summary:
         "A community toolchain for M1 Script, the language for MoTeC M1 engine and vehicle controllers. Shared parsing and project analysis feed command-line checks, a language server and editor integrations, so a team's committed rules apply in the editor and in CI.",
       example: {
@@ -152,11 +152,11 @@
       rev: "608b327",
       source: at("islet", "608b32779cda8026f3a080fcfaf153ee97320d61"),
       kind: "macOS utility",
-      platform: "macOS 26 and 27",
+      platform: "macOS 26 or later",
       credit: "Co-developed with Ned Lane",
       creditUrl: "https://github.com/C-Nucifora/islet/graphs/contributors",
       status: "Active development, build from source",
-      what: "Now Playing, timers, clipboard history and a file shelf at the MacBook notch.",
+      what: "Control music, check timers and move files between apps at the top of a MacBook display.",
       summary:
         "A native utility that opens from the top edge of the screen with Now Playing, timers, clipboard history, a file shelf, and battery and port state. A Home view collects events and actions for the current app and session.",
       notes: [
@@ -374,7 +374,7 @@
 
   // The portfolio features these projects, in this order, on the
   // timeline and in Selected work. The rest go in Other projects.
-  const featured = ["m1"];
+  const featured = ["m1", "nvim-stm32", "islet"];
 
   const scan = {
     simulated:
