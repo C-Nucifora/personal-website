@@ -42,7 +42,7 @@
     "November",
     "December",
   ];
-  const date = ([y, m, day]) => `${day ? day + " " : ""}${SHORT[m - 1]} ${y}`;
+  const date = ([y, m]) => `${SHORT[m - 1]} ${y}`;
   const span = (x) =>
     `${date(x.start)} to ${x.end ? `${date(x.end)}${x.expectedEnd ? " (expected)" : ""}` : "present"}`;
   const period = (event) => !event.end && event.confirmedThrough && index(event.confirmedThrough) < SNAP
@@ -173,7 +173,7 @@ ${body}
 
   function geometry(CN, W, { start = 0, size = TOTAL, compact = false } = {}) {
     const narrow = W < 560;
-    const left = narrow ? 64 : 92;
+    const left = narrow ? 80 : 92;
     const inset = 8;
     const top = 28;
     const trackH = compact ? 22 : narrow ? 34 : 46;

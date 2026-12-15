@@ -25,7 +25,7 @@
     ],
   };
 
-  // Dates use [year, month, optional day]. An open role can have its own
+  // Dates use [year, month]. An open role can have its own
   // confirmation date when only part of the profile has been updated.
   const experience = [
     {
@@ -85,7 +85,7 @@
       title: "Software Lead",
       org: "UQ Racing",
       pageHref: "uq-racing.html",
-      start: [2026, 12, 14],
+      start: [2026, 12],
       end: [2027, 12],
       summary: "I lead the software team alongside my work on perception and electrical systems.",
     },
@@ -402,7 +402,7 @@
 
   const racing = {
     resume: "Lead the software team. Work on perception for the autonomous car and electrical systems for both Formula SAE cars.",
-    summary: "I joined UQ Racing in March 2026 as an Electrical and Software Member. My term as Software Lead runs from 14 December 2026 through December 2027. I work on perception for the autonomous car and electrical systems for both Formula SAE cars.",
+    summary: "I joined UQ Racing in March 2026 as an Electrical and Software Member. My term as Software Lead runs from December 2026 through December 2027. I work on perception for the autonomous car and electrical systems for both Formula SAE cars.",
     example: "The autonomous car uses LiDAR to sense the track. An earlier UQ Racing project turned LiDAR scans into depth maps to help detect cones.",
     software: "https://github.com/UQRacing/lidar_processing",
     university: "https://www.eait.uq.edu.au/community/high-school-activities-and-digital-resources/high-school-workshops-and-activities/uq-racing-visit",
@@ -418,7 +418,7 @@
       kinds: ["school", "study"],
     },
     { id: "projects", label: "Projects", color: "#7a5cc2", kinds: [] },
-    { id: "work", label: "Work", color: "#0e9f75", kinds: ["work"] },
+    { id: "work", label: "Employment", color: "#0e9f75", kinds: ["work"] },
     { id: "team", label: "UQRacing", color: "#e5452f", kinds: ["team"] },
   ];
   const events = [
