@@ -45,7 +45,11 @@
   const date = ([y, m, day]) => `${day ? day + " " : ""}${SHORT[m - 1]} ${y}`;
   const span = (x) =>
     `${date(x.start)} to ${x.end ? `${date(x.end)}${x.expectedEnd ? " (expected)" : ""}` : "present"}`;
+  const period = (event) => !event.end && event.confirmedThrough && index(event.confirmedThrough) < SNAP
+    ? `Started ${date(event.start)}` : span(event);
   const repo = (p) => `https://github.com/C-Nucifora/${p.repo}`;
+  const headline = (person) => person.headline.map((line) => `<span>${esc(line)}</span>`).join(" ");
+  const download = '<a href="resume.pdf" download="Christian-Nucifora-Resume.pdf">Download résumé (PDF)</a>';
 
   function facts(p) {
     const list = [
@@ -73,6 +77,7 @@
           <ul class="elsewhere">
             <li><a href="${esc(CN.person.linkedin)}">LinkedIn</a></li>
             <li><a href="${esc(CN.person.github)}">GitHub</a></li>
+            <li>${download}</li>
           </ul>`,
   });
 
@@ -121,7 +126,7 @@ ${body}
     return ` data-cone-overlay="${recording.classifiedCones ? "classified" : ""}"`;
   }
 
-  function hero(CN, { nav, recording }) {
+  function hero(CN, recording) {
     const name = esc(CN.person.name);
     const foot = recording
       ? `<p class="caption">${esc(recording.cones ? "Recorded LiDAR, cones and planner paths. Alignment is approximate." : CN.scan.recorded)} <a href="uq-racing.html#recordings">Open replays</a></p><div class="scan-controls"><p class="scan-status" role="status"></p><button class="pause" type="button" hidden>Play recording (${recording.sizeMB} MB)</button><p class="scan-scroll-hint" hidden>Scroll to replay</p></div>`
@@ -131,7 +136,7 @@ ${body}
       recording?.poster && "scan-recorded",
       recording?.portraitPoster && "scan-recorded-portrait",
     ].filter(Boolean).join(" ");
-    return `<canvas class="${posterClasses}"${coneOverlay(recording)} aria-hidden="true"></canvas><nav class="bar" aria-label="Primary"><a class="mark" href="#top">${name}</a><ul>${join(nav, ([id, label]) => `<li><a href="#${id}">${label}</a></li>`)}${themePicker()}</ul></nav><div class="hero-text"><h1>${name}</h1><p class="lede">${esc(CN.person.oneLine)}</p></div><div class="hero-foot">${foot}</div>`;
+    return `<canvas class="${posterClasses}"${coneOverlay(recording)} aria-hidden="true"></canvas><nav class="bar" aria-label="Primary"><a class="mark" href="#top">${name}</a>${navigation()}</nav><div class="hero-text"><h1>${name}</h1><p class="lede">${headline(CN.person)}</p></div><div class="hero-foot">${foot}</div>`;
   }
 
   // Channels -----------------------------------------------------------------
@@ -272,13 +277,11 @@ ${body}
     const org = !event.org ? "" : event.pageHref
       ? ` <span><a href="${esc(event.pageHref)}">${esc(event.org)}</a></span>`
       : ` <span>${esc(event.org)}</span>`;
-    let when = event.milestone ? date(event.start) : span(event);
+    let when = event.milestone ? date(event.start) : period(event);
     if (projectUrl)
       when += ` · ${esc(event.source.label)}`;
     else if (event.source)
       when += ` · <a href="${esc(event.source.url)}">${esc(event.source.label)}</a>`;
-    else if (!event.end && event.confirmedThrough && index(event.confirmedThrough) < SNAP)
-      when = `Started ${date(event.start)}`;
     return `<li><strong>${name}</strong>${org}<p>${when}. ${esc(event.summary)}</p></li>`;
   }
 
@@ -353,12 +356,18 @@ ${body}
     ["about", "About"],
     ["contact", "Contact"],
   ];
-  function sitePage(CN, { title, description, back, backLabel, body, base = "", script = "" }) {
+  function navigation(base = "", resume = false) {
+    return `<ul>${join(siteNav, ([id, name]) =>
+      `<li><a href="${base}#${id}">${name}</a></li>`,
+    )}<li><a href="${base}resume.html"${resume ? ' aria-current="page"' : ""}>Résumé</a></li>${themePicker()}</ul>`;
+  }
+
+  function sitePage(CN, { title, description, back, backLabel, body, base = "", script = "", resume = false }) {
     return doc({
       base,
       title: `${title}, ${CN.person.name}`,
       description,
-      css: [`${base}channels.css`, `${base}site.css`],
+      css: [`${base}channels.css`, `${base}site.css`, ...(resume ? ["resume.css"] : [])],
       head: [
         `<script src="${base}theme.js"></script>`,
         `<link rel="preload" href="${base}fonts/barlow-regular.woff2" as="font" type="font/woff2" crossorigin />`,
@@ -368,16 +377,14 @@ ${body}
       body: `    <a class="skip" href="#main">Skip to content</a>
     <header class="top">
       <a class="mark" href="${base || "./"}">${esc(CN.person.name)}</a>
-      <nav aria-label="Primary"><ul>${join(siteNav, ([id, name]) =>
-        `<li><a href="${base || "./"}#${id}">${name}</a></li>`,
-      )}${themePicker()}</ul></nav>
+      <nav aria-label="Primary">${navigation(base || "./", resume)}</nav>
     </header>
     <main id="main">
-      <section class="case-title" aria-labelledby="name">
+      ${resume ? "" : `<section class="case-title" aria-labelledby="name">
         <p class="case-back"><a href="${back}">${backLabel}</a></p>
         <h1 id="name">${esc(title)}</h1>
         <p class="case-deck">${esc(description)}</p>
-      </section>
+      </section>`}
       ${body}
     </main>
     <footer class="foot"><p>${esc(CN.person.name)}</p></footer>
@@ -424,7 +431,7 @@ ${body}
         ...common,
         intro: common.intro + '<p><a href="uq-racing.html">My work with UQ Racing</a></p>',
         log: log(site.content(CN)),
-        hero: `<header class="hero">${hero(CN, { nav: siteNav, recording })}</header>`,
+        hero: `<header class="hero">${hero(CN, recording)}</header>`,
         selected: join(
           featured,
           (p) => `<li class="project-brief" id="${esc(p.id)}">
@@ -445,6 +452,72 @@ ${body}
           ) + join(CN.smaller, (s) => other(s.name, repo(s))),
         signature: esc(CN.person.name),
       };
+    },
+
+    resumePage(CN) {
+      const { person, experience, projects, featured } = CN;
+      const find = (id) => experience.find((role) => role.id === id);
+      const degree = find("uq");
+      const electrical = find("uqr");
+      const lead = find("uqr-software");
+      const roleLine = (role) => `<p class="resume-row">
+          <strong>${esc(role.title)}</strong> <span>${period(role)}</span>
+        </p>`;
+      return sitePage(CN, {
+        title: "Résumé",
+        description: person.headline.join(" "),
+        resume: true,
+        body: `<article class="resume" aria-labelledby="resume-name">
+        <header class="resume-head">
+          <p class="resume-download">${download}</p>
+          <h1 id="resume-name">${esc(person.name)}</h1>
+          <p class="resume-role">${headline(person)}</p>
+          <address>
+            <span>${esc(person.location)}</span>
+            <a href="mailto:${esc(person.email)}">${esc(person.email)}</a>
+            <a href="${esc(person.github)}">github.com/${esc(person.githubHandle)}</a>
+            <a href="${esc(person.linkedin)}">LinkedIn</a>
+          </address>
+        </header>
+        <section>
+          <h2>Experience</h2>
+          <div class="resume-entry">
+            <h3>${esc(lead.org)}</h3>
+            ${roleLine(lead)}
+            ${roleLine(electrical)}
+            <p>${esc(CN.racing.resume)}</p>
+          </div>
+          ${join([find("dataannotation"), find("st-leos")], (role) => `<div class="resume-entry">
+            <div class="resume-row">
+              <h3>${esc(role.title)} <span>· ${esc(role.org)}</span></h3>
+              <span>${period(role)}</span>
+            </div>
+            <p>${esc(role.summary)}</p>
+          </div>`)}
+        </section>
+        <section>
+          <h2>Education</h2>
+          <div class="resume-entry">
+            <div class="resume-row">
+              <h3>${esc(degree.org)}</h3>
+              <span>${period(degree)}</span>
+            </div>
+            <p>${esc(degree.title)}<br />${esc(degree.field)}</p>
+          </div>
+        </section>
+        <section>
+          <h2>Selected projects</h2>
+          ${join(featured.map((id) => projects.find((p) => p.id === id)), (p) => `<div class="resume-entry">
+            <h3><a href="${esc(repo(p))}">${esc(p.name)}</a> <span>· ${esc(p.kind)}</span></h3>
+            <p>${esc(p.resume ?? p.what)}</p>
+          </div>`)}
+        </section>
+        <section>
+          <h2>Technical skills</h2>
+          <dl>${join(person.skills, ([group, skills]) => `<div><dt>${esc(group)}</dt><dd>${esc(skills)}</dd></div>`)}</dl>
+        </section>
+      </article>`,
+      });
     },
 
     projectPage(CN, i) {

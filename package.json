@@ -17,6 +17,7 @@
     "build:rack": "node scripts/build-rack.mjs",
     "build:vercel": "node scripts/build-vercel.mjs",
     "build:site": "node scripts/build-identity.mjs",
+    "build:resume": "node scripts/build-identity.mjs --print-resume",
     "start:terminal": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",

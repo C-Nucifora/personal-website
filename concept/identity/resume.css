@@ -1,0 +1,169 @@
+/* Shared by the web résumé and the downloadable A4 copy. */
+.resume {
+  --accent: #07675c;
+  --accent: light-dark(#07675c, #87dfc8);
+  max-width: 62rem;
+  margin: clamp(32px, 6vw, 80px) auto;
+  padding-inline: var(--pad);
+  line-height: 1.45;
+}
+.top a[aria-current] {
+  text-decoration: underline;
+}
+.resume-head h1 {
+  font: 800 clamp(3rem, 7vw, 5rem) / 1 "Barlow Condensed", "Barlow Condensed Fallback", sans-serif;
+  letter-spacing: -0.02em;
+}
+.resume-role {
+  margin-top: 10px;
+  font-size: 1.2em;
+  font-weight: var(--bold);
+  text-wrap: balance;
+}
+.resume-head address {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 24px;
+  margin-top: 16px;
+  font-style: normal;
+  color: var(--slate);
+}
+.resume-download {
+  float: right;
+  margin-top: 12px;
+}
+.resume-download a {
+  display: inline-block;
+  padding: 12px 18px;
+  color: var(--paper);
+  background: var(--ink);
+  font-size: var(--small);
+  font-weight: var(--bold);
+  text-decoration: none;
+}
+.resume-download a:hover {
+  text-decoration: underline;
+}
+.resume section {
+  margin-top: 32px;
+  border-top: 1px solid var(--grid);
+  padding-top: 16px;
+}
+.resume h2 {
+  font-size: 1.2em;
+  font-weight: var(--bold);
+  color: var(--accent);
+  margin-bottom: 12px;
+}
+.resume h3 {
+  font-size: 1.05em;
+}
+.resume :is(h3, strong, dt) {
+  font-weight: var(--bold);
+}
+.resume-entry + .resume-entry {
+  margin-top: 20px;
+}
+.resume-entry p {
+  margin-top: 4px;
+  max-width: 74ch;
+}
+.resume h3 span,
+.resume-row > span {
+  color: var(--slate);
+  font-weight: 400;
+}
+.resume .resume-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 16px;
+  flex-wrap: wrap;
+  max-width: none;
+}
+.resume-row > span {
+  font-size: 0.94em;
+  font-variant-numeric: tabular-nums;
+}
+.resume dl div {
+  display: grid;
+  grid-template-columns: 7em 1fr;
+  margin-top: 4px;
+}
+@media screen and (max-width: 720px) {
+  .resume-head {
+    display: flex;
+    flex-direction: column;
+  }
+  .resume-download {
+    order: 1;
+    margin-top: 20px;
+  }
+  .resume .resume-row,
+  .resume dl div {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+  .resume dl div + div,
+  .resume-row + .resume-row {
+    margin-top: 12px;
+  }
+}
+
+@page {
+  size: A4;
+  margin: 18mm 17mm;
+}
+@media print {
+  :root {
+    color-scheme: light;
+    print-color-adjust: exact;
+  }
+  body {
+    background: white;
+    color: #132033;
+    font-size: 11pt;
+  }
+  .top, .foot, .skip, .resume-download {
+    display: none;
+  }
+  .resume {
+    --accent: #07675c;
+    --slate: #405567;
+    --grid: #a3b9bf;
+    margin: 0;
+    padding: 0;
+    line-height: 1.38;
+  }
+  .resume-head h1 {
+    font-size: 36pt;
+  }
+  .resume-role {
+    margin-top: 4pt;
+    font-size: 12pt;
+  }
+  .resume-head address {
+    font-size: 10pt;
+    margin-top: 7pt;
+    gap: 4pt 15pt;
+  }
+  .resume section {
+    margin-top: 19pt;
+    padding-top: 7pt;
+  }
+  .resume h2 {
+    margin-bottom: 6pt;
+    font-size: 13pt;
+    break-after: avoid;
+  }
+  .resume-entry {
+    break-inside: avoid;
+  }
+  .resume-entry + .resume-entry {
+    margin-top: 12pt;
+  }
+  .resume .resume-entry p {
+    max-width: none;
+    margin-top: 2pt;
+  }
+}

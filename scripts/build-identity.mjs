@@ -1,7 +1,7 @@
 // Render the portfolio and its recordings into dist/.
 import { copyFile, mkdir, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import vm from "node:vm";
 import { createReadStream } from "node:fs";
 import { Writable } from "node:stream";
@@ -25,6 +25,7 @@ const assets = [
   "channels.css",
   "hero.css",
   "site.css",
+  "resume.css",
   "theme.js",
   "fonts/barlow-regular.woff2",
   "fonts/barlow-semibold.woff2",
@@ -357,6 +358,7 @@ if (scan) {
 }
 
 files.set("index.html", render(html, site.slots(CN, { recording: scan }), "site.html"));
+files.set("resume.html", site.resumePage(CN));
 CN.projects.forEach((project, index) =>
   files.set(`work/${project.id}.html`, site.projectPage(CN, index)),
 );
@@ -384,4 +386,20 @@ for (const [relative, value] of files) {
   else await copyFile(path.resolve(source, value.from), destination);
 }
 
-console.log(`Built ${files.size} files in dist/`);
+// Regenerate the checked-in PDF only on request. Normal deployments need no browser.
+const resume = path.join(source, "resume.pdf");
+if (process.argv.includes("--print-resume")) {
+  const { chromium } = await import("playwright");
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage();
+    await page.emulateMedia({ media: "print", colorScheme: "light" });
+    await page.goto(pathToFileURL(path.join(output, "resume.html")).href);
+    await page.evaluate(() => document.fonts.ready);
+    await page.pdf({ path: resume, preferCSSPageSize: true, printBackground: true, tagged: true, outline: true });
+  } finally {
+    await browser.close();
+  }
+}
+await copyFile(resume, path.join(output, "resume.pdf"));
+console.log(`Built ${files.size + 1} files in dist/`);

@@ -13,7 +13,11 @@
     github: "https://github.com/C-Nucifora",
     githubHandle: "C-Nucifora",
     linkedin: "https://www.linkedin.com/in/christian-nucifora-501432387/",
-    oneLine: "Electrical engineering student at UQ. Software Lead at UQ Racing.",
+    headline: ["Electrical engineering student at UQ.", "Software Lead at UQ Racing."],
+    skills: [
+      ["Languages", "Rust, Swift, Lua, Python and TypeScript"],
+      ["Tools", "Git, GitHub Actions, CMake, Neovim, Tree-sitter and SwiftUI"],
+    ],
     intro: [
       "I study electrical engineering and computer science at the University of Queensland. I expect to graduate in July 2029.",
       "At UQ Racing, I lead the software team and work on perception and electrical systems for our Formula SAE cars.",
@@ -37,6 +41,7 @@
       id: "uq",
       kind: "study",
       title: "Bachelor of Engineering / Bachelor of Computer Science",
+      field: "Electrical and Electronics Engineering",
       org: "The University of Queensland",
       start: [2024, 2],
       end: [2029, 7],
@@ -73,7 +78,7 @@
       start: [2026, 8],
       end: null,
       confirmedThrough: [2026, 8],
-      summary: "Remote software engineering contract with an AI training platform.",
+      summary: "Remote contract with an AI training platform.",
     },
     {
       id: "uqr-software",
@@ -104,6 +109,7 @@
       creditUrl: "https://github.com/nedlane",
       status: "Independent community project, no MoTeC affiliation",
       what: "Format and check MoTeC M1 Script in the editor and in CI using the same project rules.",
+      resume: "Co-developed open-source tools for MoTeC M1 Script with Ned Lane. The language server and command-line tools share a parser so developers see the same diagnostics in their editor and in CI.",
       summary:
         "A community toolchain for M1 Script, the language for MoTeC M1 engine and vehicle controllers. Shared parsing and project analysis feed command-line checks, a language server and editor integrations, so a team's committed rules apply in the editor and in CI.",
       example: {
@@ -169,6 +175,7 @@
       creditUrl: "https://github.com/C-Nucifora/islet/graphs/contributors",
       status: "Active development, build from source",
       what: "Control music, check timers and move files between apps at the top of a MacBook display.",
+      resume: "Built a SwiftUI utility with Ned Lane that shows media controls, timers and files at the MacBook notch. Local tools can report progress there during a build.",
       summary:
         "A native utility that opens from the top edge of the screen with Now Playing, timers, clipboard history, a file shelf, and battery and port state. A Home view collects events and actions for the current app and session.",
       notes: [
@@ -219,6 +226,7 @@
       platform: "Neovim 0.11+, CMake or Make",
       status: "Needs a physical-board acceptance run",
       what: "Build, flash and monitor STM32 firmware from Neovim.",
+      resume: "Wrote a Lua plugin that finds the STM32 project for the open file. It checks the target and firmware image before flashing and displays UART output in Neovim.",
       summary:
         "Finds the nearest STM32 project from the open file, keeps build output tied to the selected configuration, and puts inspection, programming and UART monitoring in the editor.",
       notes: [
@@ -395,6 +403,7 @@
   };
 
   const racing = {
+    resume: "Lead the software team. Work on perception for the autonomous car and electrical systems for both Formula SAE cars.",
     summary: "I joined UQ Racing as an Electrical Systems Engineer in March 2026. I became Software Lead on 14 December 2026 and continue to work on perception and electrical systems for our autonomous and electric Formula SAE cars.",
     example: "The autonomous car uses LiDAR to sense the track. An earlier UQ Racing project turned LiDAR scans into depth maps to help detect cones.",
     software: "https://github.com/UQRacing/lidar_processing",

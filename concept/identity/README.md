@@ -45,6 +45,25 @@ Edit `featured` to choose which projects appear in the portfolio timeline
 and Selected work. The rest automatically go in Other projects. Project milestones
 use GitHub repository creation dates.
 
+## Update the résumé
+
+Edit the contact details, skills, experience and featured projects in
+`content.js`. The web résumé and PDF share the same HTML and `resume.css`.
+Project entries use their `resume` text when present and fall back to `what`.
+
+Use Node.js 24 and the repository's Playwright version to refresh the PDF.
+
+```sh
+npm ci
+npx playwright install chromium --only-shell
+npm run build:resume
+```
+
+Check the A4 layout and links in `concept/identity/resume.pdf` before
+committing it with the source changes. Regular builds copy the reviewed
+PDF to `dist/resume.pdf`. Serve it as `application/pdf` and the site icon
+as `image/svg+xml`.
+
 ## Build the hero with the recorded scan
 
 Point the build at the verified Foxglove export:
@@ -88,7 +107,7 @@ transcode a cloud response to gzip, or mark a decoded response with
 
 Serve `.mjs` as `text/javascript`. Use an HTTP server to preview the whole site locally.
 
-The September 30, 2026 excerpt on dev-box contains 106 frames and 4,547,865
+The September 30, 2026 excerpt in the December preview contains 106 frames and 4,547,865
 XYZ samples. The build calculates the download size for each bundle.
 Timed playback uses the original timestamp
 intervals, pauses off screen and draws every frame in order. The camera displays

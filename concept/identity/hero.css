@@ -153,6 +153,12 @@
   color: #c9dbd6;
 }
 
+@media (max-width: 760px) {
+  .hero .mark {
+    display: none;
+  }
+}
+
 @media (max-width: 420px) {
   .hero .bar {
     padding-top: 16px;
@@ -160,7 +166,18 @@
   .hero .bar ul {
     gap: 4px 16px;
   }
-  .hero .mark {
-    display: none;
+}
+
+/* The name sits over the bright part of the scan on shorter screens. */
+@media (max-height: 720px) {
+  .hero-text {
+    position: relative;
+  }
+  .hero-text::before {
+    content: "";
+    position: absolute;
+    inset: -48px 0 0;
+    z-index: -1;
+    background: linear-gradient(transparent, rgb(11 31 42 / 0.77) 58px, transparent);
   }
 }

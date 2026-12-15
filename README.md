@@ -1,8 +1,9 @@
 # Christian Nucifora
 
-Sources for Christian Nucifora’s portfolio. The homepage includes the LiDAR
-hero, timeline and selected work. UQ Racing’s recordings are available from
-`/uq-racing.html#recordings`.
+Christian Nucifora's portfolio includes an interactive timeline, project
+write-ups and UQ Racing's LiDAR recordings at `/uq-racing.html#recordings`.
+The [résumé](concept/identity/README.md#update-the-résumé) is available at
+`/resume.html` and `/resume.pdf`.
 
 ## Build locally
 
