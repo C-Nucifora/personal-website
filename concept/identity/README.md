@@ -47,9 +47,15 @@ use GitHub repository creation dates.
 
 ## Update the résumé
 
-Edit the contact details, skills, experience and featured projects in
-`content.js`. The web résumé and PDF share the same HTML and `resume.css`.
-Project entries use their `resume` text when present and fall back to `what`.
+Edit the contact details, skills and experience in `content.js`. Set
+`person.resumeProjects` to the project IDs in the order you want them to
+appear. Each selected project needs a `resume.stack` label and a
+`resume.bullets` list. The web résumé and PDF share the same HTML and
+`resume.css`.
+
+The layout adapts [Jake Gutierrez’s résumé](https://github.com/jakegut/resume)
+for A4. The résumé uses Portfolio Serif, a Latin subset of Computer Modern
+Unicode. See [the template and font licences](resume-licenses.txt).
 
 Use Node.js 24 and the repository's Playwright version to refresh the PDF.
 

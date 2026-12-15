@@ -133,8 +133,7 @@
   font-size: var(--body);
   line-height: inherit;
 }
-.hero .lede span,
-.resume-role span {
+.hero .lede span {
   display: inline-block;
 }
 @media (max-width: 379px) {

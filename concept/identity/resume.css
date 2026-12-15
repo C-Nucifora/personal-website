@@ -1,169 +1,217 @@
-/* Shared by the web résumé and the downloadable A4 copy. */
-.resume {
-  --accent: #07675c;
-  --accent: light-dark(#07675c, #87dfc8);
-  max-width: 62rem;
-  margin: clamp(32px, 6vw, 80px) auto;
-  padding-inline: var(--pad);
-  line-height: 1.45;
+/* A4 adaptation of Jake Gutierrez's resume. See resume-licenses.txt. */
+@font-face {
+  font-family: "Portfolio Serif";
+  src: url("fonts/resume-roman.woff2") format("woff2");
+  font-display: swap;
 }
+@font-face {
+  font-family: "Portfolio Serif";
+  src: url("fonts/resume-bold.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Portfolio Serif";
+  src: url("fonts/resume-italic.woff2") format("woff2");
+  font-style: italic;
+  font-display: swap;
+}
+
 .top a[aria-current] {
   text-decoration: underline;
 }
-.resume-head h1 {
-  font: 800 clamp(3rem, 7vw, 5rem) / 1 "Barlow Condensed", "Barlow Condensed Fallback", sans-serif;
-  letter-spacing: -0.02em;
+.resume {
+  max-width: 62rem;
+  margin: clamp(24px, 4vw, 60px) auto 64px;
+  padding-inline: var(--pad);
+  font: 1.0625rem / 1.48 "Portfolio Serif", "Times New Roman", serif;
+  font-variant-ligatures: none;
+  text-wrap: pretty;
 }
-.resume-role {
-  margin-top: 10px;
-  font-size: 1.2em;
-  font-weight: var(--bold);
-  text-wrap: balance;
+.resume-head {
+  text-align: center;
+}
+.resume-head h1 {
+  font-size: clamp(1.75rem, 5vw, 3rem);
+  line-height: 1.15;
 }
 .resume-head address {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 24px;
-  margin-top: 16px;
+  align-items: baseline;
+  justify-content: center;
+  gap: 4px 16px;
+  margin-top: 8px;
   font-style: normal;
-  color: var(--slate);
+  font-size: 0.9em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 .resume-download {
-  float: right;
-  margin-top: 12px;
+  margin-top: 20px;
+  font: var(--bold) 0.9375rem / 1.4 Barlow, system-ui, sans-serif;
 }
 .resume-download a {
   display: inline-block;
-  padding: 12px 18px;
+  padding: 10px 18px;
   color: var(--paper);
   background: var(--ink);
-  font-size: var(--small);
-  font-weight: var(--bold);
   text-decoration: none;
 }
 .resume-download a:hover {
   text-decoration: underline;
 }
+
 .resume section {
-  margin-top: 32px;
-  border-top: 1px solid var(--grid);
-  padding-top: 16px;
+  margin-top: 1.65em;
 }
 .resume h2 {
-  font-size: 1.2em;
-  font-weight: var(--bold);
-  color: var(--accent);
-  margin-bottom: 12px;
-}
-.resume h3 {
-  font-size: 1.05em;
-}
-.resume :is(h3, strong, dt) {
-  font-weight: var(--bold);
+  font-size: 1.26em;
+  font-weight: 400;
+  font-variant-caps: small-caps;
+  line-height: 1.2;
+  border-bottom: 1px solid;
+  padding-bottom: 0.1em;
+  margin-bottom: 0.55em;
 }
 .resume-entry + .resume-entry {
-  margin-top: 20px;
+  margin-top: 1em;
 }
-.resume-entry p {
-  margin-top: 4px;
-  max-width: 74ch;
+.resume h3,
+.resume h4 {
+  font-size: 1em;
 }
 .resume h3 span,
-.resume-row > span {
-  color: var(--slate);
+.resume-subtitle,
+.resume h4 {
   font-weight: 400;
+  font-style: italic;
 }
-.resume .resume-row {
+.resume h3 span {
+  border-left: 1px solid;
+  margin-left: 0.18em;
+  padding-left: 0.5em;
+}
+.resume-row {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 2px 16px;
   flex-wrap: wrap;
-  max-width: none;
+  column-gap: 1em;
 }
 .resume-row > span {
-  font-size: 0.94em;
   font-variant-numeric: tabular-nums;
 }
-.resume dl div {
-  display: grid;
-  grid-template-columns: 7em 1fr;
-  margin-top: 4px;
+.resume ul {
+  margin-top: 0.25em;
+  padding-left: 1.85em;
+  list-style: disc;
 }
-@media screen and (max-width: 720px) {
-  .resume-head {
-    display: flex;
-    flex-direction: column;
-  }
-  .resume-download {
-    order: 1;
-    margin-top: 20px;
-  }
-  .resume .resume-row,
+.resume li::marker {
+  font-size: 0.82em;
+}
+.resume li + li {
+  margin-top: 0.16em;
+}
+.resume dl div {
+  display: flex;
+  column-gap: 0.6em;
+}
+.resume dt {
+  flex: none;
+  font-weight: 700;
+}
+@media screen and (max-width: 700px) {
+  .resume-head address,
+  .resume-row,
   .resume dl div {
     display: grid;
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .resume-head address {
+    row-gap: 8px;
+  }
+  .resume h3 span {
+    display: block;
+    border: 0;
+    margin: 0;
+    padding: 0;
+  }
+  .resume-row > span {
+    color: var(--slate);
   }
   .resume dl div + div,
   .resume-row + .resume-row {
-    margin-top: 12px;
+    margin-top: 0.6em;
   }
 }
 
 @page {
   size: A4;
-  margin: 18mm 17mm;
+  margin: 16mm;
 }
 @media print {
   :root {
     color-scheme: light;
-    print-color-adjust: exact;
   }
   body {
     background: white;
-    color: #132033;
-    font-size: 11pt;
+    color: black;
   }
   .top, .foot, .skip, .resume-download {
     display: none;
   }
   .resume {
-    --accent: #07675c;
-    --slate: #405567;
-    --grid: #a3b9bf;
     margin: 0;
     padding: 0;
-    line-height: 1.38;
+    font-size: 11pt;
+    line-height: 1.3;
   }
   .resume-head h1 {
-    font-size: 36pt;
-  }
-  .resume-role {
-    margin-top: 4pt;
-    font-size: 12pt;
+    font-size: 25pt;
   }
   .resume-head address {
-    font-size: 10pt;
-    margin-top: 7pt;
-    gap: 4pt 15pt;
+    font-size: 9.5pt;
+    gap: 0;
+    margin-top: 3pt;
+  }
+  .resume-head address > * + * {
+    border-left: 0.5pt solid;
+    margin-left: 5pt;
+    padding-left: 5pt;
   }
   .resume section {
-    margin-top: 19pt;
-    padding-top: 7pt;
+    margin-top: 16pt;
   }
   .resume h2 {
-    margin-bottom: 6pt;
     font-size: 13pt;
+    border-width: 0.5pt;
+    margin-bottom: 5pt;
     break-after: avoid;
   }
-  .resume-entry {
+  .resume-entry,
+  .resume dl {
+    margin-inline: 9pt 4pt;
     break-inside: avoid;
   }
   .resume-entry + .resume-entry {
-    margin-top: 12pt;
+    margin-top: 10pt;
   }
-  .resume .resume-entry p {
-    max-width: none;
-    margin-top: 2pt;
+  .resume-row + .resume-row {
+    margin-top: 4pt;
+  }
+  .resume h3 {
+    font-size: 11.5pt;
+  }
+  .resume h3 span,
+  .resume-subtitle {
+    font-size: 10.5pt;
+  }
+  .resume h3 span {
+    border-width: 0.5pt;
+  }
+  .resume a {
+    text-decoration-thickness: 0.4pt;
+    text-underline-offset: 1.5pt;
   }
 }

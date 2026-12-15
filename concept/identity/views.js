@@ -375,7 +375,7 @@ ${body}
         `<script src="${base}theme.js"></script>`,
         `<link rel="preload" href="${base}fonts/barlow-regular.woff2" as="font" type="font/woff2" crossorigin />`,
         `<link rel="preload" href="${base}fonts/barlow-semibold.woff2" as="font" type="font/woff2" crossorigin />`,
-        `<link rel="preload" href="${base}fonts/barlow-condensed-extrabold.woff2" as="font" type="font/woff2" crossorigin />`,
+        `<link rel="preload" href="${base}fonts/${resume ? "resume-roman" : "barlow-condensed-extrabold"}.woff2" as="font" type="font/woff2" crossorigin />`,
       ].join("\n    "),
       body: `    <a class="skip" href="#main">Skip to content</a>
     <header class="top">
@@ -458,46 +458,32 @@ ${body}
     },
 
     resumePage(CN) {
-      const { person, experience, projects, featured } = CN;
+      const { person, experience, projects } = CN;
       const find = (id) => experience.find((role) => role.id === id);
       const degree = find("uq");
       const electrical = find("uqr");
       const lead = find("uqr-software");
-      const roleLine = (role) => `<p class="resume-row">
-          <strong>${esc(role.title)}</strong> <span>${period(role)}</span>
-        </p>`;
+      const selected = person.resumeProjects.map((id) => projects.find((p) => p.id === id));
+      const profile = (url) => `<a href="${esc(url)}">${esc(url.replace(/^https:\/\/(www\.)?/, "").replace(/\/$/, ""))}</a>`;
+      const bullets = (items) => `<ul>${join(items, (item) => `<li>${esc(item)}</li>`)}</ul>`;
+      const roleLine = (role) => `<div class="resume-row">
+          <h4>${esc(role.title)}</h4> <span>${period(role)}</span>
+        </div>`;
       return sitePage(CN, {
         title: "Résumé",
         description: person.headline.join(" "),
         resume: true,
         body: `<article class="resume" aria-labelledby="resume-name">
         <header class="resume-head">
-          <p class="resume-download">${download}</p>
           <h1 id="resume-name">${esc(person.name)}</h1>
-          <p class="resume-role">${headline(person)}</p>
           <address>
             <span>${esc(person.location)}</span>
             <a href="mailto:${esc(person.email)}">${esc(person.email)}</a>
-            <a href="${esc(person.github)}">github.com/${esc(person.githubHandle)}</a>
-            <a href="${esc(person.linkedin)}">LinkedIn</a>
+            ${profile(person.github)}
+            ${profile(person.linkedin)}
           </address>
+          <p class="resume-download">${download}</p>
         </header>
-        <section>
-          <h2>Experience</h2>
-          <div class="resume-entry">
-            <h3>${esc(lead.org)}</h3>
-            ${roleLine(lead)}
-            ${roleLine(electrical)}
-            <p>${esc(CN.racing.resume)}</p>
-          </div>
-          ${join([find("dataannotation"), find("st-leos")], (role) => `<div class="resume-entry">
-            <div class="resume-row">
-              <h3>${esc(role.title)} <span>· ${esc(role.org)}</span></h3>
-              <span>${period(role)}</span>
-            </div>
-            <p>${esc(role.summary)}</p>
-          </div>`)}
-        </section>
         <section>
           <h2>Education</h2>
           <div class="resume-entry">
@@ -505,14 +491,35 @@ ${body}
               <h3>${esc(degree.org)}</h3>
               <span>${period(degree)}</span>
             </div>
-            <p>${esc(degree.title)}<br />${esc(degree.field)}</p>
+            <p class="resume-subtitle">${esc(degree.title)}</p>
+            <p>${esc(degree.field)}</p>
+          </div>
+        </section>
+        <section>
+          <h2>Engineering experience</h2>
+          <div class="resume-entry">
+            <h3>${esc(lead.org)} <span>Formula SAE</span></h3>
+            ${roleLine(lead)}
+            ${roleLine(electrical)}
+            ${bullets(CN.racing.resume)}
           </div>
         </section>
         <section>
           <h2>Selected projects</h2>
-          ${join(featured.map((id) => projects.find((p) => p.id === id)), (p) => `<div class="resume-entry">
-            <h3><a href="${esc(repo(p))}">${esc(p.name)}</a> <span>· ${esc(p.kind)}</span></h3>
-            <p>${esc(p.resume ?? p.what)}</p>
+          ${join(selected, (p) => `<div class="resume-entry">
+            <h3><a href="${esc(repo(p))}">${esc(p.name)}</a> <span>${esc(p.resume.stack)}</span></h3>
+            ${bullets(p.resume.bullets)}
+          </div>`)}
+        </section>
+        <section>
+          <h2>Employment</h2>
+          ${join([find("dataannotation"), find("st-leos")], (role) => `<div class="resume-entry">
+            <div class="resume-row">
+              <h3>${esc(role.title)}</h3>
+              <span>${period(role)}</span>
+            </div>
+            <p class="resume-subtitle">${esc(role.org)}${role.engagement ? `, ${esc(role.engagement)}` : ""}</p>
+            ${role.resume ? bullets([role.resume]) : ""}
           </div>`)}
         </section>
         <section>
