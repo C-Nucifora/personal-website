@@ -227,7 +227,10 @@ ${body}
       if (!g.narrow && !g.compact && labelEnd > labelStart) {
         const label = esc(event.label || event.title);
         const clip = `label-${esc(event.id)}`;
-        out += `<clipPath id="${clip}"><rect x="${labelStart}" y="0" width="${labelEnd - labelStart}" height="${g.H}"/></clipPath><text class="pulse-label" x="${labelStart}" y="${hi - 5}" clip-path="url(#${clip})">${label}</text>`;
+        // The first label can move into the empty part of its track.
+        const left = position === 0 ? x(g.start) : labelStart;
+        const room = position === 0 ? ` style="--label-room:${labelEnd - labelStart}px"` : "";
+        out += `<clipPath id="${clip}"><rect x="${left}" y="0" width="${labelEnd - left}" height="${g.H}"/></clipPath><g clip-path="url(#${clip})"><text class="pulse-label" x="${labelStart}" y="${hi - 5}"${room}>${label}</text></g>`;
       }
       if (split > start) {
         out += `<rect class="fill" x="${start}" y="${hi}" width="${split - start}" height="${lo - hi}" fill="${color}"/>`;

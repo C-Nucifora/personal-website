@@ -294,6 +294,10 @@ main > nav,
 .chart .pulse-label {
   font-weight: var(--bold);
 }
+.chart .pulse-label {
+  transform-box: fill-box;
+  transform: translateX(min(0px, var(--label-room, 100%) - 100%));
+}
 .chart .gridline {
   stroke: var(--grid);
   stroke-width: 1;
