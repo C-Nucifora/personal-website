@@ -61,9 +61,8 @@
     {
       id: "uqr",
       kind: "team",
-      title: "Electrical Systems Engineer",
+      title: "Electrical and Software Member",
       org: "UQ Racing",
-      label: "Electrical systems",
       pageHref: "uq-racing.html",
       start: [2026, 3],
       end: null,
@@ -85,11 +84,10 @@
       kind: "team",
       title: "Software Lead",
       org: "UQ Racing",
-      label: "Software Lead",
       pageHref: "uq-racing.html",
       start: [2026, 12, 14],
-      end: null,
-      summary: "I lead the software team alongside my electrical systems role.",
+      end: [2027, 12],
+      summary: "I lead the software team alongside my work on perception and electrical systems.",
     },
   ];
 
@@ -404,7 +402,7 @@
 
   const racing = {
     resume: "Lead the software team. Work on perception for the autonomous car and electrical systems for both Formula SAE cars.",
-    summary: "I joined UQ Racing as an Electrical Systems Engineer in March 2026. I became Software Lead on 14 December 2026 and continue to work on perception and electrical systems for our autonomous and electric Formula SAE cars.",
+    summary: "I joined UQ Racing in March 2026 as an Electrical and Software Member. My term as Software Lead runs from 14 December 2026 through December 2027. I work on perception for the autonomous car and electrical systems for both Formula SAE cars.",
     example: "The autonomous car uses LiDAR to sense the track. An earlier UQ Racing project turned LiDAR scans into depth maps to help detect cones.",
     software: "https://github.com/UQRacing/lidar_processing",
     university: "https://www.eait.uq.edu.au/community/high-school-activities-and-digital-resources/high-school-workshops-and-activities/uq-racing-visit",
@@ -421,13 +419,13 @@
     },
     { id: "projects", label: "Projects", color: "#7a5cc2", kinds: [] },
     { id: "work", label: "Work", color: "#0e9f75", kinds: ["work"] },
-    { id: "team", label: "Team", color: "#e5452f", kinds: ["team"] },
+    { id: "team", label: "UQRacing", color: "#e5452f", kinds: ["team"] },
   ];
   const events = [
     ...experience.map((event) => ({
       ...event,
       group: groups.find((group) => group.kinds.includes(event.kind)).id,
-      label: event.label ?? event.org,
+      label: event.kind === "team" ? event.title : event.org,
       confirmedThrough: event.confirmedThrough ?? snapshot,
     })),
     ...projects

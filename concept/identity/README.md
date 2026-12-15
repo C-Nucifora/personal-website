@@ -184,9 +184,10 @@ are served locally with the SIL Open Font License.
 ## Content and claims
 
 `content.js` uses the August 2026 LinkedIn history and the December 2026
-profile update. Christian confirmed that he became Software Lead on
-14 December 2026 and continues as Electrical Systems Engineer. The timeline
-opens at `snapshot`. Set `confirmedThrough` on a role to keep an earlier
+profile update. Christian joined UQ Racing as an Electrical and Software
+Member in March 2026. His Software Lead term runs from 14 December 2026
+through December 2027 alongside that ongoing role. The timeline opens
+at `snapshot`. Set `confirmedThrough` on a role to keep an earlier
 confirmation date. The chart hatches later months for that role.
 
 - M1 Toolchain and Islet credit co-development with Ned Lane. M1 is described as independent community work with no MoTeC affiliation.
