@@ -400,7 +400,13 @@ if (process.argv.includes("--print-resume")) {
     const page = await browser.newPage();
     await page.emulateMedia({ media: "print", colorScheme: "light" });
     await page.goto(pathToFileURL(path.join(output, "resume.html")).href);
-    await page.evaluate(() => document.fonts.ready);
+    await page.evaluate(async () => {
+      // Relative links in a downloaded PDF would point to the build machine.
+      for (const link of document.querySelectorAll(".resume a[href]")) {
+        if (link.protocol === "file:") link.removeAttribute("href");
+      }
+      await document.fonts.ready;
+    });
     await page.pdf({ path: resume, preferCSSPageSize: true, printBackground: true, tagged: true, outline: true });
   } finally {
     await browser.close();

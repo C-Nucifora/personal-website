@@ -23,8 +23,8 @@ hold the timeline interactions and styles.
 ## Links
 
 - `#<id>` jumps to a project in Selected work or Other projects.
-- Project titles on the homepage and timeline open GitHub. Each featured
-  project also links to its write-up at `/work/<id>.html`.
+- Each featured project links to its notes at `/work/<id>.html`. Projects
+  with a public repository also link to GitHub.
 - `#YYYY-MM` sets the timeline month. Moving the cursor updates the link without
   adding a history entry. The range input takes arrow keys, Page Up and Down,
   Home and End. You can also tap or drag the chart.
@@ -42,8 +42,11 @@ summary and `start: [year, month]`. A missing end marks a milestone,
 Events that overlap use separate tracks inside their group.
 
 Edit `featured` to choose which projects appear in the portfolio timeline
-and Selected work. The rest automatically go in Other projects. Project milestones
-use GitHub repository creation dates.
+and Selected work. The rest automatically go in Other projects. Public projects
+use the GitHub repository creation date for the timeline. For team work, set
+`started: [year, month]` and omit `repo`, `source` and `rev` to link to local
+notes without publishing an internal URL. Set `recordingsHref` to link to the
+LiDAR replays when the build includes recordings.
 
 ## Update the résumé
 
@@ -51,7 +54,8 @@ Edit the contact details, skills and experience in `content.js`. Set
 `person.resumeProjects` to the project IDs in the order you want them to
 appear. Each selected project needs a `resume.stack` label and a
 `resume.bullets` list. The web résumé and PDF share the same HTML and
-`resume.css`.
+`resume.css`. The PDF keeps email and public web links. Site-relative links
+appear as plain text in the PDF.
 
 The layout adapts [Jake Gutierrez’s résumé](https://github.com/jakegut/resume)
 for A4. The résumé uses [IBM Plex Sans](https://www.ibm.com/design/language/typography/typeface/).
@@ -200,7 +204,8 @@ confirmation date. The chart hatches later months for that role.
 - M1 Toolchain and Islet credit co-development with Ned Lane. M1 is described as independent community work with no MoTeC affiliation.
 - The DataAnnotation entry gives the contract start date and omits private
   assignments and clients.
-- Project flows (`path`) and notes paraphrase each README at the linked commit.
+- Public project notes describe the README at the linked commit. The LiDAR
+  evaluation entry covers Christian's labelling and scoring work at UQ Racing.
 - The hero caption (`scan` in `content.js`) identifies the recorded and simulated builds.
 - Project pages reuse the same content. They add no copy beyond navigation labels.
 - `personal-website` (the rack itself) and the reserved hardware placeholder are left out on purpose.

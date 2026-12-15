@@ -13,7 +13,7 @@
     github: "https://github.com/C-Nucifora",
     linkedin: "https://www.linkedin.com/in/christian-nucifora-501432387/",
     headline: ["Electrical engineering student at UQ.", "Software Lead at UQ Racing."],
-    resumeProjects: ["nvim-stm32", "m1", "islet"],
+    resumeProjects: ["lidar-cone-evaluation", "m1", "nvim-stm32"],
     skills: [
       ["Languages", "Rust, Swift, Lua, Python, TypeScript"],
       ["Embedded", "STM32, UART, CMake, Make"],
@@ -94,9 +94,39 @@
     },
   ];
 
-  // `path` is the project's own data or control flow, taken from its README at `rev`.
-  // Figures built from it are diagrams of that description, not screenshots.
+  // Public projects link to a README at a specific revision. Team projects
+  // can use a start month and local notes without publishing a repository.
   const projects = [
+    {
+      id: "lidar-cone-evaluation",
+      name: "LiDAR cone evaluation",
+      started: [2026, 5],
+      kind: "UQ Racing",
+      platform: "Python, ROS 2 and Open3D",
+      credit: "UQ Racing",
+      creditUrl: "../uq-racing.html",
+      recordingsHref: "uq-racing.html#recordings",
+      status: "Team project",
+      what: "Check UQ Racing's cone detector against hand-labelled LiDAR scans.",
+      resume: {
+        stack: "Python, ROS 2, Open3D",
+        bullets: [
+          "Built a 3D tool to label cones in LiDAR scans from UQ Racing's autonomous car.",
+          "Matched detections to labelled cones to measure precision, recall and position error.",
+          "Scored only the area reviewed in each scan to avoid counting unlabelled cones as errors.",
+        ],
+      },
+      summary:
+        "I built tools to check which cones UQ Racing's autonomous car missed and how accurately it located the ones it found.",
+      notes: [
+        "If we only labelled cones near the car, a real cone further away could count as a false positive. I made the tool save the labelled range for each scan and score only that area.",
+      ],
+      path: [
+        { label: "Label", note: "Mark cone positions in a 3D view of a recorded scan." },
+        { label: "Replay", note: "Run the detector on the same recording." },
+        { label: "Compare", note: "Match detections to labels and measure position error by distance from the car." },
+      ],
+    },
     {
       id: "m1",
       name: "M1 Toolchain",
@@ -415,7 +445,7 @@
 
   // The portfolio features these projects, in this order, on the
   // timeline and in Selected work. The rest go in Other projects.
-  const featured = ["m1", "nvim-stm32", "islet"];
+  const featured = ["lidar-cone-evaluation", "m1", "nvim-stm32"];
 
   const scan = {
     simulated:
@@ -435,7 +465,7 @@
   };
 
   // Add, reorder or rename groups here. Experience retains its original kinds
-  // for the other layouts. GitHub createdAt dates are repository milestones.
+  // for the other layouts.
   const groups = [
     {
       id: "education",
@@ -455,15 +485,17 @@
       confirmedThrough: event.confirmedThrough ?? snapshot,
     })),
     ...projects
-      .filter((project) => project.repositoryCreated)
+      .filter((project) => project.repositoryCreated || project.started)
       .map((project) => ({
         id: project.id,
         group: "projects",
         title: project.name,
-        start: project.repositoryCreated.split("-").slice(0, 2).map(Number),
+        start: project.started ?? project.repositoryCreated.split("-").slice(0, 2).map(Number),
         summary: project.what,
         projectId: project.id,
-        source: { label: "GitHub repository created", url: gh + project.repo },
+        source: project.started
+          ? { label: "Project started", url: `work/${project.id}.html` }
+          : { label: "GitHub repository created", url: gh + project.repo },
       })),
   ];
 

@@ -48,6 +48,8 @@
   const period = (event) => !event.end && event.confirmedThrough && index(event.confirmedThrough) < SNAP
     ? `Started ${date(event.start)}` : span(event);
   const repo = (p) => `https://github.com/C-Nucifora/${p.repo}`;
+  const projectNotes = (p) => `work/${p.id}.html`;
+  const projectHref = (p) => p.repo ? repo(p) : projectNotes(p);
   const headline = (person) => person.headline.map((line) => `<span>${esc(line)}</span>`).join(" ");
   const download = '<a href="resume.pdf" download="Christian-Nucifora-Resume.pdf">Download résumé (PDF)</a>';
 
@@ -308,7 +310,7 @@ ${body}
     const all = readout(CN, null);
     return `<div class="log-head">
       <h2 id="log-h">Timeline, ${FIRST_YEAR} to ${LAST_YEAR}</h2>
-      <p class="log-note">Updated ${monthName(SNAP)} · <a href="${esc(CN.person.linkedin)}">LinkedIn</a>. Hatched lines extend past confirmed dates. Dots mark new GitHub repositories.</p>
+      <p class="log-note">Updated ${monthName(SNAP)} · <a href="${esc(CN.person.linkedin)}">LinkedIn</a>. Hatched lines extend past confirmed dates. Dots mark project milestones.</p>
     </div>
     <div class="timeline-controls" data-timeline-controls role="group" aria-label="Timeline view" hidden>
       <label class="timeline-zoom">Zoom
@@ -428,6 +430,13 @@ ${body}
     slots(CN, { recording }) {
       const featured = CN.featured.map((id) => CN.projects.find((p) => p.id === id));
       const common = shared(CN);
+      const projectDetails = (p) => {
+        if (p.repo)
+          return `<a class="project-notes" href="${esc(projectNotes(p))}">Project notes<span class="visually-hidden"> for ${esc(p.name)}</span></a>`;
+        if (recording && p.recordingsHref)
+          return `<a class="project-notes" href="${esc(p.recordingsHref)}">View LiDAR recordings</a>`;
+        return "";
+      };
       const other = (name, href, id) =>
         `<li${id ? ` id="${esc(id)}"` : ""}><a href="${esc(href)}">${esc(name)}</a></li>`;
       return {
@@ -439,19 +448,19 @@ ${body}
           featured,
           (p) => `<li class="project-brief" id="${esc(p.id)}">
             <div>
-              <h3><a href="${esc(repo(p))}">${esc(p.name)}<span class="visually-hidden"> on GitHub</span></a></h3>
+              <h3><a href="${esc(projectHref(p))}">${esc(p.name)}${p.repo ? '<span class="visually-hidden"> on GitHub</span>' : ""}</a></h3>
               <p class="project-kind">${esc(p.kind)}</p>
             </div>
             <div>
               <p>${esc(p.what)}</p>
-              <a class="project-notes" href="work/${esc(p.id)}.html">Project notes<span class="visually-hidden"> for ${esc(p.name)}</span></a>
+              ${projectDetails(p)}
             </div>
           </li>`,
         ),
         others:
           join(
             CN.projects.filter((p) => !isFeatured(CN, p.id)),
-            (p) => other(p.name, repo(p), p.id),
+            (p) => other(p.name, projectHref(p), p.id),
           ) + join(CN.smaller, (s) => other(s.name, repo(s))),
         signature: esc(CN.person.name),
       };
@@ -507,7 +516,7 @@ ${body}
         <section>
           <h2>Selected projects</h2>
           ${join(selected, (p) => `<div class="resume-entry">
-            <h3><a href="${esc(repo(p))}">${esc(p.name)}</a> <span>${esc(p.resume.stack)}</span></h3>
+            <h3><a href="${esc(projectHref(p))}">${esc(p.name)}</a> <span>${esc(p.resume.stack)}</span></h3>
             ${bullets(p.resume.bullets)}
           </div>`)}
         </section>
@@ -551,7 +560,7 @@ ${body}
         </div>
         <aside class="case-facts" aria-label="Project details">
           <dl>${join(facts(p), ([label, value]) => `<dt>${label}</dt><dd>${value}</dd>`)}</dl>
-          <p class="case-sources">${sourceLinks(p)}</p>
+          ${p.repo ? `<p class="case-sources">${sourceLinks(p)}</p>` : ""}
         </aside>
       </section>
       <nav class="pager" aria-labelledby="more-h">
