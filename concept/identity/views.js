@@ -375,7 +375,7 @@ ${body}
         `<script src="${base}theme.js"></script>`,
         `<link rel="preload" href="${base}fonts/barlow-regular.woff2" as="font" type="font/woff2" crossorigin />`,
         `<link rel="preload" href="${base}fonts/barlow-semibold.woff2" as="font" type="font/woff2" crossorigin />`,
-        `<link rel="preload" href="${base}fonts/${resume ? "resume-roman" : "barlow-condensed-extrabold"}.woff2" as="font" type="font/woff2" crossorigin />`,
+        `<link rel="preload" href="${base}fonts/${resume ? "ibm-plex-sans-regular" : "barlow-condensed-extrabold"}.woff2" as="font" type="font/woff2" crossorigin />`,
       ].join("\n    "),
       body: `    <a class="skip" href="#main">Skip to content</a>
     <header class="top">

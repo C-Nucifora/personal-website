@@ -1,18 +1,24 @@
 /* A4 adaptation of Jake Gutierrez's resume. See resume-licenses.txt. */
 @font-face {
-  font-family: "Portfolio Serif";
-  src: url("fonts/resume-roman.woff2") format("woff2");
+  font-family: "IBM Plex Sans";
+  src: url("fonts/ibm-plex-sans-regular.woff2") format("woff2");
   font-display: swap;
 }
 @font-face {
-  font-family: "Portfolio Serif";
-  src: url("fonts/resume-bold.woff2") format("woff2");
+  font-family: "IBM Plex Sans";
+  src: url("fonts/ibm-plex-sans-semibold.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Sans";
+  src: url("fonts/ibm-plex-sans-bold.woff2") format("woff2");
   font-weight: 700;
   font-display: swap;
 }
 @font-face {
-  font-family: "Portfolio Serif";
-  src: url("fonts/resume-italic.woff2") format("woff2");
+  font-family: "IBM Plex Sans";
+  src: url("fonts/ibm-plex-sans-italic.woff2") format("woff2");
   font-style: italic;
   font-display: swap;
 }
@@ -24,7 +30,7 @@
   max-width: 62rem;
   margin: clamp(24px, 4vw, 60px) auto 64px;
   padding-inline: var(--pad);
-  font: 1.0625rem / 1.48 "Portfolio Serif", "Times New Roman", serif;
+  font: 1.0625rem / 1.48 "IBM Plex Sans", Arial, sans-serif;
   font-variant-ligatures: none;
   text-wrap: pretty;
 }
@@ -33,6 +39,7 @@
 }
 .resume-head h1 {
   font-size: clamp(1.75rem, 5vw, 3rem);
+  letter-spacing: -0.025em;
   line-height: 1.15;
 }
 .resume-head address {
@@ -66,12 +73,10 @@
   margin-top: 1.65em;
 }
 .resume h2 {
-  font-size: 1.26em;
-  font-weight: 400;
-  font-variant-caps: small-caps;
-  line-height: 1.2;
+  font-size: 1.17em;
+  line-height: 1.25;
   border-bottom: 1px solid;
-  padding-bottom: 0.1em;
+  padding-bottom: 0.16em;
   margin-bottom: 0.55em;
 }
 .resume-entry + .resume-entry {
@@ -80,6 +85,10 @@
 .resume h3,
 .resume h4 {
   font-size: 1em;
+}
+.resume h3,
+.resume dt {
+  font-weight: 600;
 }
 .resume h3 span,
 .resume-subtitle,
@@ -119,7 +128,6 @@
 }
 .resume dt {
   flex: none;
-  font-weight: 700;
 }
 @media screen and (max-width: 700px) {
   .resume-head address,
@@ -165,20 +173,20 @@
     margin: 0;
     padding: 0;
     font-size: 11pt;
-    line-height: 1.3;
+    line-height: 1.33;
   }
   .resume-head h1 {
-    font-size: 25pt;
+    font-size: 26pt;
   }
   .resume-head address {
     font-size: 9.5pt;
     gap: 0;
-    margin-top: 3pt;
+    margin-top: 5pt;
   }
   .resume-head address > * + * {
     border-left: 0.5pt solid;
-    margin-left: 5pt;
-    padding-left: 5pt;
+    margin-left: 4pt;
+    padding-left: 4pt;
   }
   .resume section {
     margin-top: 16pt;
@@ -195,13 +203,13 @@
     break-inside: avoid;
   }
   .resume-entry + .resume-entry {
-    margin-top: 10pt;
+    margin-top: 9pt;
   }
   .resume-row + .resume-row {
-    margin-top: 4pt;
+    margin-top: 5pt;
   }
   .resume h3 {
-    font-size: 11.5pt;
+    font-size: 11.75pt;
   }
   .resume h3 span,
   .resume-subtitle {
@@ -212,6 +220,6 @@
   }
   .resume a {
     text-decoration-thickness: 0.4pt;
-    text-underline-offset: 1.5pt;
+    text-underline-offset: 1.7pt;
   }
 }

@@ -54,8 +54,9 @@ appear. Each selected project needs a `resume.stack` label and a
 `resume.css`.
 
 The layout adapts [Jake Gutierrez’s résumé](https://github.com/jakegut/resume)
-for A4. The résumé uses Portfolio Serif, a Latin subset of Computer Modern
-Unicode. See [the template and font licences](resume-licenses.txt).
+for A4. The résumé uses [IBM Plex Sans](https://www.ibm.com/design/language/typography/typeface/).
+The regular, italic, semibold and bold Latin WOFF2 files come from
+`@fontsource/ibm-plex-sans` 5.3.1. See [the template and font licences](resume-licenses.txt).
 
 Use Node.js 24 and the repository's Playwright version to refresh the PDF.
 
