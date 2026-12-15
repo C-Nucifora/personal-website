@@ -15,6 +15,7 @@ const scrollHint = document.querySelector(".scan-scroll-hint");
 const carousel = document.querySelector("[data-replay-carousel]");
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const shortViewport = matchMedia("(max-height: 350px)");
+const portraitPoster = matchMedia("(max-aspect-ratio: 3/4)");
 const scrollEnabled = () => scrollStory && !reducedMotion.matches && !shortViewport.matches;
 // The transparent canvas leaves the still visible until the first frame draws.
 const ctx = canvas.getContext("2d");
@@ -86,6 +87,7 @@ async function loadRecording(onBytes, signal) {
 let width = 0;
 let height = 0;
 let focal = 0;
+let markerScale = 1;
 
 function screen(point) {
   return project(point, width, height, focal);
@@ -98,8 +100,8 @@ function clipToNear(a, b) {
 
 function drawPath(poses, transform, color, dash) {
   ctx.strokeStyle = color;
-  ctx.lineWidth = 1.8;
-  ctx.setLineDash(dash);
+  ctx.lineWidth = 1.8 * markerScale;
+  ctx.setLineDash(markerScale === 1 ? dash : dash.map((length) => length * markerScale));
   ctx.beginPath();
   for (const polyline of clipPathToSensor(poses, transform)) {
     let previous;
@@ -135,7 +137,7 @@ function drawCones(detections) {
     if (point[2] < near) continue;
     const [x, y] = screen(point);
     if (x < 0 || x > width || y < 0 || y > height) continue;
-    const radius = Math.max(3, Math.min(9, (0.19 * focal) / point[2]));
+    const radius = Math.max(3 * markerScale, Math.min(9 * markerScale, (0.19 * focal) / point[2]));
     ctx.fillStyle = (lightTheme ? lightConeColors : coneColors)[color];
     ctx.beginPath();
     ctx.moveTo(x, y - radius);
@@ -224,12 +226,15 @@ function draw() {
   ctx.fillRect(0, 0, width, height);
   ctx.fillStyle = lightTheme ? "#185747" : "#92d3c7";
   ctx.globalAlpha = 0.48;
+  const minSize = 0.8 * markerScale;
+  const maxSize = 3 * markerScale;
+  const margin = 4 * markerScale;
   for (let i = 0; i < cloud.length; i += 3) {
     const p = view(cloud[i], cloud[i + 1], cloud[i + 2]);
     if (p[2] < near) continue;
     const [x, y] = screen(p);
-    if (x < -4 || x > width + 4 || y < -4 || y > height + 4) continue;
-    const size = Math.min(3, Math.max(0.8, (0.034 * focal) / p[2]));
+    if (x < -margin || x > width + margin || y < -margin || y > height + margin) continue;
+    const size = Math.min(maxSize, Math.max(minSize, (0.034 * focal) / p[2]));
     ctx.fillRect(x - size / 2, y - size / 2, size, size);
   }
   ctx.globalAlpha = 1;
@@ -323,6 +328,10 @@ function resize() {
   canvas.width = Math.round(width * devicePixelRatio);
   canvas.height = Math.round(height * devicePixelRatio);
   focal = focalLength(width, height);
+  // The portrait still was captured at 844 CSS pixels tall. Match its enlarged markers.
+  markerScale = portraitPoster.matches && canvas.classList.contains("scan-recorded-portrait")
+    ? Math.max(1, height / 844)
+    : 1;
   draw();
 }
 
