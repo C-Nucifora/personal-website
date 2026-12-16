@@ -323,13 +323,27 @@ ${body}
         <input id="timeline-zoom" type="range" min="0" max="${TOTAL - 3}" value="0" />
       </label>
       <button type="button" id="timeline-fit">Fit</button>
-      <label class="timeline-compact"><input id="timeline-compact" type="checkbox" /> Compact</label>
-      <details class="timeline-layers">
-        <summary>Channels</summary>
-        <div class="timeline-options">${join(CN.timeline.groups, (group) =>
-          `<label><input type="checkbox" value="${esc(group.id)}" checked /> ${esc(group.label)}</label>`,
-        )}</div>
-      </details>
+      <div class="timeline-filters">
+        <label class="timeline-compact"><input id="timeline-compact" type="checkbox" /> Compact</label>
+        <details class="timeline-layers">
+          <summary>
+            <span class="channel-dots" aria-hidden="true">${join(CN.timeline.groups, (group) =>
+              `<span style="--c:${groupColor(group)}"></span>`,
+            )}</span>
+            Channels
+            <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </summary>
+          <div class="timeline-options">
+            ${join(CN.timeline.groups, (group) =>
+              `<label style="--c:${groupColor(group)}">${esc(group.label)}<input type="checkbox" value="${esc(group.id)}" checked /></label>`,
+            )}
+            <div class="channel-actions">
+              <span id="channel-count"></span>
+              <button type="button">Show all</button>
+            </div>
+          </div>
+        </details>
+      </div>
       <p class="timeline-gestures">Drag to scrub. Scroll sideways to pan. Alt-scroll to zoom.</p>
     </div>
     <div class="chart" data-slot="chart">${chart(geometry(CN, 1200))}</div>

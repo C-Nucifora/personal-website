@@ -32,8 +32,9 @@ hold the timeline interactions and styles.
   Home and End. You can also tap or drag the chart.
 - Zoom changes the visible span. Drag the overview window or scroll sideways
   to pan. Shift-scroll pans and Alt-scroll zooms around the pointer. Fit shows
-  the full span. Compact reduces track height. Channels controls which tracks
-  and readout groups are visible.
+  the full span. Compact reduces track height. Open Channels to hide or show
+  tracks and their readout groups. Each hollow dot marks a hidden channel.
+  Show all restores every channel. Escape closes the panel.
 
 ## Edit the timeline and featured projects
 

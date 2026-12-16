@@ -152,15 +152,18 @@ main > nav,
 
 .timeline-controls,
 .timeline-zoom,
-.timeline-compact,
-.timeline-options {
+.timeline-filters,
+.timeline-compact {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
 }
-.timeline-controls {
+.timeline-controls,
+.timeline-filters {
   gap: 10px 16px;
+}
+.timeline-controls {
   margin-bottom: 12px;
   font-size: var(--small);
 }
@@ -168,16 +171,20 @@ main > nav,
 .timeline-navigator[hidden] {
   display: none;
 }
-.timeline-controls button {
+#timeline-fit,
+.timeline-layers summary {
   min-height: 36px;
   padding: 4px 12px;
   border: 1px solid var(--grid);
+  border-radius: 6px;
   background: transparent;
   color: var(--ink);
   font: inherit;
   cursor: pointer;
 }
-.timeline-controls button:hover {
+#timeline-fit:hover,
+.timeline-layers summary:hover,
+.timeline-layers[open] summary {
   border-color: var(--ink);
 }
 .timeline-controls input,
@@ -187,11 +194,137 @@ main > nav,
 .timeline-zoom input {
   width: 7.5rem;
 }
-.timeline-controls :is(label, summary) {
+.timeline-controls label,
+.timeline-options input {
   cursor: pointer;
 }
+.timeline-filters {
+  position: relative;
+  min-width: min(14rem, 100%);
+}
+.timeline-layers summary {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  list-style: none;
+  user-select: none;
+}
+.timeline-layers summary::-webkit-details-marker {
+  display: none;
+}
+.timeline-layers[open] summary svg {
+  transform: rotate(180deg);
+}
+.channel-dots {
+  display: grid;
+  grid-template-columns: repeat(2, 6px);
+  gap: 3px;
+}
+.channel-dots span,
+.timeline-options label::before {
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+.channel-dots span {
+  border: 3px solid var(--c);
+}
+.channel-dots .off {
+  border: 1px solid var(--slate);
+}
 .timeline-options {
-  margin-top: 8px;
+  position: absolute;
+  z-index: 2;
+  top: calc(100% + 6px);
+  right: 0;
+  width: min(14rem, 100%);
+  padding: 6px;
+  border: 1px solid var(--grid);
+  border-radius: 10px;
+  background: var(--paper);
+  background: light-dark(white, color-mix(in srgb, var(--paper), var(--ink) 5%));
+  box-shadow: 0 8px 24px rgb(0 10 22 / 20%);
+  scroll-margin-block: 8px;
+}
+.timeline-layers.above .timeline-options {
+  top: auto;
+  bottom: calc(100% + 6px);
+}
+.timeline-options label {
+  display: grid;
+  grid-template-columns: 9px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 4px 10px;
+  border-radius: 5px;
+}
+.timeline-options label::before {
+  content: "";
+  background: var(--c);
+}
+.timeline-options label:is(:hover, :focus-within),
+.timeline-layers[open] summary {
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+}
+.timeline-options input {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+}
+@media (forced-colors: none) {
+  .timeline-options input {
+    appearance: none;
+    display: grid;
+    place-content: center;
+    border: 1px solid var(--slate);
+    border-radius: 4px;
+  }
+  .timeline-options input:checked {
+    background: var(--ink);
+    border-color: var(--ink);
+  }
+  .timeline-options input:checked::before {
+    content: "";
+    width: 8px;
+    height: 4px;
+    border: solid var(--paper);
+    border-width: 0 0 2px 2px;
+    transform: translateY(-1px) rotate(-45deg);
+  }
+}
+.channel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 4px;
+  padding: 4px 0 0 10px;
+  border-top: 1px solid var(--grid);
+  color: var(--slate);
+}
+.channel-actions button {
+  padding: 8px 10px;
+  border: 0;
+  background: transparent;
+  color: var(--study);
+  font: inherit;
+  font-weight: var(--bold);
+  cursor: pointer;
+}
+.channel-actions button:enabled:hover {
+  text-decoration: underline;
+}
+.channel-actions button:disabled {
+  color: inherit;
+  cursor: default;
+  font-weight: 400;
+}
+@media (pointer: coarse) {
+  #timeline-fit,
+  .timeline-layers summary,
+  .channel-actions button {
+    min-height: 44px;
+  }
 }
 .timeline-gestures {
   display: none;
