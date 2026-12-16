@@ -76,8 +76,24 @@
 .hero .bar a:hover {
   text-decoration: underline;
 }
-.hero .mark {
+.hero .bar .skip-replay {
+  display: inline-flex;
+  gap: 0.5em;
+  align-items: center;
+  padding: 6px 14px;
+  background: #e8f0ee;
+  color: var(--petrol);
+  border-radius: 999px;
   font-weight: var(--bold);
+  font-size: 1rem;
+  white-space: nowrap;
+}
+.hero .bar .skip-replay:is(:hover, :focus-visible) {
+  background: var(--cone-yellow);
+  text-decoration: none;
+}
+html:has(#log:target) {
+  scroll-behavior: auto;
 }
 
 .hero-text {
@@ -151,21 +167,6 @@
   font-size: var(--small);
   line-height: 1.45;
   color: #c9dbd6;
-}
-
-@media (max-width: 760px) {
-  .hero .mark {
-    display: none;
-  }
-}
-
-@media (max-width: 420px) {
-  .hero .bar {
-    padding-top: 16px;
-  }
-  .hero .bar ul {
-    gap: 4px 16px;
-  }
 }
 
 /* The name sits over the bright part of the scan on shorter screens. */

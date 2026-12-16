@@ -422,28 +422,35 @@ function requestRecording() {
 let scrollFrame = 0;
 let lastScrollY = scrollY;
 let scrollInput = false;
-let scrollLoading = false;
+let heroLoading = false;
 
-function loadScrollRecording() {
+function loadHeroRecording() {
   if (download) return download;
   const current = selection;
-  scrollLoading = true;
+  heroLoading = true;
   const pending = requestRecording();
   pending.then(() => {
-    if (selection === current) scrollLoading = false;
+    if (selection === current) heroLoading = false;
   });
   return pending;
 }
 
-function cancelScrollRecording() {
-  if (!scrollLoading) return;
-  scrollLoading = false;
+function clearScan() {
+  points = undefined;
+  ctx.resetTransform();
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+}
+
+function cancelHeroRecording() {
+  if (!heroLoading) return;
+  heroLoading = false;
   selection.abort();
   selection = new AbortController();
   download = undefined;
   recording = undefined;
   loadedBytes = 0;
-  points = undefined;
+  // Reveal the opening poster if a partial download already drew a frame.
+  clearScan();
   status.textContent = "";
   setButtonBusy(false);
   button.hidden = false;
@@ -472,7 +479,7 @@ function drawScrollFrame() {
   // Scroll events also fire for fragment links and automatic scroll restoration.
   if (scrolledDown && rect.top < 0 && rect.bottom >= heroHeight &&
       !document.hidden && !download && !loadFailed) {
-    loadScrollRecording();
+    loadHeroRecording();
   }
   if (rect.bottom <= 0 || rect.top > 0 || !recording || !loadedBytes) return;
 
@@ -520,7 +527,7 @@ button.addEventListener("click", async () => {
   }
   const { signal } = selection;
   const firstHeroLoad = scrollEnabled() && !recording;
-  const pending = firstHeroLoad ? loadScrollRecording() : requestRecording();
+  const pending = scrollStory ? loadHeroRecording() : requestRecording();
   if (!await pending || signal.aborted) return;
   if (firstHeroLoad) {
     queueScrollFrame();
@@ -569,7 +576,7 @@ if (fullscreen && document.fullscreenEnabled) {
 function syncVisibility() {
   if (visible && !document.hidden) resume();
   else {
-    cancelScrollRecording();
+    cancelHeroRecording();
     cancelAnimationFrame(animation);
     animation = 0;
   }
@@ -633,7 +640,13 @@ if (scrollStory) {
     }
   });
   document.addEventListener("click", (event) => {
-    if (event.target.closest("a[href]")) scrollInput = false;
+    const link = event.target.closest("a[href]");
+    if (!link) return;
+    scrollInput = false;
+    if (!link.matches(".skip-replay") || event.defaultPrevented ||
+        event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    cancelHeroRecording();
+    if (playing) pause("Resume recording");
   });
   window.addEventListener("hashchange", () => { scrollInput = false; });
   window.addEventListener("scroll", queueScrollFrame, { passive: true });
@@ -658,7 +671,7 @@ if (carousel) {
     discardOtherChunks();
     recording = undefined;
     download = undefined;
-    points = undefined;
+    clearScan();
     still = undefined;
     displayedChunk = undefined;
     retryFrame = undefined;
@@ -666,8 +679,6 @@ if (carousel) {
     setButtonBusy(false);
     seek.closest("label").hidden = true;
     status.textContent = "";
-    ctx.resetTransform();
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
 
     const slide = slides[index];
     slides.forEach((item) => { item.hidden = item !== slide; });

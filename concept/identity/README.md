@@ -22,6 +22,7 @@ hold the timeline interactions and styles.
 
 ## Links
 
+- `#log` skips the LiDAR replay and moves focus to the timeline.
 - `#<id>` jumps to a featured project. `#other-projects` points to the GitHub
   link below Selected work.
 - Project notes stay available at `/work/<id>.html`, including projects that
@@ -81,7 +82,7 @@ as `image/svg+xml`.
 
 ## Build the hero with the recorded scan
 
-Point the build at the verified Foxglove export:
+Point the build at the verified recording bundle.
 
 ```sh
 SWEEP_RECORDING_DIR=/home/christian/Downloads/personal-site-lidar npm run build:site
@@ -93,7 +94,8 @@ is present, the build checks its timestamps against the cloud manifest and
 copies it alongside the other assets. The source export stays outside Git.
 
 The portfolio starts the recording download when you scroll down into the
-hero. Following a link past the hero skips the download. The hero stays in view
+hero. The skip link works before playback starts and cancels a download
+already in progress. The hero stays in view
 while scrolling scrubs through complete frames as they arrive, and unfinished
 downloads stop when the hero goes offscreen. In very short windows and with
 reduced motion enabled, the hero uses a Play button. The Load recording
@@ -122,17 +124,16 @@ transcode a cloud response to gzip, or mark a decoded response with
 
 Serve `.mjs` as `text/javascript`. Use an HTTP server to preview the whole site locally.
 
-The September 30, 2026 excerpt in the December preview contains 106 frames and 4,547,865
-XYZ samples. The build calculates the download size for each bundle.
-Timed playback uses the original timestamp
-intervals, pauses off screen and draws every frame in order. The camera displays
-points in the visible part of the sensor frame. Each cloud's inverse
-`mapFromLaserRowMajor` transform brings both recorded planner paths into
-that frame. The source mapped clouds and corrected poses differ by up to
-0.73 m per coordinate, and the point clouds have no per-point deskew. The
-path overlay is approximate. Cone overlays are indexed by scan timestamp
-and projected into its sensor frame. Recorded map markers can supply the
-blue and yellow classes where a verified pose is available.
+The build calculates the download size for each bundle. Timed playback
+follows the original timestamps, pauses off screen and draws each frame in
+order. Each scan's inverse `mapFromLaserRowMajor` transform brings the
+recorded planner paths into the sensor frame. Path alignment is approximate.
+
+The November trackdrive excerpt uses consecutive scans with per-point
+motion correction to the middle of each sweep. The cone detector ran offline
+on those same scans. Set `coneSource` to `"replay"` in the hero manifest to
+identify reprocessed detections in the caption. Capture both WebP posters
+from the first frame with its final overlays.
 
 Include `cones-observed.json.gz` with the same frame and timestamp schema
 to use the exact LiDAR-frame detector marker positions. A recorded map
