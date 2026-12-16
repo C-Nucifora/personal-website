@@ -136,11 +136,8 @@ ${body}
   function hero(CN, recording) {
     const name = esc(CN.person.name);
     const skipLabel = recording ? "Skip LiDAR replay" : "Skip LiDAR scan";
-    const caption = recording?.manifest?.coneSource === "replay"
-      ? CN.scan.reprocessed
-      : recording?.cones ? CN.scan.withCones : CN.scan.recorded;
     const foot = recording
-      ? `<p class="caption">${esc(caption)} <a href="uq-racing.html#recordings">Open replays</a></p><div class="scan-controls"><p class="scan-status" role="status"></p><button class="pause" type="button" hidden>Play recording (${recording.sizeMB} MB)</button><p class="scan-scroll-hint" hidden>Scroll to replay</p></div>`
+      ? `<div class="scan-controls"><p class="scan-status" role="status"></p><button class="pause" type="button" hidden>Play recording (${recording.sizeMB} MB)</button><p class="scan-scroll-hint" hidden>Scroll to replay</p></div>`
       : `<p class="caption">${esc(CN.scan.simulated)}</p><button class="pause" type="button" aria-pressed="false" hidden>Pause scan</button>`;
     const posterClasses = [
       "scan",

@@ -131,9 +131,8 @@ recorded planner paths into the sensor frame. Path alignment is approximate.
 
 The November trackdrive excerpt uses consecutive scans with per-point
 motion correction to the middle of each sweep. The cone detector ran offline
-on those same scans. Set `coneSource` to `"replay"` in the hero manifest to
-identify reprocessed detections in the caption. Capture both WebP posters
-from the first frame with its final overlays.
+on those same scans. Capture both WebP posters from the first frame with
+its final overlays.
 
 Include `cones-observed.json.gz` with the same frame and timestamp schema
 to use the exact LiDAR-frame detector marker positions. A recorded map
@@ -211,7 +210,7 @@ confirmation date. The chart hatches later months for that role.
   assignments and clients.
 - Public project notes describe the README at the linked commit. The LiDAR
   evaluation entry covers Christian's labelling and scoring work at UQ Racing.
-- The hero caption (`scan` in `content.js`) identifies the recorded and simulated builds.
+- Only the simulated hero shows a caption. The UQ Racing entry links to the recordings.
 - Project pages reuse the same content. They add no copy beyond navigation labels.
 - `personal-website` (the rack itself) and the reserved hardware placeholder are left out on purpose.
 

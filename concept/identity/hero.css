@@ -131,9 +131,6 @@ html:has(#log:target) {
   line-height: 1.45;
   color: #93aeb0;
 }
-.hero .caption a {
-  white-space: nowrap;
-}
 .hero .pause {
   font: inherit;
   font-size: var(--small);

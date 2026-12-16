@@ -435,9 +435,6 @@
   const scan = {
     simulated:
       "Simulated LiDAR sweep of a cone track, generated in the browser. Not UQ Racing data.",
-    recorded: "Recorded LiDAR and planner paths. Path alignment is approximate.",
-    withCones: "Recorded LiDAR, cones and planner paths. Alignment is approximate.",
-    reprocessed: "We reran the cone detector on this LiDAR recording. The lines show the planned paths. Alignment is approximate.",
   };
 
   const racing = {
