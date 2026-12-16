@@ -2,6 +2,7 @@
 
 (function () {
   const snapshot = [2026, 12];
+  const expectedGraduation = [2029, 7];
   const gh = "https://github.com/C-Nucifora/";
   const at = (repo, commit, path = "README.md") =>
     `${gh}${repo}/blob/${commit}/${path}`;
@@ -45,7 +46,7 @@
       field: "Electrical and Electronics Engineering",
       org: "The University of Queensland",
       start: [2024, 2],
-      end: [2029, 7],
+      end: expectedGraduation,
       expectedEnd: true,
       summary: "Dual degree in electrical engineering and computer science.",
     },
@@ -68,6 +69,7 @@
       pageHref: "uq-racing.html",
       start: [2026, 3],
       end: null,
+      timelineEnd: expectedGraduation,
       summary:
         "I work on perception for the autonomous car and electrical systems across both Formula SAE cars.",
     },
@@ -462,11 +464,11 @@
     { id: "projects", label: "Projects", color: "#e5452f", kinds: [] },
   ];
   const events = [
-    ...experience.map((event) => ({
+    ...experience.map(({ timelineEnd, ...event }) => ({
       ...event,
+      ...(timelineEnd ? { end: timelineEnd, expectedEnd: true } : {}),
       group: groups.find((group) => group.kinds.includes(event.kind)).id,
       label: event.kind === "team" ? event.title : event.org,
-      confirmedThrough: event.confirmedThrough ?? snapshot,
     })),
     ...projects
       .filter((project) => project.repositoryCreated || project.started)

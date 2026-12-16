@@ -148,8 +148,8 @@ ${body}
   }
 
   // Channels -----------------------------------------------------------------
-  // Months are indexed from January 2018. Each role is dashed after its
-  // last confirmed month, independently of the selected month.
+  // Months are indexed from January 2018. Scrubbing moves the cursor but
+  // keeps the boundary between past and future at the profile update.
 
   const FIRST_YEAR = 2018,
     LAST_YEAR = 2029;
@@ -216,6 +216,7 @@ ${body}
 
   function drawTrack(events, g, color, lo) {
     const { x } = g;
+    const cutoff = x(SNAP + 0.5);
     const hi = lo - (g.compact ? 8 : g.narrow ? 12 : 16);
     let out = `<line class="trace" stroke="${color}" x1="${x(g.start)}" x2="${x(g.end)}" y1="${lo}" y2="${lo}" opacity=".38"/>`;
     for (const [position, event] of events.entries()) {
@@ -227,9 +228,7 @@ ${body}
       const endsHere = event.e < g.end;
       const start = x(Math.max(event.s, g.start));
       const end = x(Math.min(event.e + 1, g.end));
-      const split = event.confirmedThrough
-        ? Math.max(start, Math.min(end, x(index(event.confirmedThrough) + 1)))
-        : end;
+      const split = event.e <= SNAP ? end : Math.max(start, Math.min(end, cutoff));
       const labelStart = start + 4;
       const labelEnd = x(events[position + 1]?.s ?? g.end);
       if (!g.narrow && !g.compact && labelEnd > labelStart) {

@@ -202,9 +202,14 @@ are served locally with the SIL Open Font License.
 `content.js` uses the August 2026 LinkedIn history and the December 2026
 profile update. Christian joined UQ Racing as an Electrical and Software
 Member in March 2026. His Software Lead term runs from December 2026
-through December 2027 alongside that ongoing role. The timeline opens
-at `snapshot`. Set `confirmedThrough` on a role to keep an earlier
-confirmation date. The chart hatches later months for that role.
+through December 2027. The degree and the member track share
+`expectedGraduation`. Setting `timelineEnd` on the membership keeps the
+role current on the résumé.
+
+The timeline opens at `snapshot`. All active tracks switch from solid fill
+to hatching at that marker, even when you select another month.
+If `confirmedThrough` predates `snapshot`, the readout and résumé show
+only the start date for an open role.
 
 - M1 Toolchain and Islet credit co-development with Ned Lane. M1 is described as independent community work with no MoTeC affiliation.
 - The DataAnnotation entry gives the contract start date and omits private
