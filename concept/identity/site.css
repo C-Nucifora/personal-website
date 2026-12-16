@@ -72,9 +72,9 @@
     --slate: light-dark(#55657a, #a9c0ca);
     --study: light-dark(#1f5fd6, #8db9ff);
     --channel-education: light-dark(#1f5fd6, #8db9ff);
-    --channel-projects: light-dark(#7a5cc2, #c4acff);
+    --channel-team: light-dark(#7a5cc2, #c4acff);
     --channel-work: light-dark(#0e9f75, #6bd6b4);
-    --channel-team: light-dark(#e5452f, #ff9e8e);
+    --channel-projects: light-dark(#e5452f, #ff9e8e);
   }
 }
 

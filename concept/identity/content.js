@@ -473,9 +473,9 @@
       color: "#1f5fd6",
       kinds: ["school", "study"],
     },
-    { id: "projects", label: "Projects", color: "#7a5cc2", kinds: [] },
+    { id: "team", label: "UQRacing", color: "#7a5cc2", kinds: ["team"] },
     { id: "work", label: "Employment", color: "#0e9f75", kinds: ["work"] },
-    { id: "team", label: "UQRacing", color: "#e5452f", kinds: ["team"] },
+    { id: "projects", label: "Projects", color: "#e5452f", kinds: [] },
   ];
   const events = [
     ...experience.map((event) => ({

@@ -6,7 +6,6 @@
   --ink: #132033;
   --slate: #55657a;
   --study: #1f5fd6;
-  --team: #e5452f;
   --page: 1280px;
   --pad: clamp(18px, 4vw, 56px);
   /* Four sizes, three widths: expanded for names, condensed for labels. */
