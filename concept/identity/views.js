@@ -287,19 +287,24 @@ ${body}
     return out;
   }
 
-  function readoutEvent(event) {
+  function readoutEvent(event, group) {
     const title = esc(event.title);
     const projectUrl = event.projectId && event.source?.url;
     const name = projectUrl ? `<a href="${esc(projectUrl)}">${title}</a>` : title;
-    const org = !event.org ? "" : event.pageHref
-      ? ` <span><a href="${esc(event.pageHref)}">${esc(event.org)}</a></span>`
-      : ` <span>${esc(event.org)}</span>`;
-    let when = event.milestone ? date(event.start) : period(event);
-    if (projectUrl)
-      when += ` · ${esc(event.source.label)}`;
-    else if (event.source)
-      when += ` · <a href="${esc(event.source.url)}">${esc(event.source.label)}</a>`;
-    return `<li><strong>${name}</strong>${org}<p>${when}. ${esc(event.summary)}</p></li>`;
+    // A linked channel names the organisation once for all its roles.
+    const details = [];
+    if (event.org && !group.pageHref) details.push(esc(event.org));
+    if (event.source) {
+      const label = esc(event.source.label);
+      details.push(projectUrl ? label : `<a href="${esc(event.source.url)}">${label}</a>`);
+    }
+    const when = event.milestone ? date(event.start) : period(event);
+    return `<li class="readout-event">
+      <strong>${name}</strong>
+      <span class="readout-date">${esc(when)}</span>
+      ${details.length ? `<span class="readout-detail">${details.join(" · ")}</span>` : ""}
+      <p>${esc(event.summary)}</p>
+    </li>`;
   }
 
   // An unselected (static) timeline lists every event within its group.
@@ -308,9 +313,13 @@ ${body}
       const events = eventsIn(CN, group)
         .filter((event) => m == null || (event.s <= m && m <= event.e))
         .sort((a, b) => b.s - a.s);
-      return events.length
-        ? [`<li class="readout-group" style="--c:${groupColor(group)}"><strong>${esc(group.label)}</strong><ul>${join(events, readoutEvent)}</ul></li>`]
-        : [];
+      if (!events.length) return [];
+      const label = esc(group.label);
+      const heading = group.pageHref ? `<a href="${esc(group.pageHref)}">${label}</a>` : label;
+      return [`<li class="readout-group" style="--c:${groupColor(group)}">
+        <h3>${heading}</h3>
+        <ul>${join(events, (event) => readoutEvent(event, group))}</ul>
+      </li>`];
     });
     return {
       month: m == null ? `${FIRST_YEAR} to ${LAST_YEAR}` : monthName(m),
