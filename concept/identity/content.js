@@ -459,29 +459,13 @@
     },
     { id: "team", label: "UQRacing", color: "#7a5cc2", kinds: ["team"], pageHref: "uq-racing.html" },
     { id: "work", label: "Employment", color: "#0e9f75", kinds: ["work"] },
-    { id: "projects", label: "Projects", color: "#e5452f", kinds: [] },
   ];
-  const events = [
-    ...experience.map(({ timelineEnd, ...event }) => ({
-      ...event,
-      ...(timelineEnd ? { end: timelineEnd, expectedEnd: true } : {}),
-      group: groups.find((group) => group.kinds.includes(event.kind)).id,
-      label: event.kind === "team" ? event.title : event.org,
-    })),
-    ...projects
-      .filter((project) => project.repositoryCreated || project.started)
-      .map((project) => ({
-        id: project.id,
-        group: "projects",
-        title: project.name,
-        start: project.started ?? project.repositoryCreated.split("-").slice(0, 2).map(Number),
-        summary: project.what,
-        projectId: project.id,
-        source: project.started
-          ? { label: "Project started", url: `work/${project.id}.html` }
-          : { label: "GitHub repository created", url: gh + project.repo },
-      })),
-  ];
+  const events = experience.map(({ timelineEnd, ...event }) => ({
+    ...event,
+    ...(timelineEnd ? { end: timelineEnd, expectedEnd: true } : {}),
+    group: groups.find((group) => group.kinds.includes(event.kind)).id,
+    label: event.kind === "team" ? event.title : event.org,
+  }));
 
   window.CN = {
     person,

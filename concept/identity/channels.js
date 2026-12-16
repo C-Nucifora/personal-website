@@ -1,7 +1,7 @@
 // Timeline interactions for the portfolio.
 (function () {
   const V = CNViews.channels;
-  const CN = CNViews.site.content(window.CN);
+  const CN = window.CN;
   const slot = (name) => document.querySelector(`[data-slot="${name}"]`);
 
   // Timeline ----------------------------------------------------------------

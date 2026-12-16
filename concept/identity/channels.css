@@ -217,7 +217,8 @@ main > nav,
 }
 .channel-dots {
   display: grid;
-  grid-template-columns: repeat(2, 6px);
+  grid-auto-flow: column;
+  grid-auto-columns: 6px;
   gap: 3px;
 }
 .channel-dots span,

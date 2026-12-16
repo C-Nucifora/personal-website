@@ -288,19 +288,14 @@ ${body}
   }
 
   function readoutEvent(event, group) {
-    const title = esc(event.title);
-    const projectUrl = event.projectId && event.source?.url;
-    const name = projectUrl ? `<a href="${esc(projectUrl)}">${title}</a>` : title;
     // A linked channel names the organisation once for all its roles.
     const details = [];
     if (event.org && !group.pageHref) details.push(esc(event.org));
-    if (event.source) {
-      const label = esc(event.source.label);
-      details.push(projectUrl ? label : `<a href="${esc(event.source.url)}">${label}</a>`);
-    }
+    if (event.source)
+      details.push(`<a href="${esc(event.source.url)}">${esc(event.source.label)}</a>`);
     const when = event.milestone ? date(event.start) : period(event);
     return `<li class="readout-event">
-      <strong>${name}</strong>
+      <strong>${esc(event.title)}</strong>
       <span class="readout-date">${esc(when)}</span>
       ${details.length ? `<span class="readout-detail">${details.join(" · ")}</span>` : ""}
       <p>${esc(event.summary)}</p>
@@ -450,18 +445,7 @@ ${body}
       <p>Both checks pass on the fixed script. The <a href="${esc(e.ci)}">shared CI workflow</a> runs formatter and lint checks with pinned tools. It can also fail on warnings when enabled.</p>`;
   }
 
-  const isFeatured = (CN, id) => CN.featured.includes(id);
   const site = {
-    content(CN) {
-      return {
-        ...CN,
-        timeline: {
-          ...CN.timeline,
-          events: CN.timeline.events.filter((event) => !event.projectId || isFeatured(CN, event.projectId)),
-        },
-      };
-    },
-
     slots(CN, { recording }) {
       const featured = CN.featured.map((id) => {
         const project = CN.projects.find((p) => p.id === id);
@@ -478,7 +462,7 @@ ${body}
       return {
         ...common,
         intro: common.intro + '<p><a href="uq-racing.html">My work with UQ Racing</a></p>',
-        log: log(site.content(CN)),
+        log: log(CN),
         hero: `<header class="hero">${hero(CN, recording)}</header>`,
         selected: join(
           featured,
@@ -577,7 +561,7 @@ ${body}
 
     projectPage(CN, i) {
       const p = CN.projects[i];
-      const home = isFeatured(CN, p.id) ? `../#${p.id}` : "../#work";
+      const home = CN.featured.includes(p.id) ? `../#${p.id}` : "../#work";
       return sitePage(CN, {
         title: p.name,
         description: p.summary,

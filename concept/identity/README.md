@@ -1,9 +1,9 @@
 # Portfolio sources
 
-The portfolio starts with a LiDAR hero and continues into a grouped timeline,
-selected work, About and Contact. The timeline and Selected work share the
-`featured` list in `content.js`. The UQ Racing page introduces both cars
-and includes a recording carousel when replays are available.
+The portfolio starts with a LiDAR hero and continues into a timeline,
+Selected work, About and Contact. The timeline covers Education, UQRacing
+and Employment. The UQ Racing page introduces both cars and includes a
+recording carousel when replays are available.
 
 ## Build
 
@@ -38,21 +38,24 @@ hold the timeline interactions and styles.
 
 ## Edit the timeline and featured projects
 
-In `content.js`, `groups` sets the timeline's group order, names, colours
-and experience categories. To add an event, give it an ID, group, title,
-summary and `start: [year, month]`. A missing end marks a milestone,
-`end: [year, month]` sets an inclusive end and `end: null` keeps it open.
-Events that overlap use separate tracks inside their group.
+In `content.js`, `groups` sets the timeline's order, names, colours
+and experience categories. A group's `pageHref` links its heading to the
+organisation's page once for all its roles.
 
-Edit `featured` to choose which projects appear in the timeline and Selected
-work. A project's optional `overview` sets its homepage name, kind, description
-(`what`) and link (`href`). The UQ Racing entry links to the cars while the
-timeline and résumé describe the LiDAR project.
+Add entries to `experience` with an ID, a `kind` listed in one of the groups,
+a title, an organisation (`org`), a summary and `start: [year, month]`.
+Use `end: [year, month]` for an inclusive end and `end: null` for an open
+role. Omitting `end` marks a one-month milestone. Overlapping entries use
+separate tracks inside their group.
 
-Public projects use the GitHub repository creation date for the timeline. For team work, set
-`started: [year, month]` and omit `repo`, `source` and `rev` to link to local
-notes without publishing an internal URL. Set `recordingsHref` to link to the
-LiDAR replays when the build includes recordings.
+Edit `featured` to choose the projects in Selected work. A project's optional
+`overview` sets its homepage name, kind, description (`what`) and link
+(`href`). The UQ Racing entry links to the cars while the résumé describes
+the LiDAR project.
+
+For team work, omit `repo`, `source` and `rev` to link to local notes without
+publishing an internal URL. Set `recordingsHref` to link to the LiDAR replays
+when the build includes recordings.
 
 ## Update the résumé
 
