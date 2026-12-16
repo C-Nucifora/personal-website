@@ -13,16 +13,16 @@
     github: "https://github.com/C-Nucifora",
     linkedin: "https://www.linkedin.com/in/christian-nucifora-501432387/",
     headline: ["Electrical engineering student at UQ.", "Software Lead at UQ Racing."],
-    resumeProjects: ["lidar-cone-evaluation", "m1", "nvim-stm32"],
+    resumeProjects: ["lidar-cone-evaluation", "m1"],
     skills: [
       ["Languages", "Rust, Swift, Lua, Python, TypeScript"],
       ["Embedded", "STM32, UART, CMake, Make"],
       ["Tools and libraries", "Git, GitHub Actions, Neovim, Tree-sitter, SwiftUI"],
     ],
     intro: [
-      "I study electrical engineering and computer science at the University of Queensland. I expect to graduate in July 2029.",
-      "At UQ Racing, I lead the software team and work on perception and electrical systems for our Formula SAE cars.",
-      "I also build tools for writing MoTeC M1 scripts and working with STM32 boards in Neovim.",
+      "I'm studying electrical engineering and computer science at the University of Queensland. I lead the software team at UQ Racing and work on the electrical systems of both our Formula SAE cars.",
+      "My favourite part is getting the electronics and software working together on the cars, whether there's a driver at the wheel or the car is finding its own way around the track.",
+      "I'm also interested in robotics, embedded software, electronics design and building tools for other developers.",
     ],
   };
 
@@ -105,7 +105,13 @@
       platform: "Python, ROS 2 and Open3D",
       credit: "UQ Racing",
       creditUrl: "../uq-racing.html",
-      recordingsHref: "uq-racing.html#recordings",
+      overview: {
+        name: "UQ Racing cars",
+        kind: "Formula SAE",
+        href: "uq-racing.html",
+        what: "I work on the electrical systems of both cars and the software that helps the autonomous car find its way between the cones.",
+        recordingsHref: "uq-racing.html#recordings",
+      },
       status: "Team project",
       what: "Check UQ Racing's cone detector against hand-labelled LiDAR scans.",
       resume: {
@@ -132,8 +138,8 @@
       name: "M1 Toolchain",
       repo: "m1-tools",
       repositoryCreated: "2026-05-31",
-      rev: "599969a",
-      source: at("m1-tools", "599969ac0276d01fba8a45f9fa51030ba7f40971"),
+      rev: "a8fc3dd",
+      source: at("m1-tools", "a8fc3dd83fd09ad1c21f6988637e9d2ad13ecb98"),
       kind: "Language tooling",
       platform: "CLI, language server, editors and CI",
       credit: "Co-developed with Ned Lane",
@@ -160,7 +166,7 @@
       },
       notes: [
         "One Tree-sitter grammar feeds syntax and diagnostics. Formatting, linting, type checking, documentation and project inspection are separate tools on top of it.",
-        "An umbrella repository checks out the sibling repositories from a vcstool manifest. Consumers install tagged releases pinned by CI, not whatever is on main.",
+        "The main repository lists the tools in a vcstool manifest. Developers can use the same release versions as the shared CI workflow.",
         "Offline evaluation is a model, not an ECU emulator. The numeric overlays in the visualiser are experimental and are not calibration evidence.",
       ],
       path: [
@@ -238,8 +244,8 @@
       name: "mozaproxy",
       repo: "mozaproxy",
       repositoryCreated: "2026-10-16",
-      rev: "98d5dad",
-      source: at("mozaproxy", "98d5dadc6efdf565e6caa7e49a3d029f4046946e"),
+      rev: "57e0e7e",
+      source: at("mozaproxy", "57e0e7ea6966b31f36b22f6be6e2e157fe23ebd9"),
       kind: "Linux desktop app",
       platform: "Python and Qt 6, evdev and uinput",
       status: "Hardware and game validation in progress",
@@ -247,7 +253,7 @@
       summary:
         "Live input monitoring and settings for MOZA wheel bases on Linux, plus an optional virtual-wheel relay for games. Reading the device, applying settings and starting the relay are separate steps, so opening the app never quietly changes the wheel.",
       notes: [
-        "Choosing a saved profile does not write it. Apply writes the settings and reads them back. The settings connection takes the serial port exclusively and reports any other app holding it.",
+        "I can save a different wheel profile for each game. By default I choose when to apply it. The app reads the settings back from the wheel to check the change.",
         "The relay creates a uinput wheel and forwards the force-feedback parameters a game actually sends. It does not invent road feel. Custom sampled waveforms are excluded because they point into the sending process's memory.",
         "The compatibility notes record attended tests for Forza Horizon 5 and JDM under specific setups. That is not a promise for every firmware, wheel or Proton version.",
       ],
@@ -264,8 +270,8 @@
       name: "nvim-stm32",
       repo: "nvim-stm32",
       repositoryCreated: "2026-09-04",
-      rev: "6a7951e",
-      source: at("nvim-stm32", "6a7951e6fe29b51a90290e2e8ee6b0573cd406dd"),
+      rev: "83565c5",
+      source: at("nvim-stm32", "83565c54decb4e10611fc2081939aa0f3217becd"),
       kind: "Neovim plugin",
       platform: "Neovim 0.11+, CMake or Make",
       status: "Needs a physical-board acceptance run",
@@ -282,7 +288,8 @@
         "Finds the nearest STM32 project from the open file, keeps build output tied to the selected configuration, and puts inspection, programming and UART monitoring in the editor.",
       notes: [
         ":STM32Plan flash shows the target, probe, image layout, tool and exact arguments before anything touches the board. Programming checks target identity and that the image is fresh.",
-        "Multi-image flashes reject overlapping erase sectors. The UART monitor owns its own process and device lock, so closing it does not kill someone else's serial session.",
+        "The plugin checks the flash size on STM32F401 boards. A supported move to a larger device needs one-time confirmation. It blocks the reverse mismatch.",
+        "Multi-image flashes reject overlapping erase sectors. Closing the UART monitor ends only the session it started.",
         "Fake programmer executables test the process handling. They cannot prove USB reliability or what ended up in flash, so the release still waits on a run against a NUCLEO-F429ZI.",
       ],
       code: ":STM32Info\n:STM32Plan flash\n:checkhealth nvim-stm32",
@@ -299,17 +306,17 @@
       name: "mountd",
       repo: "mountd",
       repositoryCreated: "2026-07-29",
-      rev: "b39ea7e",
-      source: at("mountd", "b39ea7ed42b418faa870f74f8edf282f60797fde"),
+      rev: "5646312",
+      source: at("mountd", "56463123b18f6d873ff640c69080ceac05c4224c"),
       kind: "macOS daemon",
-      platform: "Rust LaunchAgent, NFS and SMB",
-      status: "Documented credential limitation",
-      what: "Network shares that mount only when they can actually work.",
+      platform: "Rust, Swift, AppKit, NFS and SMB",
+      status: "Available from source",
+      what: "Mount network drives on macOS when the file server is reachable.",
       summary:
         "A per-user mount manager for shares that are not always reachable. It waits for the right network and a successful file-service probe before mounting, then keeps checking the mount is healthy.",
       notes: [
         "Each mount has conditions and an ordered list of endpoints, so a LAN address can win over Tailscale. A network change triggers a fresh pass; it does not prove the share is ready.",
-        "A manual unmount stays unmounted until conditions change. mountctl explain says why a share is or isn't mounted.",
+        "The menu bar app shows the state of each drive. For more detail, mountctl explain reports which conditions passed and which server responded.",
       ],
       code: "mountctl status\nmountctl explain nas-media",
       path: [
@@ -347,10 +354,10 @@
       name: "CI Runner Console",
       repo: "ci-runner-console",
       repositoryCreated: "2026-08-15",
-      rev: "247135a",
+      rev: "4ac5c0d",
       source: at(
         "ci-runner-console",
-        "247135a5b6dbd224b5a840a53fedb6dd09a118b2",
+        "4ac5c0ded3cd1f3e191ece5574ea6c23afa7f207",
       ),
       kind: "Infrastructure",
       platform: "Node, GitHub API, restricted SSH",
@@ -359,7 +366,7 @@
       summary:
         "Compares what GitHub thinks is registered with what systemd is actually running on the runner VM, and names every disagreement instead of guessing.",
       notes: [
-        "Control goes through a forced SSH command whose wrapper validates arguments against an allowlist. Tokens travel over stdin and the host key is pinned.",
+        "Each runner gets its own GitHub registration, service account and systemd unit on the same virtual machine. The console shows existing runners it didn't create as read-only.",
       ],
       path: [
         { label: "GitHub registrations", note: "One account of the runners" },
@@ -422,30 +429,8 @@
     },
   ];
 
-  const smaller = [
-    {
-      name: "iOS Shortcuts",
-      repo: "iOS-Shortcuts",
-      kind: "Shortcuts",
-      what: "Shortcuts kept as reviewable XML source, including a meal-nutrition entry flow into Apple Health.",
-    },
-    {
-      name: "Instagram Unliker",
-      repo: "instagram-unliker",
-      kind: "Script",
-      what: "A resumable script with dry-run mode, built on an unofficial API.",
-    },
-    {
-      name: "LeetCode",
-      repo: "leetcode",
-      kind: "Practice",
-      what: "Practice solutions, mostly Python. Exercises, not a product.",
-    },
-  ];
-
-  // The portfolio features these projects, in this order, on the
-  // timeline and in Selected work. The rest go in Other projects.
-  const featured = ["lidar-cone-evaluation", "m1", "nvim-stm32"];
+  // The homepage shows these projects in order. Other project notes keep their URLs.
+  const featured = ["lidar-cone-evaluation", "m1"];
 
   const scan = {
     simulated:
@@ -458,10 +443,10 @@
       "Lead the software team and work on perception for the autonomous car.",
       "Contribute to electrical systems for both the autonomous and electric cars.",
     ],
-    summary: "I joined UQ Racing in March 2026 as an Electrical and Software Member. My term as Software Lead runs from December 2026 through December 2027. I work on perception for the autonomous car and electrical systems for both Formula SAE cars.",
-    example: "The autonomous car uses LiDAR to sense the track. An earlier UQ Racing project turned LiDAR scans into depth maps to help detect cones.",
-    software: "https://github.com/UQRacing/lidar_processing",
-    university: "https://www.eait.uq.edu.au/community/high-school-activities-and-digital-resources/high-school-workshops-and-activities/uq-racing-visit",
+    summary: "UQ Racing is the University of Queensland's Formula SAE team. I lead the software team and work on the electrical systems in both cars.",
+    electric: "A driver races the electric car around a course marked by cones. I work on the electronics that connect the driver's controls and the car's sensors to its control systems.",
+    autonomous: "Our autonomous car uses LiDAR to find the cones and plan a path between them. I label cones in recorded scans by hand, then check which ones our software missed and how accurately it placed the rest.",
+    cars: "https://www.uqracing.com/cars",
   };
 
   // Add, reorder or rename groups here. Experience retains its original kinds
@@ -503,7 +488,6 @@
     person,
     experience,
     projects,
-    smaller,
     featured,
     scan,
     racing,

@@ -49,7 +49,7 @@
     ? `Started ${date(event.start)}` : span(event);
   const repo = (p) => `https://github.com/C-Nucifora/${p.repo}`;
   const projectNotes = (p) => `work/${p.id}.html`;
-  const projectHref = (p) => p.repo ? repo(p) : projectNotes(p);
+  const projectHref = (p) => p.href ?? (p.repo ? repo(p) : projectNotes(p));
   const headline = (person) => person.headline.map((line) => `<span>${esc(line)}</span>`).join(" ");
   const download = '<a href="resume.pdf" download="Christian-Nucifora-Resume.pdf">Download résumé (PDF)</a>';
 
@@ -428,7 +428,10 @@ ${body}
     },
 
     slots(CN, { recording }) {
-      const featured = CN.featured.map((id) => CN.projects.find((p) => p.id === id));
+      const featured = CN.featured.map((id) => {
+        const project = CN.projects.find((p) => p.id === id);
+        return project.overview ? { id, ...project.overview } : project;
+      });
       const common = shared(CN);
       const projectDetails = (p) => {
         if (p.repo)
@@ -437,8 +440,6 @@ ${body}
           return `<a class="project-notes" href="${esc(p.recordingsHref)}">View LiDAR recordings</a>`;
         return "";
       };
-      const other = (name, href, id) =>
-        `<li${id ? ` id="${esc(id)}"` : ""}><a href="${esc(href)}">${esc(name)}</a></li>`;
       return {
         ...common,
         intro: common.intro + '<p><a href="uq-racing.html">My work with UQ Racing</a></p>',
@@ -457,11 +458,7 @@ ${body}
             </div>
           </li>`,
         ),
-        others:
-          join(
-            CN.projects.filter((p) => !isFeatured(CN, p.id)),
-            (p) => other(p.name, projectHref(p), p.id),
-          ) + join(CN.smaller, (s) => other(s.name, repo(s))),
+        others: `<a href="${esc(CN.person.github)}?tab=repositories">More projects on GitHub <span aria-hidden="true">↗</span></a>`,
         signature: esc(CN.person.name),
       };
     },
@@ -541,7 +538,7 @@ ${body}
 
     projectPage(CN, i) {
       const p = CN.projects[i];
-      const home = `../#${p.id}`;
+      const home = isFeatured(CN, p.id) ? `../#${p.id}` : "../#work";
       return sitePage(CN, {
         title: p.name,
         description: p.summary,
@@ -573,24 +570,28 @@ ${body}
     teamPage(CN, replays) {
       const team = CN.racing;
       return sitePage(CN, {
-        title: "UQ Racing",
+        title: "UQ Racing cars",
         description: team.summary,
         back: "./#log",
         backLabel: "Back to timeline",
         script: replays.length ? '<script type="module" src="recording.mjs"></script>' : "",
-        body: `${replays.length ? replayCarousel(replays) : ""}
-      <section class="case-body" aria-labelledby="team-h">
-        <div class="case-notes">
-          <h2 id="team-h">How the car sees the track</h2>
-          <p>${esc(team.example)}</p>
+        body: `<section class="cars" aria-label="Formula SAE cars">
+        <div class="car-placeholder" aria-hidden="true">
+          <span>EV</span><span>AV</span>
         </div>
-        <aside class="case-facts" aria-label="Team sources">
-          <ul>
-            <li><a href="${esc(team.software)}">Archived LiDAR processing project</a></li>
-            <li><a href="${esc(team.university)}">University team overview</a></li>
-          </ul>
-        </aside>
-      </section>`,
+        <div class="car-pair">
+          <section>
+            <h2>Electric car</h2>
+            <p>${esc(team.electric)}</p>
+            <a href="${esc(team.cars)}">Explore UQ Racing's cars</a>
+          </section>
+          <section>
+            <h2>Autonomous car</h2>
+            <p>${esc(team.autonomous)}</p>
+            <p class="car-links"><a href="work/lidar-cone-evaluation.html">How I evaluate cone detection</a>${replays.length ? ' <a href="#recordings">View LiDAR recordings</a>' : ""}</p>
+          </section>
+        </div>
+      </section>${replays.length ? replayCarousel(replays) : ""}`,
       });
     },
 

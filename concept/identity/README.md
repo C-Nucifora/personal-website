@@ -2,8 +2,8 @@
 
 The portfolio starts with a LiDAR hero and continues into a grouped timeline,
 selected work, About and Contact. The timeline and Selected work share the
-`featured` list in `content.js`. The UQ Racing page includes the recording
-carousel and the project pages retain notes, code, credits and sources.
+`featured` list in `content.js`. The UQ Racing page introduces both cars
+and includes a recording carousel when replays are available.
 
 ## Build
 
@@ -22,9 +22,10 @@ hold the timeline interactions and styles.
 
 ## Links
 
-- `#<id>` jumps to a project in Selected work or Other projects.
-- Each featured project links to its notes at `/work/<id>.html`. Projects
-  with a public repository also link to GitHub.
+- `#<id>` jumps to a featured project. `#other-projects` points to the GitHub
+  link below Selected work.
+- Project notes stay available at `/work/<id>.html`, including projects that
+  no longer appear on the homepage.
 - `#YYYY-MM` sets the timeline month. Moving the cursor updates the link without
   adding a history entry. The range input takes arrow keys, Page Up and Down,
   Home and End. You can also tap or drag the chart.
@@ -41,9 +42,12 @@ summary and `start: [year, month]`. A missing end marks a milestone,
 `end: [year, month]` sets an inclusive end and `end: null` keeps it open.
 Events that overlap use separate tracks inside their group.
 
-Edit `featured` to choose which projects appear in the portfolio timeline
-and Selected work. The rest automatically go in Other projects. Public projects
-use the GitHub repository creation date for the timeline. For team work, set
+Edit `featured` to choose which projects appear in the timeline and Selected
+work. A project's optional `overview` sets its homepage name, kind, description
+(`what`) and link (`href`). The UQ Racing entry links to the cars while the
+timeline and résumé describe the LiDAR project.
+
+Public projects use the GitHub repository creation date for the timeline. For team work, set
 `started: [year, month]` and omit `repo`, `source` and `rev` to link to local
 notes without publishing an internal URL. Set `recordingsHref` to link to the
 LiDAR replays when the build includes recordings.
