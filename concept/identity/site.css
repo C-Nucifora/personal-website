@@ -82,31 +82,89 @@
 .top ul {
   align-items: center;
 }
-.theme-picker:not([hidden]) {
-  display: inline-flex;
+.theme-picker:not([hidden]),
+.js .theme-picker[hidden] {
+  display: flex;
+  position: relative;
+  place-content: center;
   align-items: center;
   gap: 6px;
-  font-size: var(--small);
+  min-width: 44px;
+  min-height: 40px;
+  border-radius: 999px;
 }
 .js .theme-picker[hidden] {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: var(--small);
   visibility: hidden;
 }
-.theme-picker select {
-  border: 1px solid var(--grid);
-  padding: 4px 6px;
-  background: var(--paper);
-  color: var(--ink);
-  font: inherit;
+.theme-picker::after {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-1px) rotate(45deg);
 }
-.hero .theme-picker select {
-  color-scheme: dark;
-  border-color: #627d8b;
-  background: var(--petrol);
-  color: inherit;
+.theme-picker:is(:hover, :focus-within) {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+.theme-picker:focus-within {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+.theme-picker:has(:focus:not(:focus-visible)) {
+  outline: none;
+}
+.theme-picker svg > * {
+  display: none;
+}
+:root:not([data-theme]) .theme-system,
+:root[data-theme="light"] .theme-light,
+:root[data-theme="dark"] .theme-dark {
+  display: inline;
+}
+.theme-picker select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  font-size: 1rem;
+}
+@media (max-width: 760px) {
+  .top,
+  .hero .bar {
+    position: relative;
+    gap: 10px;
+    padding-block: 14px;
+  }
+  .top .mark,
+  .hero .bar .skip-replay {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+  }
+  .top nav,
+  .hero .bar ul {
+    flex-basis: 100%;
+  }
+  .top ul,
+  .hero .bar ul {
+    gap: 6px clamp(10px, 4vw, 24px);
+    font-size: clamp(0.9rem, 4.5vw, var(--body));
+  }
+  .theme-item {
+    position: absolute;
+    right: var(--pad);
+    top: 14px;
+  }
+}
+@media (max-width: 420px) {
+  .top ul,
+  .hero .bar ul {
+    justify-content: space-between;
+    column-gap: 6px;
+  }
 }
 .code {
   border: 1px solid var(--grid);

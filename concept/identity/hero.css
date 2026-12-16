@@ -60,7 +60,7 @@
 .hero .bar {
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
+  align-items: center;
   gap: 16px 28px;
   flex-wrap: wrap;
   padding: 22px var(--gutter);
