@@ -88,7 +88,8 @@
   font-size: 1rem;
   white-space: nowrap;
 }
-.hero .bar .skip-replay:is(:hover, :focus-visible) {
+.hero .bar .skip-replay:is(:hover, :focus-visible),
+.scan-controls .pause:not([aria-disabled="true"]):is(:hover, :focus-visible) {
   background: var(--cone-yellow);
   text-decoration: none;
 }
@@ -152,18 +153,59 @@ html:has(#log:target) {
 .hero .pause[aria-disabled="true"] {
   cursor: wait;
 }
-/* Recorded builds: the Play button and its loading status. */
-.hero .scan-controls {
-  margin-left: auto;
-  text-align: right;
+/* The point field ends about 58% down the full-height canvas. */
+.scan-controls + .hero-text {
+  display: grid;
+  align-content: center;
+  min-height: calc(var(--hero-height) * 0.42);
+  padding-block: clamp(14px, 4svh, 44px) clamp(14px, 10svh, 112px);
 }
-.hero .scan-status {
-  max-width: 24rem;
-  min-height: 1.45em;
-  margin-bottom: 8px;
+.hero .scan-controls {
+  place-self: end;
+  margin-inline: min(var(--gutter), 16vw);
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  background: rgb(11 31 42 / 0.86);
+  border-radius: 24px;
+  text-align: right;
   font-size: var(--small);
-  line-height: 1.45;
+  line-height: 1.35;
   color: #c9dbd6;
+}
+.hero .scan-controls:has(.pause[hidden]) {
+  visibility: hidden;
+}
+.scan-controls > div {
+  padding-block: 3px;
+}
+.scan-controls .scan-status {
+  color: #e8f0ee;
+}
+.scan-controls p:not(:empty) {
+  max-width: 16rem;
+  padding-inline: 14px 10px;
+}
+.scan-controls .pause {
+  grid-column: 2;
+  justify-self: end;
+  min-height: 44px;
+  padding-inline: 12px;
+  background: #e8f0ee;
+  color: var(--petrol);
+  font-weight: var(--bold);
+}
+@media (max-width: 25rem) {
+  .scan-controls > div {
+    display: contents;
+  }
+  .scan-controls .scan-status {
+    grid-column: 1 / -1;
+    justify-self: end;
+  }
+  .scan-controls .scan-status:not(:empty) {
+    padding: 5px 15px 3px;
+  }
 }
 
 /* The name sits over the bright part of the scan on shorter screens. */
