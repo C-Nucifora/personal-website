@@ -106,7 +106,7 @@
       credit: "UQ Racing",
       creditUrl: "../uq-racing.html",
       overview: {
-        name: "UQ Racing cars",
+        name: "UQ Racing",
         kind: "Formula SAE",
         href: "uq-racing.html",
         what: "I work on the electrical systems of both cars and the software that helps the autonomous car find its way between the cones.",

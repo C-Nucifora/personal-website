@@ -609,7 +609,7 @@ ${body}
     teamPage(CN, replays) {
       const team = CN.racing;
       return sitePage(CN, {
-        title: "UQ Racing cars",
+        title: "UQ Racing",
         description: team.summary,
         back: "./#log",
         backLabel: "Back to timeline",
