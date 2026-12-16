@@ -492,10 +492,14 @@ ${body}
         <header class="resume-head">
           <h1 id="resume-name">${esc(person.name)}</h1>
           <address>
-            <span>${esc(person.location)}</span>
-            <a href="mailto:${esc(person.email)}">${esc(person.email)}</a>
-            ${profile(person.github)}
-            ${profile(person.linkedin)}
+            <div>
+              <span>${esc(person.location)}</span>
+              <a href="mailto:${esc(person.email)}">${esc(person.email)}</a>
+            </div>
+            <div>
+              ${profile(person.github)}
+              ${profile(person.linkedin)}
+            </div>
           </address>
           <p class="resume-download">${download}</p>
         </header>

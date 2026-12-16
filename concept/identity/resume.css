@@ -42,12 +42,15 @@
   letter-spacing: -0.025em;
   line-height: 1.15;
 }
-.resume-head address {
+.resume-head address,
+.resume-head address > div {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: center;
   gap: 4px 16px;
+}
+.resume-head address {
   margin-top: 8px;
   font-style: normal;
   font-size: 0.9em;
@@ -139,6 +142,9 @@
   .resume-head address {
     row-gap: 8px;
   }
+  .resume-head address > div {
+    display: contents;
+  }
   .resume h3 span {
     display: block;
     border: 0;
@@ -179,11 +185,16 @@
     font-size: 26pt;
   }
   .resume-head address {
+    flex-direction: column;
+    align-items: center;
     font-size: 9.5pt;
-    gap: 0;
+    gap: 2pt;
     margin-top: 6pt;
   }
-  .resume-head address > * + * {
+  .resume-head address > div {
+    gap: 0;
+  }
+  .resume-head address > div > * + * {
     border-left: 0.5pt solid;
     margin-left: 4pt;
     padding-left: 4pt;

@@ -9,7 +9,7 @@
   const person = {
     name: "Christian Nucifora",
     location: "Brisbane, Australia",
-    email: "cgnucifora@proton.me",
+    email: "contact@christiannucifora.com",
     github: "https://github.com/C-Nucifora",
     linkedin: "https://www.linkedin.com/in/christian-nucifora-501432387/",
     headline: ["Electrical engineering student at UQ.", "Software Lead at UQ Racing."],
