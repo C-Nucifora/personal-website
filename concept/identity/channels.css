@@ -147,6 +147,7 @@ main > nav,
   color: var(--slate);
   font-size: var(--small);
   max-width: 34rem;
+  text-wrap: balance;
 }
 
 .timeline-controls,

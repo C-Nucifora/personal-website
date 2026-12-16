@@ -319,7 +319,7 @@ ${body}
     const all = readout(CN, null);
     return `<div class="log-head">
       <h2 id="log-h">Timeline, ${FIRST_YEAR} to ${LAST_YEAR}</h2>
-      <p class="log-note">Updated ${monthName(SNAP)} · <a href="${esc(CN.person.linkedin)}">LinkedIn</a>. Hatched lines extend past confirmed dates. Dots mark project milestones.</p>
+      <p class="log-note">Updated ${monthName(SNAP)}. <a href="${esc(CN.person.linkedin)}">See more on LinkedIn</a>.</p>
     </div>
     <div class="timeline-controls" data-timeline-controls role="group" aria-label="Timeline view" hidden>
       <label class="timeline-zoom">Zoom
