@@ -684,11 +684,11 @@ ${body}
       <section class="case-body" aria-labelledby="scene-h">
         <div class="case-notes">
           <h2 id="scene-h">What you’re seeing</h2>
-          <p>Mint points show LiDAR returns.${recording.cones ? " Triangles show recorded cone positions and colours." : ""}</p>
-          ${recording.paths ? '<p>Where recorded poses are available, the solid line shows the path visualisation and the dashed line shows the planned path. Alignment is approximate.</p>' : ""}
+          <p>Each point is a LiDAR return.${recording.cones ? " The triangles mark cones." : ""}</p>
+          ${recording.pathStyles.length ? `<p>${pathGuide(recording)} The alignment is approximate.</p>` : ""}
         </div>
         <aside class="case-facts" aria-label="Recording details">
-          <dl><dt>Recorded</dt><dd><time datetime="${recording.recorded}">${recording.recorded}</time></dd>
+          <dl><dt>Recorded</dt><dd>${recordingDate(recording)}</dd>
           <dt>Duration</dt><dd>${replayLength(recording.duration)}</dd>
           <dt>Frames</dt><dd>${recording.frameCount.toLocaleString("en-AU")}</dd></dl>
         </aside>
@@ -696,6 +696,19 @@ ${body}
       });
     },
   };
+
+  function recordingDate({ recorded }) {
+    const [year, month, day] = recorded.split("-").map(Number);
+    return `<time datetime="${recorded}">${day} ${date([year, month])}</time>`;
+  }
+
+  function pathGuide({ pathStyles }) {
+    if (pathStyles.includes("solid") && pathStyles.includes("dashed"))
+      return "The solid line shows the path visualisation. The dashed line shows the planned path.";
+    if (pathStyles.includes("dashed")) return "Follow the dashed line to see where the car planned to go.";
+    if (pathStyles.includes("solid")) return "Follow the solid line to see the route through the turn.";
+    return "";
+  }
 
   function replayPlayer(recording, inline = false) {
     const poster = recording.poster && !inline;
@@ -733,8 +746,8 @@ ${body}
       <div class="replay-cards" aria-live="polite" aria-atomic="true">
         ${join(replays, (replay, index) => `<div class="replay-card" data-replay-card data-recording="${esc(replay.assetPath)}" data-point-count="${replay.stillPointCount}"${coneOverlay(replay)}${index ? " hidden" : ""}>
           <h3>${esc(replay.title)}</h3>
-          <p><time datetime="${replay.recorded}">${replay.recorded}</time> · ${replayLength(replay.duration)}</p>
-          <p>${esc(replay.description)}</p>
+          <p>${recordingDate(replay)} · ${replayLength(replay.duration)}</p>
+          <p>${esc(replay.description)} ${pathGuide(replay)}</p>
           <p><a href="${esc(replay.href)}">Open replay</a>${replay.href === "lidar-skidpad.html" && fullSkidpad ? ` · <a href="${esc(fullSkidpad.href)}">Full four-lap run</a>` : ""}</p>
         </div>`)}
       </div>

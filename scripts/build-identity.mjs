@@ -208,7 +208,11 @@ async function readRecording(directory) {
     coneAsset,
     classifiedCones: !measurements && cones?.frames.some(({ detections }) =>
       detections.some(({ color }) => color === "blue" || color === "yellow")),
-    paths: Boolean(manifest.paths),
+    pathStyles: pathTopics.flatMap(([topic, , dash]) => {
+      const visible = events?.[topic] && manifest.frames.some((frame) =>
+        frame.mapFromLaserRowMajor && events[topic][frame.pathEvents?.[topic]?.index]?.poses?.length > 1);
+      return visible ? [dash.length ? "dashed" : "solid"] : [];
+    }),
     duration: manifest.durationSeconds,
     frameCount: manifest.frames.length,
     manifest,
@@ -347,7 +351,7 @@ if (recording) {
       ...scan,
       href: "lidar-trackdrive.html",
       title: "Trackdrive clip",
-      description: "A 21-second excerpt from the recorded Trackdrive bag.",
+      description: "An excerpt from a recorded Trackdrive run.",
     });
   }
 }
