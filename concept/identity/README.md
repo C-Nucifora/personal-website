@@ -97,20 +97,28 @@ The build copies `manifest.json`, `lidar.bin.br`, `paths.json.gz` and
 is present, the build checks its timestamps against the cloud manifest and
 copies it alongside the other assets. The source export stays outside Git.
 
-The portfolio starts the recording download when you scroll down into the
-hero. The skip link works before playback starts and cancels a download
-already in progress. The hero stays in view
-while scrolling scrubs through complete frames as they arrive, and unfinished
-downloads stop when the hero goes offscreen. In very short windows and with
-reduced motion enabled, the hero uses a Play button. The Load recording
-button also starts scroll mode when using the scrollbar.
-The portfolio replays start on Play. The UQ Racing page
+The homepage shows a poster until the visitor scrolls down or presses
+Load recording. The skip link goes straight to the timeline and cancels
+any unfinished transfer. Scrolling scrubs through complete frames as they
+arrive. Play becomes available after the first frame. In very short windows
+and with reduced motion enabled, the hero starts with a Play button.
+
+The UQ Racing page
 (`uq-racing.html#recordings`) features an inline carousel that draws a
 recorded scan for the selected run in the active theme. Standalone replay
 pages also show the themed still before Play. The build
 prefers a scan with visible blue and yellow cones and a recorded planner path
-and exports its still and matching overlays. Full playback data loads
-on Play. The player has a frame seek control and fullscreen where supported.
+and exports its still and matching overlays. These players fetch the full
+recording on Play. Controls sit over the lower right of the scan on desktop
+and below it on narrow screens, with a seek slider and fullscreen where supported.
+
+All players stream the original XYZ points and draw at the recorded timestamps.
+The first cloud loads alongside the overlays. Playback starts when the measured
+transfer rate for both bytes and complete frames suggests the rest of the part
+can arrive in time. A paused seek needs only the requested frame. For runs
+split across files, the player keeps the current part and preloads the next one.
+Switching runs discards both and cancels any pending requests.
+
 Without `SWEEP_RECORDING_DIR`, the hero builds the simulation and omits the recordings.
 
 Serve the recorded build over HTTP. Set these headers on the compressed
