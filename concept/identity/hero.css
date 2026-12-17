@@ -88,8 +88,7 @@
   font-size: 1rem;
   white-space: nowrap;
 }
-.hero .bar .skip-replay:is(:hover, :focus-visible),
-.scan-controls .pause:not([aria-disabled="true"]):is(:hover, :focus-visible) {
+.hero .bar .skip-replay:is(:hover, :focus-visible) {
   background: var(--cone-yellow);
   text-decoration: none;
 }
@@ -149,10 +148,6 @@ html:has(#log:target) {
 .hero .pause:hover {
   border-color: #e8f0ee;
 }
-.hero .pause:disabled,
-.hero .pause[aria-disabled="true"] {
-  cursor: wait;
-}
 /* The point field ends about 58% down the full-height canvas. */
 .scan-controls + .hero-text {
   display: grid;
@@ -165,12 +160,7 @@ html:has(#log:target) {
   margin-inline: min(var(--gutter), 16vw);
   display: grid;
   grid-template-columns: auto auto;
-  align-items: center;
-  background: rgb(11 31 42 / 0.86);
-  border-radius: 24px;
   text-align: right;
-  font-size: var(--small);
-  line-height: 1.35;
   color: #c9dbd6;
 }
 .hero .scan-controls:has(.pause[hidden]) {
@@ -179,31 +169,23 @@ html:has(#log:target) {
 .scan-controls > div {
   padding-block: 3px;
 }
-.scan-controls .scan-status {
-  color: #e8f0ee;
-}
-.scan-controls p:not(:empty) {
+.hero .scan-controls p:not(:empty) {
   max-width: 16rem;
   padding-inline: 14px 10px;
 }
-.scan-controls .pause {
+.hero .scan-controls .pause {
   grid-column: 2;
   justify-self: end;
-  min-height: 44px;
-  padding-inline: 12px;
-  background: #e8f0ee;
-  color: var(--petrol);
-  font-weight: var(--bold);
 }
 @media (max-width: 25rem) {
   .scan-controls > div {
     display: contents;
   }
-  .scan-controls .scan-status {
+  .hero .scan-controls .scan-status {
     grid-column: 1 / -1;
     justify-self: end;
   }
-  .scan-controls .scan-status:not(:empty) {
+  .hero .scan-controls .scan-status:not(:empty) {
     padding: 5px 15px 3px;
   }
 }

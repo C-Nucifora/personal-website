@@ -648,21 +648,21 @@ ${body}
   function replayPlayer(recording, inline = false) {
     const poster = recording.poster && !inline;
     return `<section class="replay" aria-label="LiDAR playback">
-        <div class="replay-controls">
+        <div class="replay-stage"${poster ? "" : " hidden"}>
+          ${poster ? '<img src="recording-poster.webp" alt="LiDAR returns and the planned path through the scene" />' : ""}
+          <canvas class="scan replay-canvas" data-recording="${esc(recording.assetPath)}" data-point-count="${recording.stillPointCount}"${coneOverlay(recording)} aria-hidden="true"></canvas>
+        </div>
+        <div class="scan-controls replay-controls">
+          <p class="scan-status" role="status"></p>
           <button class="pause" type="button" hidden>Play recording</button>
+          <button type="button" data-replay-fullscreen hidden>Fullscreen</button>
           <label class="replay-seek" hidden>
             <span class="visually-hidden">Recording position</span>
             <input type="range" data-replay-seek min="0" max="0" step="1" value="0" />
             <span data-replay-time aria-hidden="true"></span>
           </label>
-          <button type="button" data-replay-fullscreen hidden>Fullscreen</button>
-          <p class="scan-status" role="status"></p>
         </div>
         <noscript><p>Enable JavaScript to play the LiDAR recording.</p></noscript>
-        <div class="replay-stage"${poster ? "" : " hidden"}>
-          ${poster ? '<img src="recording-poster.webp" alt="LiDAR returns and the planned path through the scene" />' : ""}
-          <canvas class="scan replay-canvas" data-recording="${esc(recording.assetPath)}" data-point-count="${recording.stillPointCount}"${coneOverlay(recording)} aria-hidden="true"></canvas>
-        </div>
       </section>`;
   }
 
