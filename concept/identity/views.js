@@ -136,6 +136,9 @@ ${body}
   function hero(CN, recording) {
     const name = esc(CN.person.name);
     const skipLabel = recording ? "Skip LiDAR replay" : "Skip LiDAR scan";
+    const skipArrow = `<svg aria-hidden="true" width="0.75em" height="0.875em" viewBox="0 0 12 14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6 2v10M2 8l4 4 4-4"/>
+    </svg>`;
     const intro = `<div class="hero-text"><h1>${name}</h1><p class="lede">${headline(CN.person)}</p></div>`;
     const content = recording
       ? `<div class="scan-controls">
@@ -151,7 +154,7 @@ ${body}
       recording?.poster && "scan-recorded",
       recording?.portraitPoster && "scan-recorded-portrait",
     ].filter(Boolean).join(" ");
-    return `<canvas class="${posterClasses}"${coneOverlay(recording)} aria-hidden="true"></canvas><nav class="bar" aria-label="Primary"><a class="skip-replay" href="#log">${skipLabel} <span aria-hidden="true">↓</span></a>${navigation()}</nav>${content}`;
+    return `<canvas class="${posterClasses}"${coneOverlay(recording)} aria-hidden="true"></canvas><nav class="bar" aria-label="Primary"><a class="skip-replay" href="#log">${skipLabel}${skipArrow}</a>${navigation()}</nav>${content}`;
   }
 
   // Channels -----------------------------------------------------------------
