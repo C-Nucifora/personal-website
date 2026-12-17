@@ -20,6 +20,11 @@ JavaScript. Serve recorded playback over HTTP with the headers below.
 pages. `hero.css` styles the LiDAR hero, and `channels.js` and `channels.css`
 hold the timeline interactions and styles.
 
+The UQ Racing page uses the transparent EV26 render in `cars/`. Export the
+same 8:7 frame at 640, 1280 and 1920 pixels wide when replacing it. Edit the
+caption and alt text in `racing.render` in `content.js`. Keep the Blender
+scene, CAD and full-size PNG outside the public repository.
+
 ## Links
 
 - `#log` skips the LiDAR replay and moves focus to the timeline.
