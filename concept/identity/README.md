@@ -58,11 +58,34 @@ separate tracks inside their group.
 Edit `featured` to choose the projects in Selected work. A project's optional
 `overview` sets its homepage name, kind, description (`what`) and link
 (`href`). The UQ Racing entry links to the cars while the résumé describes
-the LiDAR project.
+the LiDAR project. The M1 Toolchain title opens `/work/m1.html`. The second
+link goes directly to the repository.
 
 For team work, omit `repo`, `source` and `rev` to link to local notes without
 publishing an internal URL. Set `recordingsHref` to link to the LiDAR replays
 when the build includes recordings.
+
+## M1 Toolchain
+
+`m1.mjs` builds the chart from three runs of the public
+[`Sensors.Filter` script](https://github.com/C-Nucifora/m1-tools/blob/a8fc3dd83fd09ad1c21f6988637e9d2ad13ecb98/tests/acceptance-corpus/Scripts/Sensors.Filter.m1scr).
+The radio buttons and the formatter comparison use `m1.css` and work without
+JavaScript. The site serves the saved results. It never runs M1 Script in
+the browser.
+
+To regenerate the traces, use `m1-eval` 0.6.1 with `Project.m1prj` and
+`parameters.m1cfg` from `tests/acceptance-corpus` in `m1-tools` at `a8fc3dd`.
+Run a whole-project scenario for 2.02 seconds with `Root.Sensors.Filtered`
+initialised to zero. Set `Root.Sensors.Raw Level` to the `raw` series in
+`m1.mjs`, starting at zero seconds and stepping by 20 ms. Run once for
+each constant `Root.Sensors.Filter Alpha` value (0.5, 0.2 and 0.1).
+
+Read `Root.Sensors.Filtered` at the `base_tick` of each `Root.Sensors.Filter`
+entry in `schedule_executions`. Round each of the 101 readings to two decimal
+places. The chart measures the time from the input step at 0.2 s to the first
+reading of at least 90. The one-second scheduling test in the article is a
+separate run. The formatter comparison uses `m1-fmt` 0.18.3 on `filter.before`
+in `content.js`.
 
 ## Update the résumé
 
@@ -232,10 +255,9 @@ only the start date for an open role.
 - M1 Toolchain and Islet credit co-development with Ned Lane. M1 is described as independent community work with no MoTeC affiliation.
 - The DataAnnotation entry gives the contract start date and omits private
   assignments and clients.
-- Public project notes describe the README at the linked commit. The LiDAR
+- Project notes link to the source revision where available. The LiDAR
   evaluation entry covers Christian's labelling and scoring work at UQ Racing.
 - Only the simulated hero shows a caption. The UQ Racing entry links to the recordings.
-- Project pages reuse the same content. They add no copy beyond navigation labels.
 - `personal-website` (the rack itself) and the reserved hardware placeholder are left out on purpose.
 
 ## Behaviour and checks

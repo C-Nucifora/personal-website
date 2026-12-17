@@ -400,12 +400,12 @@ ${body}
     )}<li><a href="${base}resume.html"${resume ? ' aria-current="page"' : ""}>Résumé</a></li>${themePicker()}</ul>`;
   }
 
-  function sitePage(CN, { title, description, back, backLabel, body, base = "", script = "", resume = false, illustration = "" }) {
+  function sitePage(CN, { title, description, back, backLabel, body, base = "", script = "", resume = false, illustration = "", styles = [] }) {
     return doc({
       base,
       title: `${title}, ${CN.person.name}`,
       description,
-      css: [`${base}channels.css`, `${base}site.css`, ...(resume ? ["resume.css"] : [])],
+      css: [`${base}channels.css`, `${base}site.css`, ...(resume ? ["resume.css"] : []), ...styles],
       head: [
         `<script src="${base}theme.js"></script>`,
         `<link rel="preload" href="${base}fonts/barlow-regular.woff2" as="font" type="font/woff2" crossorigin />`,
@@ -430,22 +430,43 @@ ${body}
     });
   }
 
-  function workedExample(e) {
-    const code = (value) => `<pre class="code"><code>${esc(value)}</code></pre>`;
-    return `<h2 id="example-h">Worked example</h2>
-      <p>This small script has inconsistent spacing and an unused local.</p>
-      <div class="example-pair">
-        <div><h3>Before</h3>${code(e.before)}</div>
-        <div><h3>After formatting</h3>${code(e.formatted)}</div>
-      </div>
-      <p>The formatter fixes the spacing. With rule L012 enabled, the linter reports the unused declaration.</p>
-      ${code(e.diagnostic)}
-      <p>Remove that declaration and run the checks again.</p>
-      <div class="example-pair">
-        <div><h3>Fixed script</h3>${code(e.fixed)}</div>
-        <div><h3>Run the checks</h3>${code(e.checks)}</div>
-      </div>
-      <p>Both checks pass on the fixed script. The <a href="${esc(e.ci)}">shared CI workflow</a> runs formatter and lint checks with pinned tools. It can also fail on warnings when enabled.</p>`;
+  function toolchainPage(CN, page, p, demo) {
+    const code = (script) => esc(script).replace("Filter Alpha", "<mark>Filter Alpha</mark>");
+    return sitePage(CN, {
+      ...page,
+      styles: ["../m1.css"],
+      illustration: `
+        <section class="m1-demo" aria-labelledby="filter-h">
+          <div class="m1-question">
+            <h2 id="filter-h">${esc(p.filter.title)}</h2>
+            <p>${esc(p.filter.intro)}</p>
+          </div>
+          ${demo}
+        </section>`,
+      body: `<section class="case-body m1-story" aria-labelledby="script-h">
+        <div class="case-notes">
+          <h2 id="script-h">Inside the script</h2>
+          <p>Every 20 milliseconds, the script reads the sensor. At the medium setting, <code>Filter Alpha</code> is 0.2, so each update closes 20% of the gap between the filtered value and the new reading.</p>
+          <figure class="m1-source">
+            <figcaption>
+              <a href="${esc(p.filter.source)}">Sensors.Filter.m1scr</a>
+              <label><input type="checkbox" checked aria-controls="m1-code"> Formatted</label>
+            </figcaption>
+            <pre class="code" id="m1-code"><code class="m1-before">${code(p.filter.before)}</code><code class="m1-after">${code(p.filter.script)}</code></pre>
+          </figure>
+          <p>The space in <code>Filter Alpha</code> is part of the parameter name. The spaces around <code>*</code> are optional. Our formatter uses a Tree-sitter grammar to tell the difference.</p>
+          <p>Our Rust language server uses the same grammar for code completion and error messages. We keep formatting and lint rules in <code>m1-tools.toml</code> so the editor and the pull request checks agree.</p>
+          <h2>Checking the timing</h2>
+          <p>In our one-second test, the filter should run 50 times. The old check calculated that number from the schedule. It could report 50 even if the evaluator skipped a call.</p>
+          <p>I changed the check to compare the execution log with the schedule. Now if the filter misses its update at 400 ms, the test fails even when the final reading is correct.</p>
+        </div>
+        <aside class="m1-links" aria-label="Toolchain links">
+          <a href="${repo(p)}">M1 Toolchain on GitHub</a>
+          ${join(p.links, ([label, href]) => `<a href="${esc(href)}">${esc(label)}</a>`)}
+          <p>This community project is independent of MoTeC.</p>
+        </aside>
+      </section>`,
+    });
   }
 
   const site = {
@@ -457,7 +478,7 @@ ${body}
       const common = shared(CN);
       const projectDetails = (p) => {
         if (p.repo)
-          return `<a class="project-notes" href="${esc(projectNotes(p))}">Project notes<span class="visually-hidden"> for ${esc(p.name)}</span></a>`;
+          return `<a class="project-notes" href="${repo(p)}">View<span class="visually-hidden"> ${esc(p.name)}</span> on GitHub</a>`;
         if (recording && p.recordingsHref)
           return `<a class="project-notes" href="${esc(p.recordingsHref)}">View LiDAR recordings</a>`;
         return "";
@@ -471,7 +492,7 @@ ${body}
           featured,
           (p) => `<li class="project-brief" id="${esc(p.id)}">
             <div>
-              <h3><a href="${esc(projectHref(p))}">${esc(p.name)}${p.repo ? '<span class="visually-hidden"> on GitHub</span>' : ""}</a></h3>
+              <h3><a href="${esc(p.href ?? projectNotes(p))}">${esc(p.name)}</a></h3>
               <p class="project-kind">${esc(p.kind)}</p>
             </div>
             <div>
@@ -562,18 +583,21 @@ ${body}
       });
     },
 
-    projectPage(CN, i) {
+    projectPage(CN, i, demo) {
       const p = CN.projects[i];
       const home = CN.featured.includes(p.id) ? `../#${p.id}` : "../#work";
-      return sitePage(CN, {
+      const page = {
         title: p.name,
         description: p.summary,
         base: "../",
         back: home,
         backLabel: "Back to work",
-        body: `<section class="case-body" aria-labelledby="${p.example ? "example-h" : "implementation-h"}">
+      };
+      if (p.filter) return toolchainPage(CN, page, p, demo);
+      return sitePage(CN, {
+        ...page,
+        body: `<section class="case-body" aria-labelledby="implementation-h">
         <div class="case-notes">
-          ${p.example ? workedExample(p.example) : ""}
           <h2 id="implementation-h">Implementation</h2>
           ${notes(p)}
           <h3>Flow</h3>

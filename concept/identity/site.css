@@ -435,22 +435,31 @@
   }
 }
 
-.example-pair {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+/* Featured projects */
+.case-title:has(.car-pair, .m1-demo) {
+  padding-block: clamp(24px, 4vw, 48px) 40px;
 }
-.example-pair h3 {
-  margin: 0 0 6px;
+.case-title:has(.car-pair, .m1-demo) .case-deck {
+  text-wrap: pretty;
+}
+@media (min-width: 821px) {
+  .case-title:has(.car-pair, .m1-demo) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+    column-gap: 24px;
+  }
+  .case-title:has(.car-pair, .m1-demo) .case-back,
+  .car-pair,
+  .m1-demo {
+    grid-column: 1 / -1;
+  }
+  .case-title:has(.car-pair, .m1-demo) .case-deck {
+    margin-top: 0;
+  }
 }
 
 /* UQ Racing */
-.case-title:has(.car-pair) {
-  padding-block: clamp(24px, 4vw, 48px) 40px;
-}
-.case-title:has(.car-pair) .case-deck {
-  text-wrap: pretty;
-}
 .car-pair {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -479,21 +488,6 @@
 .car-render strong {
   color: var(--ink);
   font: 800 1.5rem / 1 "Barlow Condensed", "Barlow Condensed Fallback", sans-serif;
-}
-@media (min-width: 821px) {
-  .case-title:has(.car-pair) {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: center;
-    column-gap: 24px;
-  }
-  .case-title:has(.car-pair) .case-back,
-  .car-pair {
-    grid-column: 1 / -1;
-  }
-  .case-title:has(.car-pair) .case-deck {
-    margin-top: 0;
-  }
 }
 @media (max-width: 640px) {
   .car-pair {
@@ -761,11 +755,5 @@
   .replay-tabs button[aria-pressed="true"] {
     text-decoration: underline;
     text-decoration-thickness: 2px;
-  }
-}
-
-@media (max-width: 620px) {
-  .example-pair {
-    grid-template-columns: minmax(0, 1fr);
   }
 }
