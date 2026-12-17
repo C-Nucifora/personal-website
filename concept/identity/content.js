@@ -443,8 +443,11 @@
       "Contribute to electrical systems for both the autonomous and electric cars.",
     ],
     summary: "UQ Racing is the University of Queensland's Formula SAE team. I lead the software team and work on the electrical systems in both cars.",
-    electric: "A driver races the electric car around a course marked by cones. I work on the electronics that connect the driver's controls and the car's sensors to its control systems.",
-    autonomous: "Our autonomous car uses LiDAR to find the cones and plan a path between them. I label cones in recorded scans by hand, then check which ones our software missed and how accurately it placed the rest.",
+    // Placeholder paragraphs for the cars and my involvement with the team.
+    body: [
+      "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
+      "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
+    ],
     cars: "https://www.uqracing.com/cars",
   };
 

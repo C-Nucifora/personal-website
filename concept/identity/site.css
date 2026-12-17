@@ -448,12 +448,9 @@
 .cars {
   padding-bottom: clamp(40px, 6vw, 72px);
 }
-.car-placeholder,
-.car-pair {
+.car-placeholder {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-.car-placeholder {
   border: 1px solid var(--grid);
   color: var(--slate);
   background-image:
@@ -471,26 +468,26 @@
 .car-placeholder span + span {
   border-left: 1px solid var(--grid);
 }
-.car-pair {
-  margin-top: 24px;
-  gap: 32px clamp(32px, 6vw, 80px);
-}
-.car-pair h2 {
-  font-size: var(--heading);
-  line-height: 1.1;
-}
-.car-pair p {
-  margin-block: 12px;
-  max-width: 55ch;
-}
-.car-pair .car-links {
+.car-story {
   display: flex;
   flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 20px 32px;
+  margin-top: 24px;
+}
+.car-story .case-notes {
+  flex: 1 1 50ch;
+}
+.car-links {
+  display: flex;
+  align-content: start;
+  flex-wrap: wrap;
   gap: 8px 24px;
+  max-width: 15rem;
 }
 @media (max-width: 680px) {
-  .car-pair {
-    grid-template-columns: 1fr;
+  .car-links {
+    max-width: none;
   }
 }
 

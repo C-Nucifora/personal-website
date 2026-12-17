@@ -605,17 +605,14 @@ ${body}
         <div class="car-placeholder" aria-hidden="true">
           <span>EV</span><span>AV</span>
         </div>
-        <div class="car-pair">
-          <section>
-            <h2>Electric car</h2>
-            <p>${esc(team.electric)}</p>
+        <div class="car-story">
+          <div class="case-notes">
+            ${join(team.body, (paragraph) => `<p>${esc(paragraph)}</p>`)}
+          </div>
+          <p class="car-links">
             <a href="${esc(team.cars)}">Explore UQ Racing's cars</a>
-          </section>
-          <section>
-            <h2>Autonomous car</h2>
-            <p>${esc(team.autonomous)}</p>
-            <p class="car-links"><a href="work/lidar-cone-evaluation.html">How I evaluate cone detection</a>${replays.length ? ' <a href="#recordings">View LiDAR recordings</a>' : ""}</p>
-          </section>
+            ${replays.length ? '<a href="#recordings">View LiDAR recordings</a>' : ""}
+          </p>
         </div>
       </section>${replays.length ? replayCarousel(replays) : ""}`,
       });
