@@ -650,7 +650,7 @@ main > nav,
 
 .about {
   display: grid;
-  grid-template-columns: minmax(12rem, 16rem) minmax(0, 1fr);
+  grid-template-columns: auto minmax(0, 1fr);
   gap: 12px 40px;
   padding-bottom: clamp(48px, 7vw, 96px);
 }
@@ -661,7 +661,7 @@ main > nav,
   grid-column: 2;
   display: grid;
   gap: 1em;
-  max-width: 38rem;
+  max-width: 65ch;
 }
 
 .contact {
@@ -670,13 +670,14 @@ main > nav,
   gap: 14px;
 }
 .contact .email {
-  font-size: var(--heading);
+  font-size: min(var(--heading), max(1.125rem, 6.1vw));
   font-weight: var(--black);
   font-stretch: var(--expanded);
   overflow-wrap: anywhere;
 }
 .elsewhere {
   display: flex;
+  flex-wrap: wrap;
   gap: 10px 26px;
 }
 

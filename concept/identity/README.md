@@ -1,7 +1,7 @@
 # Portfolio sources
 
-The portfolio starts with a LiDAR hero and continues into a timeline,
-Selected work, About and Contact. The timeline covers Education, UQRacing
+The portfolio starts with a LiDAR hero, then Selected work, About,
+the timeline and Contact. The timeline covers Education, UQRacing
 and Employment. The UQ Racing page introduces both cars and includes a
 recording carousel when replays are available.
 
@@ -29,7 +29,7 @@ repository.
 
 ## Links
 
-- `#log` skips the LiDAR replay and moves focus to the timeline.
+- The skip link moves focus to `#work`. The timeline remains at `#log`.
 - `#<id>` jumps to a featured project. `#other-projects` points to the GitHub
   link below Selected work.
 - Each entry in `projects` generates a page at `/work/<id>.html`. Remove the
@@ -55,11 +55,15 @@ Use `end: [year, month]` for an inclusive end and `end: null` for an open
 role. Omitting `end` marks a one-month milestone. Overlapping entries use
 separate tracks inside their group.
 
+The portrait in About is a local copy of Christian's LinkedIn photo.
+Replace `christian.jpg` with a square image to update it.
+
 Edit `featured` to choose the projects in Selected work. A project's optional
 `overview` sets its homepage name, kind, description (`what`) and link
 (`href`). The UQ Racing entry links to the cars while the résumé describes
-the LiDAR project. The M1 Toolchain title opens `/work/m1.html`. The second
-link goes directly to the repository.
+the LiDAR project. Set `overview.cars` to reuse the two car renders.
+The M1 Toolchain preview shares the interactive filter chart with
+`/work/m1.html`. Its second link goes directly to the repository.
 
 For team work, omit `repo`, `source` and `rev` to link to local notes without
 publishing an internal URL. Set `recordingsHref` to link to the LiDAR replays

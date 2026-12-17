@@ -1,4 +1,4 @@
-/* The M1 chart and controls ship only with the project page. */
+/* Recorded filter traces shared by Selected work and the M1 project page. */
 .m1-demo {
   --trace: #007858;
   display: grid;
@@ -318,4 +318,41 @@
   .m1-settings :focus-visible + span {
     outline-color: CanvasText;
   }
+}
+
+/* The homepage pairs the same filter controls with the car renders. */
+.m1-preview {
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  align-self: center;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.m1-preview .m1-settings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+.m1-preview .m1-settings legend {
+  float: left;
+  margin: 0;
+  line-height: 40px;
+}
+.m1-preview .m1-settings > div {
+  flex: 1 1 14rem;
+}
+.m1-preview .m1-settings label {
+  font-size: var(--small);
+}
+.m1-preview .m1-trace {
+  grid-area: auto;
+}
+.m1-preview .m1-chart {
+  height: clamp(120px, 12vw, 156px);
+}
+.m1-preview .m1-trace code {
+  display: none;
 }

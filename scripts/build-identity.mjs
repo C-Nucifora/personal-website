@@ -23,6 +23,7 @@ const { CN, CNViews: { site } } = context.window;
 
 const assets = [
   "favicon.svg",
+  "christian.jpg",
   "channels.css",
   "hero.css",
   "site.css",
@@ -367,11 +368,11 @@ if (scan) {
   assets.push("scan.js");
 }
 
-files.set("index.html", render(html, site.slots(CN, { recording: scan }), "site.html"));
+const demo = filterDemo();
+files.set("index.html", render(html, site.slots(CN, { recording: scan, demo }), "site.html"));
 files.set("resume.html", site.resumePage(CN));
 CN.projects.forEach((project, index) => {
-  const demo = project.filter ? filterDemo() : "";
-  files.set(`work/${project.id}.html`, site.projectPage(CN, index, demo));
+  files.set(`work/${project.id}.html`, site.projectPage(CN, index, project.filter ? demo : ""));
 });
 
 for (const replay of replays) {

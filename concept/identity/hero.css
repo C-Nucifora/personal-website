@@ -92,7 +92,7 @@
   background: var(--cone-yellow);
   text-decoration: none;
 }
-html:has(#log:target) {
+html:has(#work:target) {
   scroll-behavior: auto;
 }
 

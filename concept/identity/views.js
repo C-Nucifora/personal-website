@@ -151,7 +151,7 @@ ${body}
       recording?.poster && "scan-recorded",
       recording?.portraitPoster && "scan-recorded-portrait",
     ].filter(Boolean).join(" ");
-    return `<canvas class="${posterClasses}"${coneOverlay(recording)} aria-hidden="true"></canvas><nav class="bar" aria-label="Primary"><a class="skip-replay" href="#log">${skipLabel}${skipArrow}</a>${navigation()}</nav>${content}`;
+    return `<canvas class="${posterClasses}"${coneOverlay(recording)} aria-hidden="true"></canvas><nav class="bar" aria-label="Primary"><a class="skip-replay" href="#work">${skipLabel}${skipArrow}</a>${navigation()}</nav>${content}`;
   }
 
   // Channels -----------------------------------------------------------------
@@ -386,9 +386,9 @@ ${body}
   // Portfolio -----------------------------------------------------------------
 
   const siteNav = [
-    ["log", "Timeline"],
     ["work", "Work"],
     ["about", "About"],
+    ["log", "Timeline"],
     ["contact", "Contact"],
   ];
   function navigation(base = "", resume = false) {
@@ -466,13 +466,34 @@ ${body}
     });
   }
 
+  function carPair(cars, preview = false) {
+    const sizes = preview
+      ? "(max-width: 760px) 46vw, (max-width: 1280px) 22vw, 278px"
+      : "(max-width: 640px) min(92vw, 560px), (max-width: 1280px) 45vw, 576px";
+    return `<div class="car-pair">
+      ${join(cars, (car) => `<figure class="car-render">
+        <img src="cars/${esc(car.id)}-640.webp"
+          srcset="cars/${esc(car.id)}-640.webp 640w, cars/${esc(car.id)}-1280.webp 1280w, cars/${esc(car.id)}-1920.webp 1920w"
+          sizes="${sizes}" width="1920" height="1280" ${preview ? 'loading="lazy"' : 'fetchpriority="high"'} alt="${esc(car.alt)}">
+        <figcaption><strong>${esc(car.model)}</strong> <span>${esc(car.caption)}</span></figcaption>
+      </figure>`)}
+    </div>`;
+  }
+
   const site = {
-    slots(CN, { recording }) {
+    slots(CN, { recording, demo }) {
       const featured = CN.featured.map((id) => {
         const project = CN.projects.find((p) => p.id === id);
         return project.overview ? { id, ...project.overview } : project;
       });
       const common = shared(CN);
+      const preview = (p) => {
+        if (p.filter)
+          return `<div class="m1-demo m1-preview">${demo}</div>`;
+        if (p.cars)
+          return `<a class="car-preview" href="${esc(p.href)}" aria-label="Explore the UQ Racing cars">${carPair(CN.racing.renders, true)}</a>`;
+        return "";
+      };
       const projectDetails = (p) => {
         if (p.repo)
           return `<a class="project-notes" href="${repo(p)}">View<span class="visually-hidden"> ${esc(p.name)}</span> on GitHub</a>`;
@@ -482,7 +503,6 @@ ${body}
       };
       return {
         ...common,
-        intro: common.intro + '<p><a href="uq-racing.html">My work with UQ Racing</a></p>',
         log: log(CN),
         hero: `<header class="hero">${hero(CN, recording)}</header>`,
         selected: join(
@@ -492,10 +512,9 @@ ${body}
               <h3><a href="${esc(p.href ?? projectNotes(p))}">${esc(p.name)}</a></h3>
               <p class="project-kind">${esc(p.kind)}</p>
             </div>
-            <div>
-              <p>${esc(p.what)}</p>
-              ${projectDetails(p)}
-            </div>
+            <p class="project-summary">${esc(p.what)}</p>
+            ${preview(p)}
+            ${projectDetails(p)}
           </li>`,
         ),
         others: `<a href="${esc(CN.person.github)}?tab=repositories">More projects on GitHub <span aria-hidden="true">↗</span></a>`,
@@ -619,19 +638,10 @@ ${body}
       return sitePage(CN, {
         title: "UQ Racing",
         description: team.summary,
-        back: "./#log",
-        backLabel: "Back to timeline",
+        back: "./#lidar-cone-evaluation",
+        backLabel: "Back to work",
         script: replays.length ? '<script type="module" src="recording.mjs"></script>' : "",
-        illustration: `
-        <div class="car-pair">
-          ${join(team.renders, (car) => `<figure class="car-render">
-            <img src="cars/${esc(car.id)}-1280.webp"
-              srcset="cars/${esc(car.id)}-640.webp 640w, cars/${esc(car.id)}-1280.webp 1280w, cars/${esc(car.id)}-1920.webp 1920w"
-              sizes="(max-width: 640px) min(92vw, 560px), (max-width: 1280px) 45vw, 576px"
-              width="1920" height="1280" fetchpriority="high" alt="${esc(car.alt)}">
-            <figcaption><strong>${esc(car.model)}</strong> <span>${esc(car.caption)}</span></figcaption>
-          </figure>`)}
-        </div>`,
+        illustration: carPair(team.renders),
         body: `<section class="cars" aria-label="Formula SAE cars">
         <div class="car-story">
           <div class="case-notes">

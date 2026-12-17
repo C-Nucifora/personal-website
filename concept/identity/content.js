@@ -22,9 +22,8 @@
       ["Tools and libraries", "Git, GitHub Actions, Neovim, Tree-sitter, SwiftUI"],
     ],
     intro: [
-      "I'm studying electrical engineering and computer science at the University of Queensland. I lead the software team at UQ Racing and work on the electrical systems of both our Formula SAE cars.",
-      "My favourite part is getting the electronics and software working together on the cars, whether there's a driver at the wheel or the car is finding its own way around the track.",
-      "I'm also interested in robotics, embedded software, electronics design and building tools for other developers.",
+      "I went to school in Cairns and now study electrical engineering and computer science at the University of Queensland in Brisbane.",
+      "My favourite part of working on the cars is following a signal from a sensor, through the wiring, all the way to the number on the dash. I also like making my own tools. I wrote a Neovim plugin so I could flash an STM32 board without leaving my editor.",
     ],
   };
 
@@ -109,7 +108,8 @@
         name: "UQ Racing",
         kind: "Formula SAE",
         href: "uq-racing.html",
-        what: "I work on the electrical systems of both cars and the software that helps the autonomous car find its way between the cones.",
+        cars: true,
+        what: "I integrated tyre temperature and ride height sensors on our electric car. On our driverless car, I built tools to check which cones the software misses.",
         recordingsHref: "uq-racing.html#recordings",
       },
       status: "Team project",
@@ -139,7 +139,7 @@
       repo: "m1-tools",
       repositoryCreated: "2026-05-31",
       kind: "Language tooling",
-      what: "Tools for writing, checking and running MoTeC M1 scripts offline.",
+      what: "Ned Lane and I built tools to test MoTeC scripts without a car. Try changing the filter strength to see how it affects the response time of a simulated sensor.",
       resume: {
         stack: "Rust, Tree-sitter",
         bullets: [
