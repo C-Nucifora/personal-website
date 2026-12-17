@@ -25,9 +25,9 @@ const assets = [
   "channels.css",
   "hero.css",
   "site.css",
-  "cars/e42-640.webp",
-  "cars/e42-1280.webp",
-  "cars/e42-1920.webp",
+  ...CN.racing.renders.flatMap(({ id }) =>
+    [640, 1280, 1920].map((width) => `cars/${id}-${width}.webp`),
+  ),
   "resume.css",
   "resume-licenses.txt",
   "fonts/ibm-plex-sans-regular.woff2",

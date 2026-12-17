@@ -602,13 +602,15 @@ ${body}
         backLabel: "Back to timeline",
         script: replays.length ? '<script type="module" src="recording.mjs"></script>' : "",
         illustration: `
-        <figure class="car-render">
-          <img src="cars/e42-1280.webp"
-            srcset="cars/e42-640.webp 640w, cars/e42-1280.webp 1280w, cars/e42-1920.webp 1920w"
-            sizes="(max-width: 760px) min(92vw, 560px), (max-width: 1280px) 45vw, 576px"
-            width="1280" height="1120" fetchpriority="high" alt="${esc(team.render.alt)}">
-          <figcaption><strong>${esc(team.render.model)}</strong> ${esc(team.render.caption)}</figcaption>
-        </figure>`,
+        <div class="car-pair">
+          ${join(team.renders, (car) => `<figure class="car-render">
+            <img src="cars/${esc(car.id)}-1280.webp"
+              srcset="cars/${esc(car.id)}-640.webp 640w, cars/${esc(car.id)}-1280.webp 1280w, cars/${esc(car.id)}-1920.webp 1920w"
+              sizes="(max-width: 640px) min(92vw, 560px), (max-width: 1280px) 45vw, 576px"
+              width="1920" height="1280" fetchpriority="high" alt="${esc(car.alt)}">
+            <figcaption><strong>${esc(car.model)}</strong> <span>${esc(car.caption)}</span></figcaption>
+          </figure>`)}
+        </div>`,
         body: `<section class="cars" aria-label="Formula SAE cars">
         <div class="car-story">
           <div class="case-notes">
