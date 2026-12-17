@@ -713,6 +713,18 @@
   min-height: 0;
   aspect-ratio: auto;
 }
+@media (forced-colors: active) {
+  .scan-controls .pause,
+  .replay-tabs button[aria-pressed="true"] {
+    color: ButtonText;
+    background: ButtonFace;
+    border-color: ButtonText;
+  }
+  .replay-tabs button[aria-pressed="true"] {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+  }
+}
 
 @media (max-width: 620px) {
   .example-pair {
