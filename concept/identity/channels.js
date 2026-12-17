@@ -9,7 +9,9 @@
   // rather than adding history entries, so Back still leaves the page.
 
   const chart = slot("chart");
-  const controls = document.querySelector("[data-timeline-controls]");
+  const controls = document.getElementById("timeline-controls");
+  const toggle = document.getElementById("timeline-toggle");
+  const years = document.getElementById("timeline-years");
   const cursor = document.getElementById("cursor");
   const scrub = cursor.parentElement;
   const zoom = document.getElementById("timeline-zoom");
@@ -27,9 +29,10 @@
   const range = pan.closest(".timeline-navigator");
   const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
+  const universityStart = V.index(CN.timeline.startYear, 1);
   let month = V.SNAP;
-  let start = 0;
-  let size = V.TOTAL;
+  let start = universityStart;
+  let size = V.TOTAL - start;
   let geometry;
   let renderedMonth;
   let visibleCN = CN;
@@ -42,7 +45,11 @@
     cursor.min = String(start);
     cursor.max = String(start + size - 1);
     cursor.value = String(month);
-    range.hidden = size === V.TOTAL;
+    const first = V.FIRST_YEAR + Math.floor(start / 12);
+    const last = V.FIRST_YEAR + Math.floor((start + size - 1) / 12);
+    years.textContent = first === last ? String(first) : `${first} to ${last}`;
+    fit.textContent = size === V.TOTAL ? `Since ${CN.timeline.startYear}` : "All years";
+    range.hidden = controls.hidden || size === V.TOTAL;
     zoom.value = String(V.TOTAL - size);
     zoom.setAttribute("aria-valuetext", size === V.TOTAL ? "All years" : `${size} months`);
     if (!range.hidden) {
@@ -112,7 +119,19 @@
   }
 
   zoom.addEventListener("input", () => zoomTo(V.TOTAL - zoom.valueAsNumber));
-  fit.addEventListener("click", () => zoomTo(V.TOTAL));
+  fit.addEventListener("click", () => {
+    start = size === V.TOTAL ? universityStart : 0;
+    size = V.TOTAL - start;
+    if (month < start) setMonth(V.SNAP);
+    drawChart();
+  });
+  function toggleOptions() {
+    controls.hidden = !controls.hidden;
+    toggle.setAttribute("aria-expanded", String(!controls.hidden));
+    if (controls.hidden) picker.open = false;
+    drawChart();
+  }
+  toggle.addEventListener("click", toggleOptions);
   compact.addEventListener("change", drawChart);
   pan.addEventListener("input", () => {
     start = pan.valueAsNumber;
@@ -152,7 +171,12 @@
     closePicker();
   });
   document.addEventListener("keydown", (event) => {
-    if (picker.open && event.key === "Escape") closePicker();
+    if (event.key !== "Escape") return;
+    if (picker.open) closePicker();
+    else if (!controls.hidden && event.target.closest("#log")) {
+      toggleOptions();
+      toggle.focus({ preventScroll: true });
+    }
   });
 
   function dismissOutside(event) {
@@ -172,6 +196,7 @@
 
   let panRemainder = 0;
   chart.addEventListener("wheel", (event) => {
+    if (controls.hidden) return;
     const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? chart.clientWidth : 1;
     if (event.altKey && event.deltaY) {
       event.preventDefault();
@@ -235,7 +260,7 @@
     });
   }
 
-  controls.hidden = false;
+  toggle.hidden = false;
   scrub.hidden = false;
   applyChannels();
   new ResizeObserver(() => {

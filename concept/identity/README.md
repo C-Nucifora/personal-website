@@ -37,11 +37,12 @@ repository.
 - `#YYYY-MM` sets the timeline month. Moving the cursor updates the link without
   adding a history entry. The range input takes arrow keys, Page Up and Down,
   Home and End. You can also tap or drag the chart.
-- Zoom changes the visible span. Drag the overview window or scroll sideways
-  to pan. Shift-scroll pans and Alt-scroll zooms around the pointer. Fit shows
-  the full span. Compact reduces track height. Open Channels to hide or show
-  tracks and their readout groups. Each hollow dot marks a hidden channel.
-  Show all restores every channel. Escape closes the panel.
+- The interactive timeline starts in the year Christian started university.
+  Open Options for earlier history, zoom, panning, compact mode and channel
+  filters. All years includes school. Since 2024 restores the initial span.
+  While Options is open, drag the overview or scroll sideways to pan.
+  Shift-scroll pans and Alt-scroll zooms around the pointer. Escape closes
+  Channels first, then Options. The static page shows the full history.
 
 ## Edit the timeline and featured projects
 

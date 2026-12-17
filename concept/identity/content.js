@@ -2,6 +2,7 @@
 
 (function () {
   const snapshot = [2026, 12];
+  const universityStart = [2024, 2];
   const expectedGraduation = [2029, 7];
   const gh = "https://github.com/C-Nucifora/";
   const at = (repo, commit, path = "README.md") =>
@@ -45,10 +46,10 @@
       title: "Bachelor of Engineering / Bachelor of Computer Science",
       field: "Electrical and Electronics Engineering",
       org: "The University of Queensland",
-      start: [2024, 2],
+      start: universityStart,
       end: expectedGraduation,
       expectedEnd: true,
-      summary: "Dual degree in electrical engineering and computer science.",
+      summary: "Electrical and electronics engineering with computer science.",
     },
     {
       id: "st-leos",
@@ -70,7 +71,7 @@
       end: null,
       timelineEnd: expectedGraduation,
       summary:
-        "I work on perception for the autonomous car and electrical systems across both Formula SAE cars.",
+        "I integrated sensors over CAN and built tools to test the driverless car's cone detector.",
     },
     {
       id: "dataannotation",
@@ -90,7 +91,7 @@
       org: "UQ Racing",
       start: [2026, 12],
       end: [2027, 12],
-      summary: "I lead the software team alongside my work on perception and electrical systems.",
+      summary: "I lead UQ Racing's software team for the 2027 season.",
     },
   ];
 
@@ -230,7 +231,7 @@
     featured,
     scan,
     racing,
-    timeline: { groups, events },
+    timeline: { groups, events, startYear: universityStart[0] },
     snapshot,
   };
 })();

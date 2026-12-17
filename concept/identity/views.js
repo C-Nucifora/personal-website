@@ -325,14 +325,20 @@ ${body}
   function log(CN) {
     const all = readout(CN, null);
     return `<div class="log-head">
-      <h2 id="log-h">Timeline, ${FIRST_YEAR} to ${LAST_YEAR}</h2>
-      <p class="log-note">Updated ${monthName(SNAP)}. <a href="${esc(CN.person.linkedin)}">See more on LinkedIn</a>.</p>
+      <h2 id="log-h">Timeline <span id="timeline-years">${FIRST_YEAR} to ${LAST_YEAR}</span></h2>
+      <p class="log-note"><span>Updated ${monthName(SNAP)}.</span> <span><a href="${esc(CN.person.linkedin)}">See more on LinkedIn</a>.</span></p>
+      <button type="button" id="timeline-toggle" aria-expanded="false" aria-controls="timeline-controls timeline-navigator" hidden>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <path d="M1 4.5h3m4 0h7M1 11.5h7m4 0h3"/><circle cx="6" cy="4.5" r="2"/><circle cx="10" cy="11.5" r="2"/>
+        </svg>
+        Options
+      </button>
     </div>
-    <div class="timeline-controls" data-timeline-controls role="group" aria-label="Timeline view" hidden>
+    <div class="timeline-controls" id="timeline-controls" role="group" aria-label="Timeline view" hidden>
       <label class="timeline-zoom">Zoom
         <input id="timeline-zoom" type="range" min="0" max="${TOTAL - 3}" value="0" />
       </label>
-      <button type="button" id="timeline-fit">Fit</button>
+      <button type="button" id="timeline-fit">All years</button>
       <div class="timeline-filters">
         <label class="timeline-compact"><input id="timeline-compact" type="checkbox" /> Compact</label>
         <details class="timeline-layers">
@@ -358,7 +364,7 @@ ${body}
     </div>
     <div class="chart" data-slot="chart">${chart(geometry(CN, 1200))}</div>
     <div class="scrub" hidden><label for="cursor" class="visually-hidden">Timeline month</label><input id="cursor" type="range" min="0" step="1" /></div>
-    <div class="timeline-navigator" hidden>
+    <div class="timeline-navigator" id="timeline-navigator" hidden>
       <div class="timeline-overview-heading">
         <label for="timeline-pan">Timeline overview</label>
         <span id="timeline-period"></span>
