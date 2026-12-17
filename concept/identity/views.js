@@ -472,6 +472,8 @@ ${body}
     });
   }
 
+  const carId = (car) => esc(car.model.toLowerCase());
+
   function carPair(cars, preview = false) {
     const sizes = preview
       ? "(max-width: 760px) 46vw, (max-width: 1280px) 22vw, 278px"
@@ -481,7 +483,10 @@ ${body}
         <img src="cars/${esc(car.id)}-640.webp"
           srcset="cars/${esc(car.id)}-640.webp 640w, cars/${esc(car.id)}-1280.webp 1280w, cars/${esc(car.id)}-1920.webp 1920w"
           sizes="${sizes}" width="1920" height="1280" ${preview ? 'loading="lazy"' : 'fetchpriority="high"'} alt="${esc(car.alt)}">
-        <figcaption><strong>${esc(car.model)}</strong> <span>${esc(car.caption)}</span></figcaption>
+        <figcaption>
+          <strong>${preview ? esc(car.model) : `<a href="#${carId(car)}">${esc(car.model)}</a>`}</strong>
+          <span>${esc(car.caption)}</span>
+        </figcaption>
       </figure>`)}
     </div>`;
   }
@@ -648,17 +653,20 @@ ${body}
         backLabel: "Back to work",
         script: replays.length ? '<script type="module" src="recording.mjs"></script>' : "",
         illustration: carPair(team.renders),
-        body: `<section class="cars" aria-label="Formula SAE cars">
-        <div class="car-story">
-          <div class="case-notes">
-            ${join(team.body, (paragraph) => `<p>${esc(paragraph)}</p>`)}
-          </div>
-          <p class="car-links">
-            <a href="${esc(team.cars)}">Explore UQ Racing's cars</a>
-            ${replays.length ? '<a href="#recordings">View LiDAR recordings</a>' : ""}
-          </p>
+        body: `<div class="car-links">
+          <a href="${esc(team.cars)}">Explore UQ Racing's cars</a>
+          ${replays.length ? '<a href="#recordings">View LiDAR recordings</a>' : ""}
         </div>
-      </section>${replays.length ? replayCarousel(replays) : ""}`,
+        ${join(team.renders, (car) => `<section class="car-story" id="${carId(car)}" aria-labelledby="${carId(car)}-h">
+          <h2 id="${carId(car)}-h">${esc(car.model)}</h2>
+          <div class="car-topics">
+            ${join(car.topics, (topic) => `<div class="case-notes">
+              <h3>${esc(topic.title)}</h3>
+              ${notes(topic)}
+            </div>`)}
+          </div>
+        </section>`)}
+        ${replays.length ? replayCarousel(replays) : ""}`,
       });
     },
 

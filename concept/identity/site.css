@@ -497,30 +497,48 @@
     margin-inline: auto;
   }
 }
-.cars {
-  padding-bottom: clamp(40px, 6vw, 72px);
-}
-.car-story {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 20px 32px;
-  border-top: 1px solid var(--grid);
-  padding-top: 24px;
-}
-.car-story .case-notes {
-  flex: 1 1 50ch;
-}
 .car-links {
   display: flex;
-  align-content: start;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 8px 24px;
-  max-width: 15rem;
+  padding-inline: var(--pad);
+  padding-bottom: clamp(32px, 4vw, 48px);
 }
-@media (max-width: 680px) {
-  .car-links {
-    max-width: none;
+.car-story {
+  display: grid;
+  grid-template-columns: 8rem minmax(0, 1fr);
+  gap: 24px;
+  border-top: 2px solid var(--ink);
+  padding-block: 24px clamp(40px, 5vw, 64px);
+}
+.car-story h2 {
+  font: 800 var(--heading) / 1 "Barlow Condensed", "Barlow Condensed Fallback", sans-serif;
+}
+.car-topics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 36px clamp(32px, 4vw, 56px);
+}
+.car-story h3 {
+  margin: 0;
+  font-size: clamp(1.375rem, 2vw, 1.625rem);
+  line-height: 1.15;
+  text-wrap: balance;
+}
+.car-story p {
+  text-wrap: pretty;
+}
+@media (max-width: 1000px) {
+  .car-story {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 760px) {
+  .car-topics {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
   }
 }
 
@@ -592,7 +610,7 @@
 .replay-card p {
   color: var(--slate);
 }
-.replay-card p:last-child {
+.replay-card p + p {
   grid-column: 1 / -1;
 }
 .replay-carousel .replay {

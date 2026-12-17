@@ -23,7 +23,9 @@ hold the timeline interactions and styles.
 The UQ Racing page pairs EV26 and AV26. The AV26 livery is a reconstruction
 based on team photos and decals. Export each transparent 3:2 render to
 `cars/` as WebP at 640, 1280 and 1920 pixels wide. Keep the tyres on the same
-baseline. Edit the captions and alt text in `racing.renders` in `content.js`.
+baseline. Each entry in `racing.renders` in `content.js` supplies the image,
+caption and engineering topics for one car. The model names link to
+`#ev26` and `#av26`. Only the car previews appear on the homepage.
 Keep the Blender scenes, CAD, photos and full-size PNGs outside the public
 repository.
 
@@ -261,7 +263,10 @@ only the start date for an open role.
 - The DataAnnotation entry gives the contract start date and omits private
   assignments and clients.
 - Project notes link to the source revision where available. The LiDAR
-  evaluation entry covers Christian's labelling and scoring work at UQ Racing.
+  evaluation entry covers motion correction, labelling and scoring. The
+  UQ Racing page distinguishes steering trials in simulation and an advisory
+  torque vectoring prototype from work on the cars. Keep team source files,
+  calibration details and benchmark data private.
 - Only the simulated hero shows a caption. The UQ Racing entry links to the recordings.
 - `personal-website` (the rack itself) and the reserved hardware placeholder are left out on purpose.
 
