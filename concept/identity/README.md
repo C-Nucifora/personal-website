@@ -32,8 +32,8 @@ repository.
 - `#log` skips the LiDAR replay and moves focus to the timeline.
 - `#<id>` jumps to a featured project. `#other-projects` points to the GitHub
   link below Selected work.
-- Project notes stay available at `/work/<id>.html`, including projects that
-  no longer appear on the homepage.
+- Each entry in `projects` generates a page at `/work/<id>.html`. Remove the
+  entry to retire its URL. Editing `featured` only changes the homepage.
 - `#YYYY-MM` sets the timeline month. Moving the cursor updates the link without
   adding a history entry. The range input takes arrow keys, Page Up and Down,
   Home and End. You can also tap or drag the chart.
@@ -252,7 +252,8 @@ to hatching at that marker, even when you select another month.
 If `confirmedThrough` predates `snapshot`, the readout and résumé show
 only the start date for an open role.
 
-- M1 Toolchain and Islet credit co-development with Ned Lane. M1 is described as independent community work with no MoTeC affiliation.
+- The M1 Toolchain page credits Ned Lane as co-developer and describes the
+  project as independent of MoTeC.
 - The DataAnnotation entry gives the contract start date and omits private
   assignments and clients.
 - Project notes link to the source revision where available. The LiDAR
