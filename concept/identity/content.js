@@ -6,6 +6,7 @@
   const gh = "https://github.com/C-Nucifora/";
   const at = (repo, commit, path = "README.md") =>
     `${gh}${repo}/blob/${commit}/${path}`;
+  const m1Revision = "a8fc3dd83fd09ad1c21f6988637e9d2ad13ecb98";
 
   const person = {
     name: "Christian Nucifora",
@@ -138,14 +139,8 @@
       name: "M1 Toolchain",
       repo: "m1-tools",
       repositoryCreated: "2026-05-31",
-      rev: "a8fc3dd",
-      source: at("m1-tools", "a8fc3dd83fd09ad1c21f6988637e9d2ad13ecb98"),
       kind: "Language tooling",
-      platform: "CLI, language server, editors and CI",
-      credit: "Co-developed with Ned Lane",
-      creditUrl: "https://github.com/nedlane",
-      status: "Independent community project, no MoTeC affiliation",
-      what: "Format and check MoTeC M1 Script in the editor and in CI using the same project rules.",
+      what: "Tools for writing, checking and running MoTeC M1 scripts offline.",
       resume: {
         stack: "Rust, Tree-sitter",
         bullets: [
@@ -155,26 +150,21 @@
         ],
       },
       summary:
-        "A community toolchain for M1 Script, the language for MoTeC M1 engine and vehicle controllers. Shared parsing and project analysis feed command-line checks, a language server and editor integrations, so a team's committed rules apply in the editor and in CI.",
-      example: {
-        before: "local spare=1+2;\nlocal value=3+4;\nvalue=value*2;",
-        formatted: "local spare = 1 + 2;\nlocal value = 3 + 4;\nvalue = value * 2;",
-        diagnostic: "Example.m1scr:1:7: warning[L012]: local `spare` is never used",
-        fixed: "local value = 3 + 4;\nvalue = value * 2;",
-        checks: "m1-fmt --check Example.m1scr\nm1-lint --select L012 Example.m1scr",
-        ci: "https://github.com/C-Nucifora/m1-ci",
+        "Ned Lane and I build open-source tools for M1 Script, the language used to program MoTeC’s engine and vehicle controllers. We can write a script in Neovim or VS Code and test it without connecting to a car.",
+      filter: {
+        title: "How much delay does a filter add?",
+        intro: "I fed the same simulated sensor readings into m1-eval at three filter settings. A stronger filter smooths out more noise but responds more slowly. The dot marks when the output first reaches 90% of the jump.",
+        source: at("m1-tools", m1Revision, "tests/acceptance-corpus/Scripts/Sensors.Filter.m1scr"),
+        before: "Raw=Raw Level;\nlocal delta=Raw-Filtered;\nFiltered=Filtered+delta*Filter Alpha;",
+        script: "Raw = Raw Level;\nlocal delta = Raw - Filtered;\nFiltered = Filtered + delta * Filter Alpha;",
       },
-      notes: [
-        "One Tree-sitter grammar feeds syntax and diagnostics. Formatting, linting, type checking, documentation and project inspection are separate tools on top of it.",
-        "The main repository lists the tools in a vcstool manifest. Developers can use the same release versions as the shared CI workflow.",
-        "Offline evaluation is a model, not an ECU emulator. The numeric overlays in the visualiser are experimental and are not calibration evidence.",
-      ],
-      path: [
-        { label: "Tree-sitter grammar", note: "One parse of M1 Script" },
-        { label: "Project analysis", note: "Shared m1-tools.toml rules" },
-        { label: "Format, lint, type-check", note: "Separate domain tools" },
-        { label: "Language server", note: "Editor operations" },
-        { label: "Neovim, VS Code and CI", note: "Same rules everywhere" },
+      links: [
+        ["Neovim plugin", `${gh}nvim-m1`],
+        ["VS Code extension", "https://github.com/nedlane/m1-vscode"],
+        ["Formatter", `${gh}m1-fmt`],
+        ["Pull request checks", `${gh}m1-ci`],
+        ["Offline evaluator", `${gh}m1-eval`],
+        ["Timing check", at("m1-tools", m1Revision, "scripts/eval-golden.sh")],
       ],
     },
     {

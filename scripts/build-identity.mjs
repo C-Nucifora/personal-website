@@ -8,6 +8,7 @@ import { Writable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { brotliCompressSync, createBrotliDecompress, gunzipSync, gzipSync } from "node:zlib";
 import { near, pathTopics, view, clipPathToSensor, focalLength, project } from "../concept/identity/recording-camera.mjs";
+import { filterDemo } from "../concept/identity/m1.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const source = path.join(root, "concept/identity");
@@ -25,6 +26,7 @@ const assets = [
   "channels.css",
   "hero.css",
   "site.css",
+  "m1.css",
   ...CN.racing.renders.flatMap(({ id }) =>
     [640, 1280, 1920].map((width) => `cars/${id}-${width}.webp`),
   ),
@@ -367,9 +369,10 @@ if (scan) {
 
 files.set("index.html", render(html, site.slots(CN, { recording: scan }), "site.html"));
 files.set("resume.html", site.resumePage(CN));
-CN.projects.forEach((project, index) =>
-  files.set(`work/${project.id}.html`, site.projectPage(CN, index)),
-);
+CN.projects.forEach((project, index) => {
+  const demo = project.filter ? filterDemo() : "";
+  files.set(`work/${project.id}.html`, site.projectPage(CN, index, demo));
+});
 
 for (const replay of replays) {
   const still = await replayStill(replay);
