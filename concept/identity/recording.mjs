@@ -1,7 +1,7 @@
 // LiDAR playback. Clouds stay in laser_link. Recorded map paths use the
 // inverse of each frame's mapFromLaser transform before camera projection.
 import { decodeFrame } from "./recording/decode.mjs";
-import { near, pathTopics, view, clipPathToSensor, focalLength, project } from "./recording-camera.mjs";
+import { near, pathTopics, view, clipPathToSensor, focalLength, project, drawCloud } from "./recording-camera.mjs";
 
 const canvas = document.querySelector(".scan");
 const button = document.querySelector(".pause");
@@ -59,29 +59,24 @@ async function loadGzipJSON(name, signal) {
   return new Response(decodedStream(response, "gzip")).json();
 }
 
-async function loadRecording(onBytes, signal) {
+async function loadRecording(signal) {
   const manifest = await (await fetchAsset("manifest.json", signal)).json();
+  const parts = (manifest.chunks ?? [manifest.data]).map((file, index) => ({ file, index }));
+  manifest.frames.forEach((frame, index) => {
+    const part = parts[frame.chunk ?? 0];
+    part.first ??= index;
+    part.last = index;
+    part.total = frame.byteOffset + frame.byteLength;
+  });
+
+  // Start the cloud alongside the overlays, but never draw it without them.
+  signal.throwIfAborted();
+  loadChunk(parts[0], manifest.frames);
   const [paths, cones] = await Promise.all([
     manifest.paths ? loadGzipJSON(manifest.paths.data, signal) : null,
     canvas.hasAttribute("data-cone-overlay") ? loadGzipJSON("cones.json.gz", signal) : null,
   ]);
-  const clip = { manifest, paths, cones };
-  if (manifest.chunks) {
-    clip.chunkLengths = [];
-    for (const frame of manifest.frames) {
-      clip.chunkLengths[frame.chunk] = frame.byteOffset + frame.byteLength;
-    }
-  } else {
-    const last = manifest.frames.at(-1);
-    clip.bytes = await loadClouds(manifest.data, last.byteOffset + last.byteLength, {
-      signal,
-      onBytes(bytes, offset) {
-        clip.bytes = bytes;
-        onBytes(clip, offset);
-      },
-    });
-  }
-  return clip;
+  return { manifest, paths, cones, parts };
 }
 
 let width = 0;
@@ -154,8 +149,7 @@ function drawCones(detections) {
 }
 
 let recording;
-let download;
-let loadedBytes = 0;
+let loading = false;
 let loadFailed = false;
 let frameIndex = 0;
 let points;
@@ -166,9 +160,10 @@ let playing = false;
 let visible = true;
 let nextFrame = 0;
 let animation = 0;
-let buffering = false;
-let seekRevision = 0;
-let displayedChunk;
+let seekAnimation = 0;
+let scrubbing = false;
+let pendingFrame;
+let currentChunk;
 let retryFrame;
 const chunks = new Map();
 
@@ -177,37 +172,44 @@ function setButtonBusy(busy) {
   else button.removeAttribute("aria-disabled");
 }
 
-function reportProgress(prefix, offset, total, progress) {
-  if (!total) return;
-  const step = Math.min(80, Math.floor((offset / total) * 5) * 20);
-  if (step >= 20 && step !== progress.step) {
-    progress.step = step;
-    status.textContent = `${prefix} ${step}%`;
-  }
+function reportProgress(chunk) {
+  const prefix = scrubbing ? "Loading recording…" : "Buffering recording…";
+  const step = Math.min(80, Math.floor((chunk.offset / chunk.total) * 5) * 20);
+  const text = step ? `${prefix} ${step}%` : prefix;
+  if (status.textContent !== text) status.textContent = text;
 }
 
-function loadChunk(index, onProgress) {
-  if (!chunks.has(index)) {
-    const controller = new AbortController();
-    const total = recording.chunkLengths[index];
-    const chunk = { controller, onProgress, offset: 0, total };
-    chunks.set(index, chunk);
-    chunk.promise = loadClouds(recording.manifest.chunks[index], total, {
-      signal: controller.signal,
-      onBytes(_bytes, offset) {
-        chunk.offset = offset;
-        chunk.onProgress?.(offset, total);
-      },
-    }).then((bytes) => { chunk.bytes = bytes; }).catch((error) => {
-      if (chunks.get(index) === chunk) chunks.delete(index);
-      throw error;
-    });
-  } else if (onProgress) {
-    const chunk = chunks.get(index);
-    chunk.onProgress = onProgress;
-    if (chunk.offset) onProgress(chunk.offset, chunk.total);
-  }
-  return chunks.get(index).promise;
+function loadChunk(part, frames) {
+  if (chunks.has(part.index)) return chunks.get(part.index);
+  const controller = new AbortController();
+  // next is the index of the first frame we cannot display yet.
+  const chunk = { ...part, controller, offset: 0, next: part.first, started: performance.now() };
+  chunks.set(part.index, chunk);
+  loadClouds(part.file, part.total, {
+    signal: controller.signal,
+    onBytes(bytes, offset) {
+      chunk.bytes = bytes;
+      chunk.offset = offset;
+      // Leave the last frame for the length check at the end of the stream.
+      const previous = chunk.next;
+      while (chunk.next < part.last) {
+        const frame = frames[chunk.next];
+        if (frame.byteOffset + frame.byteLength > offset) break;
+        chunk.next++;
+      }
+      if (previous !== chunk.next) chunkUpdated(chunk);
+    },
+  }).then((bytes) => {
+    chunk.bytes = bytes;
+    chunk.next = part.last + 1;
+    chunk.complete = true;
+    chunkUpdated(chunk);
+  }).catch((error) => {
+    if (controller.signal.aborted) return;
+    chunk.error = error;
+    chunkUpdated(chunk);
+  });
+  return chunk;
 }
 
 function discardOtherChunks(index) {
@@ -215,6 +217,66 @@ function discardOtherChunks(index) {
     if (index != null && (number === index || number === index + 1)) continue;
     chunk.controller.abort();
     chunks.delete(number);
+  }
+}
+
+function preloadNext(chunk) {
+  const next = recording.parts[chunk.index + 1];
+  if (next && chunk.complete) loadChunk(next, recording.manifest.frames);
+}
+
+function selectChunk(index) {
+  if (currentChunk === index) return chunks.get(index);
+  discardOtherChunks(index);
+  // Retry a failed speculative request when the visitor actually needs it.
+  if (currentChunk != null && chunks.get(index)?.error) chunks.delete(index);
+  currentChunk = index;
+  return loadChunk(recording.parts[index], recording.manifest.frames);
+}
+
+// Frame sizes vary along the course. Use the slower estimate and allow one
+// scan for delivery jitter. Paused seeks only need the requested frame.
+function bufferedForPlayback(chunk, index) {
+  if (chunk.complete) return true;
+  if (chunk.next <= index + 1 || !chunk.offset) return false;
+  const frames = recording.manifest.frames;
+  const duration = (frames[chunk.last].timeSeconds - frames[index + 1].timeSeconds) * 1000;
+  const elapsed = performance.now() - chunk.started;
+  const byBytes = elapsed * (chunk.total - chunk.offset) / chunk.offset;
+  const byFrames = elapsed * (chunk.last + 1 - chunk.next) / (chunk.next - chunk.first);
+  return Math.max(byBytes, byFrames) <= duration;
+}
+
+function chunkUpdated(chunk) {
+  if (chunk.controller.signal.aborted || chunk.index !== currentChunk) return;
+  if (chunk.error) {
+    failRecording(chunk.error, pendingFrame ?? frameIndex);
+    return;
+  }
+  preloadNext(chunk);
+  if (scrubbing) {
+    if (chunk.next > 0) {
+      if (button.getAttribute("aria-disabled") === "true") {
+        setButtonBusy(false);
+        button.textContent = "Play recording";
+      }
+      queueScrollFrame();
+    }
+    if (chunk.complete) status.textContent = scrollEnabled() ? "Recording loaded." : "";
+    else reportProgress(chunk);
+  } else if (pendingFrame != null) {
+    if (pendingFrame >= chunk.next) {
+      reportProgress(chunk);
+      return;
+    }
+    if (!points || pendingFrame !== frameIndex) showFrame(pendingFrame);
+    if (playing && !bufferedForPlayback(chunk, pendingFrame)) {
+      reportProgress(chunk);
+      return;
+    }
+    pendingFrame = undefined;
+    status.textContent = "";
+    resume();
   }
 }
 
@@ -226,17 +288,7 @@ function draw() {
   ctx.fillRect(0, 0, width, height);
   ctx.fillStyle = lightTheme ? "#185747" : "#92d3c7";
   ctx.globalAlpha = 0.48;
-  const minSize = 0.8 * markerScale;
-  const maxSize = 3 * markerScale;
-  const margin = 4 * markerScale;
-  for (let i = 0; i < cloud.length; i += 3) {
-    const p = view(cloud[i], cloud[i + 1], cloud[i + 2]);
-    if (p[2] < near) continue;
-    const [x, y] = screen(p);
-    if (x < -margin || x > width + margin || y < -margin || y > height + margin) continue;
-    const size = Math.min(maxSize, Math.max(minSize, (0.034 * focal) / p[2]));
-    ctx.fillRect(x - size / 2, y - size / 2, size, size);
-  }
+  drawCloud(ctx, cloud, width, height, focal, markerScale);
   ctx.globalAlpha = 1;
   const frame = points ? recording.manifest.frames[frameIndex] : null;
   const transform = frame ? frame.mapFromLaserRowMajor : still.transform;
@@ -260,11 +312,11 @@ function replayClock(seconds) {
   return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`;
 }
 
-function updatePosition() {
+function updatePosition(index = frameIndex) {
   if (!seek) return;
-  const elapsed = recording.manifest.frames[frameIndex].timeSeconds.toFixed(1);
+  const elapsed = recording.manifest.frames[index].timeSeconds.toFixed(1);
   const duration = recording.manifest.durationSeconds.toFixed(1);
-  seek.value = String(frameIndex);
+  seek.value = String(index);
   seek.setAttribute("aria-valuetext", `${elapsed} of ${duration} seconds`);
   time.textContent = duration >= 60
     ? `${replayClock(elapsed)} / ${replayClock(duration)}`
@@ -273,60 +325,36 @@ function updatePosition() {
 
 function showFrame(index) {
   const frame = recording.manifest.frames[index];
-  const bytes = frame.chunk == null ? recording.bytes : chunks.get(frame.chunk)?.bytes;
-  if (!bytes) return false;
-  if (frame.chunk != null && frame.chunk !== displayedChunk) {
-    discardOtherChunks(frame.chunk);
-    if (frame.chunk + 1 < recording.manifest.chunks.length)
-      loadChunk(frame.chunk + 1).catch(() => {}); // A foreground seek or playback can retry.
-    displayedChunk = frame.chunk;
-  }
+  const chunk = chunks.get(frame.chunk ?? 0);
+  if (index >= chunk.next) return false;
   const firstDraw = !points;
   frameIndex = index;
-  points = decodeFrame(bytes, frame);
+  points = decodeFrame(chunk.bytes, frame);
   still = undefined;
-  if (firstDraw) resize();
+  if (firstDraw) resize(true);
   else draw();
   updatePosition();
   return true;
 }
 
-async function bufferFrame(index) {
-  const revision = ++seekRevision;
-  const chunk = recording.manifest.frames[index].chunk;
-  const progress = { step: 0 };
-  buffering = true;
-  status.textContent = "Buffering recording…";
-  discardOtherChunks(chunk);
-  try {
-    await loadChunk(chunk, (offset, total) => {
-      if (revision === seekRevision) reportProgress("Buffering recording…", offset, total, progress);
-    });
-    if (revision !== seekRevision) return false;
-    retryFrame = undefined;
-    status.textContent = "";
-    const ready = showFrame(index);
-    buffering = false;
-    if (ready) resume();
-    return ready;
-  } catch (error) {
-    if (revision !== seekRevision) return false;
-    stop("Retry recording");
-    retryFrame = index;
-    status.textContent = points
-      ? "This part of the recording couldn’t load. Try again."
-      : "Recording couldn’t load. Try again.";
-    console.warn("LiDAR playback:", error);
-    return false;
-  }
+function waitForFrame(index) {
+  cancelAnimationFrame(seekAnimation);
+  seekAnimation = 0;
+  pendingFrame = index;
+  chunkUpdated(selectChunk(recording.manifest.frames[index].chunk ?? 0));
 }
 
-function resize() {
-  width = canvas.clientWidth;
-  height = canvas.clientHeight;
+function resize(force = false) {
   if (!points && !still) return;
-  canvas.width = Math.round(width * devicePixelRatio);
-  canvas.height = Math.round(height * devicePixelRatio);
+  const nextWidth = canvas.clientWidth;
+  const nextHeight = canvas.clientHeight;
+  const w = Math.round(nextWidth * devicePixelRatio);
+  const h = Math.round(nextHeight * devicePixelRatio);
+  if (!force && width === nextWidth && height === nextHeight && canvas.width === w && canvas.height === h) return;
+  width = nextWidth;
+  height = nextHeight;
+  if (canvas.width !== w) canvas.width = w;
+  if (canvas.height !== h) canvas.height = h;
   focal = focalLength(width, height);
   // The portrait still was captured at 844 CSS pixels tall. Match its enlarged markers.
   markerScale = portraitPoster.matches && canvas.classList.contains("scan-recorded-portrait")
@@ -335,18 +363,13 @@ function resize() {
   draw();
 }
 
-function pause(label) {
+function stop(label) {
   playing = false;
+  if (pendingFrame != null) status.textContent = "";
+  pendingFrame = undefined;
   button.textContent = label;
   cancelAnimationFrame(animation);
   animation = 0;
-}
-
-function stop(label) {
-  pause(label);
-  seekRevision++;
-  if (buffering) status.textContent = "";
-  buffering = false;
 }
 
 function tick(now) {
@@ -358,8 +381,9 @@ function tick(now) {
       stop("Replay recording");
       return;
     }
-    if (!showFrame(frameIndex + 1)) {
-      bufferFrame(frameIndex + 1);
+    const next = frames[frameIndex + 1].chunk ?? 0;
+    if (next !== currentChunk || !showFrame(frameIndex + 1)) {
+      waitForFrame(frameIndex + 1);
       return;
     }
     const following = frames[frameIndex + 1]?.timeSeconds ?? recording.manifest.durationSeconds;
@@ -369,85 +393,92 @@ function tick(now) {
 }
 
 function resume() {
-  if (!playing || !visible || document.hidden || animation || buffering) return;
+  if (!playing || !visible || document.hidden || animation || pendingFrame != null) return;
   const frames = recording.manifest.frames;
   const following = frames[frameIndex + 1]?.timeSeconds ?? recording.manifest.durationSeconds;
   nextFrame = performance.now() + (following - frames[frameIndex].timeSeconds) * 1000;
   animation = requestAnimationFrame(tick);
 }
 
-function requestRecording() {
-  if (download) return download;
+function failRecording(error, index) {
+  console.warn("LiDAR playback:", error);
+  stop("Retry recording");
+  loadFailed = true;
+  loading = false;
+  retryFrame = index;
+  if (currentChunk != null) chunks.delete(currentChunk);
+  else discardOtherChunks();
+  currentChunk = undefined;
+  setButtonBusy(false);
+  status.textContent = points
+    ? "This part of the recording couldn’t load. Try again."
+    : "Recording couldn’t load. Try again.";
+}
+
+async function requestRecording(scroll = false) {
+  if (loading) return;
   loadFailed = false;
-  const progress = { step: 0 };
-  status.textContent = "Loading recording…";
-  setButtonBusy(true);
-  const { signal } = selection;
-  download = loadRecording((clip, offset) => {
-    if (signal.aborted) return;
-    recording = clip;
-    loadedBytes = offset;
-    const last = clip.manifest.frames.at(-1);
-    reportProgress("Loading recording…", offset, last.byteOffset + last.byteLength, progress);
-    queueScrollFrame();
-  }, signal).then((clip) => {
-    if (signal.aborted) return false;
-    recording = clip;
-    setButtonBusy(false);
-    if (scrollStory) {
-      button.textContent = "Play recording";
-      status.textContent = scrollEnabled() ? "Recording loaded." : "";
-    } else {
-      status.textContent = "";
+  scrubbing = scroll;
+  if (!recording) {
+    loading = true;
+    status.textContent = "Loading recording…";
+    setButtonBusy(true);
+    const { signal } = selection;
+    try {
+      const clip = await loadRecording(signal);
+      if (signal.aborted) return;
+      recording = clip;
+    } catch (error) {
+      if (!signal.aborted) failRecording(error);
+      return;
     }
+    loading = false;
     if (seek) {
       seek.max = String(recording.manifest.frames.length - 1);
+      updatePosition();
       seek.closest("label").hidden = false;
     }
-    return true;
-  }).catch((error) => {
-    if (signal.aborted) return false;
-    console.warn("LiDAR playback:", error);
-    download = undefined;
-    loadFailed = true;
-    status.textContent = "Recording couldn’t load. Try again.";
-    setButtonBusy(false);
-    button.hidden = false;
-    button.textContent = "Retry recording";
-    return false;
-  });
-  return download;
+  }
+
+  if (scroll) {
+    retryFrame = undefined;
+    setButtonBusy(true);
+    chunkUpdated(selectChunk(0));
+    return;
+  }
+  setButtonBusy(false);
+  const beginning = !points || frameIndex === recording.manifest.frames.length - 1;
+  const requested = seekAnimation ? seek.valueAsNumber : pendingFrame;
+  const index = retryFrame ?? requested ?? (beginning ? 0 : frameIndex);
+  retryFrame = undefined;
+  playing = true;
+  button.textContent = "Pause recording";
+  waitForFrame(index);
 }
 
 let scrollFrame = 0;
 let lastScrollY = scrollY;
 let scrollInput = false;
-let scrollLoading = false;
 
-function loadScrollRecording() {
-  if (download) return download;
-  const current = selection;
-  scrollLoading = true;
-  const pending = requestRecording();
-  pending.then(() => {
-    if (selection === current) scrollLoading = false;
-  });
-  return pending;
+function clearScan() {
+  points = undefined;
+  ctx.resetTransform();
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
 }
 
-function cancelScrollRecording() {
-  if (!scrollLoading) return;
-  scrollLoading = false;
+function cancelHeroRecording() {
+  if (!scrollStory || (!loading && (!recording || chunks.get(0)?.complete))) return;
   selection.abort();
   selection = new AbortController();
-  download = undefined;
-  recording = undefined;
-  loadedBytes = 0;
-  points = undefined;
+  discardOtherChunks();
+  currentChunk = recording = retryFrame = undefined;
+  loading = scrubbing = loadFailed = false;
+  stop(scrollEnabled() ? loadLabel : playLabel);
+  frameIndex = 0;
+  // Reveal the opening poster if a partial download already drew a frame.
+  clearScan();
   status.textContent = "";
   setButtonBusy(false);
-  button.hidden = false;
-  button.textContent = scrollEnabled() ? loadLabel : playLabel;
 }
 
 function queueScrollFrame() {
@@ -465,16 +496,18 @@ function drawScrollFrame() {
   const scrolledDown = scrollInput && scrollY > lastScrollY;
   if (moved) scrollInput = false;
   lastScrollY = scrollY;
-  if (playing) {
-    if (!moved) return;
-    pause("Resume recording");
+  if (rect.bottom <= 0 || rect.top > 0) return;
+  if (moved && !scrubbing && recording && !loadFailed) {
+    stop("Play recording");
+    scrubbing = true;
   }
   // Scroll events also fire for fragment links and automatic scroll restoration.
   if (scrolledDown && rect.top < 0 && rect.bottom >= heroHeight &&
-      !document.hidden && !download && !loadFailed) {
-    loadScrollRecording();
+      !document.hidden && !recording && !loading && !loadFailed) {
+    requestRecording(true);
   }
-  if (rect.bottom <= 0 || rect.top > 0 || !recording || !loadedBytes) return;
+  const chunk = chunks.get(0);
+  if (!scrubbing || !recording || !chunk) return;
 
   const travel = rect.height - heroHeight;
   if (travel <= 0) return;
@@ -484,12 +517,10 @@ function drawScrollFrame() {
 
   // Select the latest frame at the scroll position that has arrived in full.
   let low = 0;
-  let high = frames.length;
+  let high = chunk.next;
   while (low < high) {
     const mid = (low + high) >> 1;
-    const frame = frames[mid];
-    if (frame.timeSeconds <= timestamp && frame.byteOffset + frame.byteLength <= loadedBytes)
-      low = mid + 1;
+    if (frames[mid].timeSeconds <= timestamp) low = mid + 1;
     else high = mid;
   }
   const index = low - 1;
@@ -504,49 +535,32 @@ function updateScrollMode() {
   scrollStory.toggleAttribute("data-scroll-ready", enabled);
   if (scrollHint) scrollHint.hidden = !enabled;
   button.hidden = false;
-  if (!download && !loadFailed)
+  if (!recording && !loading && !loadFailed)
     button.textContent = enabled ? loadLabel : playLabel;
   if (enabled) {
     if (playing) stop("Resume recording");
+    if (recording && !loadFailed) scrubbing = true;
     queueScrollFrame();
   }
 }
 
-button.addEventListener("click", async () => {
+button.addEventListener("click", () => {
   if (button.getAttribute("aria-disabled") === "true") return;
   if (playing) {
-    pause("Resume recording");
+    stop("Resume recording");
     return;
   }
-  const { signal } = selection;
-  const firstHeroLoad = scrollEnabled() && !recording;
-  const pending = firstHeroLoad ? loadScrollRecording() : requestRecording();
-  if (!await pending || signal.aborted) return;
-  if (firstHeroLoad) {
-    queueScrollFrame();
-    return;
-  }
-  const beginning = !points || frameIndex === recording.manifest.frames.length - 1;
-  const index = retryFrame ?? (beginning ? 0 : undefined);
-  if (!buffering && index != null && !showFrame(index)) {
-    setButtonBusy(true);
-    const ready = await bufferFrame(index);
-    if (signal.aborted) return;
-    setButtonBusy(false);
-    if (!ready) return;
-  }
-  if (scrollStory) status.textContent = "";
-  playing = true;
-  button.textContent = "Pause recording";
-  resume();
+  requestRecording(scrollEnabled() && (!recording || (loadFailed && scrubbing)));
 });
 
 seek?.addEventListener("input", () => {
   const index = seek.valueAsNumber;
   retryFrame = undefined;
+  loadFailed = false;
   stop(index === recording.manifest.frames.length - 1 ? "Replay recording" : "Resume recording");
-  status.textContent = "";
-  if (!showFrame(index)) bufferFrame(index);
+  updatePosition(index);
+  // A drag may cross several files between paints. Only fetch the final target.
+  if (!seekAnimation) seekAnimation = requestAnimationFrame(() => waitForFrame(seek.valueAsNumber));
 });
 
 const fullscreen = document.querySelector("[data-replay-fullscreen]");
@@ -569,12 +583,13 @@ if (fullscreen && document.fullscreenEnabled) {
 function syncVisibility() {
   if (visible && !document.hidden) resume();
   else {
-    cancelScrollRecording();
+    // A tab switch pauses explicit playback. Leaving the hero still cancels a partial transfer.
+    if (!visible || loading || scrubbing) cancelHeroRecording();
     cancelAnimationFrame(animation);
     animation = 0;
   }
 }
-new ResizeObserver(resize).observe(canvas);
+new ResizeObserver(() => resize()).observe(canvas);
 new IntersectionObserver(([entry]) => {
   visible = entry.isIntersecting;
   syncVisibility();
@@ -590,11 +605,11 @@ async function loadStill(pointCount, signal) {
     ]);
     if (signal.aborted || points) return;
     still = { ...overlay, points: decodeFrame(bytes, { pointCount, byteOffset: 0 }) };
-    resize();
+    resize(true);
   } catch (error) {
     if (signal.aborted) return;
     console.warn("LiDAR still:", error);
-    if (!download && !loadFailed) status.textContent = "Preview unavailable. Press Play to try the recording.";
+    if (!loading && !recording && !loadFailed) status.textContent = "Preview unavailable. Press Play to try the recording.";
   }
 }
 
@@ -603,7 +618,9 @@ if (seek) {
   const systemTheme = matchMedia("(prefers-color-scheme: light)");
   const root = document.documentElement;
   function updateTheme() {
-    lightTheme = root.dataset.theme ? root.dataset.theme === "light" : systemTheme.matches;
+    const light = root.dataset.theme ? root.dataset.theme === "light" : systemTheme.matches;
+    if (light === lightTheme) return;
+    lightTheme = light;
     draw();
   }
   new MutationObserver(updateTheme).observe(root, { attributeFilter: ["data-theme"] });
@@ -633,7 +650,13 @@ if (scrollStory) {
     }
   });
   document.addEventListener("click", (event) => {
-    if (event.target.closest("a[href]")) scrollInput = false;
+    const link = event.target.closest("a[href]");
+    if (!link) return;
+    scrollInput = false;
+    if (!link.matches(".skip-replay") || event.defaultPrevented ||
+        event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    cancelHeroRecording();
+    if (playing) stop("Resume recording");
   });
   window.addEventListener("hashchange", () => { scrollInput = false; });
   window.addEventListener("scroll", queueScrollFrame, { passive: true });
@@ -655,19 +678,20 @@ if (carousel) {
     selection = new AbortController();
     const { signal } = selection;
     stop("Play recording");
+    cancelAnimationFrame(seekAnimation);
+    seekAnimation = 0;
     discardOtherChunks();
     recording = undefined;
-    download = undefined;
-    points = undefined;
+    loading = false;
+    loadFailed = false;
+    clearScan();
     still = undefined;
-    displayedChunk = undefined;
+    currentChunk = undefined;
     retryFrame = undefined;
     frameIndex = 0;
     setButtonBusy(false);
     seek.closest("label").hidden = true;
     status.textContent = "";
-    ctx.resetTransform();
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
 
     const slide = slides[index];
     slides.forEach((item) => { item.hidden = item !== slide; });

@@ -1,7 +1,7 @@
 // Timeline interactions for the portfolio.
 (function () {
   const V = CNViews.channels;
-  const CN = CNViews.site.content(window.CN);
+  const CN = window.CN;
   const slot = (name) => document.querySelector(`[data-slot="${name}"]`);
 
   // Timeline ----------------------------------------------------------------
@@ -16,7 +16,13 @@
   const compact = document.getElementById("timeline-compact");
   const fit = document.getElementById("timeline-fit");
   const pan = document.getElementById("timeline-pan");
-  const layers = [...controls.querySelectorAll(".timeline-options input")];
+  const picker = controls.querySelector(".timeline-layers");
+  const trigger = picker.querySelector("summary");
+  const options = picker.querySelector(".timeline-options");
+  const layers = [...picker.querySelectorAll("input")];
+  const dots = picker.querySelectorAll(".channel-dots span");
+  const count = document.getElementById("channel-count");
+  const showAll = picker.querySelector("button");
   const period = document.getElementById("timeline-period");
   const range = pan.closest(".timeline-navigator");
   const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
@@ -112,12 +118,51 @@
     start = pan.valueAsNumber;
     keepCursorInView();
   });
-  controls.querySelector(".timeline-options").addEventListener("change", () => {
+
+  function applyChannels() {
     const enabled = new Set(layers.filter((input) => input.checked).map((input) => input.value));
+    layers.forEach((input, index) => dots[index].classList.toggle("off", !input.checked));
+    count.textContent = `${enabled.size} of ${layers.length} visible`;
+    trigger.setAttribute("aria-label", `Channels, ${count.textContent}`);
+    showAll.disabled = enabled.size === layers.length;
     visibleCN = { ...CN, timeline: { ...CN.timeline, groups: CN.timeline.groups.filter((group) => enabled.has(group.id)) } };
     renderedMonth = undefined;
     drawChart();
+  }
+
+  function closePicker() {
+    picker.open = false;
+    trigger.focus({ preventScroll: true });
+  }
+
+  picker.addEventListener("toggle", () => {
+    if (!picker.open) return;
+    const { top, bottom } = picker.parentElement.getBoundingClientRect();
+    const below = innerHeight - bottom;
+    const height = options.offsetHeight + 6;
+    picker.classList.toggle("above", below < height && top >= height);
+    // On short screens the panel may not fit on either side of the button.
+    if (Math.max(top, below) < height)
+      options.scrollIntoView({ block: "nearest", behavior: "instant" });
   });
+  picker.addEventListener("change", applyChannels);
+  showAll.addEventListener("click", () => {
+    for (const input of layers) input.checked = true;
+    applyChannels();
+    closePicker();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (picker.open && event.key === "Escape") closePicker();
+  });
+
+  function dismissOutside(event) {
+    if (!picker.open || picker.contains(event.target)) return;
+    // Pressing a label can focus the enclosing #log before its checkbox.
+    if (event.type === "focusin" && event.target.contains(picker)) return;
+    picker.open = false;
+  }
+  document.addEventListener("pointerdown", dismissOutside);
+  document.addEventListener("focusin", dismissOutside);
 
   function plotFraction(clientX) {
     const box = chart.getBoundingClientRect();
@@ -192,7 +237,7 @@
 
   controls.hidden = false;
   scrub.hidden = false;
-  drawChart();
+  applyChannels();
   new ResizeObserver(() => {
     if (chart.clientWidth !== geometry.W) drawChart();
   }).observe(chart);

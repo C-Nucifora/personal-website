@@ -20,10 +20,15 @@
     const picker = document.querySelector("[data-theme-select]");
     if (!picker) return;
     picker.value = preference;
+    const describe = () => {
+      picker.title = `Change theme (${picker.selectedOptions[0].text})`;
+    };
+    describe();
     picker.closest("label").hidden = false;
     picker.addEventListener("change", () => {
       preference = picker.value;
       apply();
+      describe();
       try {
         localStorage.setItem(key, preference);
       } catch {

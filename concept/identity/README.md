@@ -1,9 +1,9 @@
 # Portfolio sources
 
-The portfolio starts with a LiDAR hero and continues into a grouped timeline,
-selected work, About and Contact. The timeline and Selected work share the
-`featured` list in `content.js`. The UQ Racing page includes the recording
-carousel and the project pages retain notes, code, credits and sources.
+The portfolio starts with a LiDAR hero and continues into a timeline,
+Selected work, About and Contact. The timeline covers Education, UQRacing
+and Employment. The UQ Racing page introduces both cars and includes a
+recording carousel when replays are available.
 
 ## Build
 
@@ -22,34 +22,54 @@ hold the timeline interactions and styles.
 
 ## Links
 
-- `#<id>` jumps to a project in Selected work or Other projects.
-- Project titles on the homepage and timeline open GitHub. Each featured
-  project also links to its write-up at `/work/<id>.html`.
+- `#log` skips the LiDAR replay and moves focus to the timeline.
+- `#<id>` jumps to a featured project. `#other-projects` points to the GitHub
+  link below Selected work.
+- Project notes stay available at `/work/<id>.html`, including projects that
+  no longer appear on the homepage.
 - `#YYYY-MM` sets the timeline month. Moving the cursor updates the link without
   adding a history entry. The range input takes arrow keys, Page Up and Down,
   Home and End. You can also tap or drag the chart.
 - Zoom changes the visible span. Drag the overview window or scroll sideways
   to pan. Shift-scroll pans and Alt-scroll zooms around the pointer. Fit shows
-  the full span. Compact reduces track height. Channels controls which tracks
-  and readout groups are visible.
+  the full span. Compact reduces track height. Open Channels to hide or show
+  tracks and their readout groups. Each hollow dot marks a hidden channel.
+  Show all restores every channel. Escape closes the panel.
 
 ## Edit the timeline and featured projects
 
-In `content.js`, `groups` sets the timeline's group order, names, colours
-and experience categories. To add an event, give it an ID, group, title,
-summary and `start: [year, month]`. A missing end marks a milestone,
-`end: [year, month]` sets an inclusive end and `end: null` keeps it open.
-Events that overlap use separate tracks inside their group.
+In `content.js`, `groups` sets the timeline's order, names, colours
+and experience categories. A group's `pageHref` links its heading to the
+organisation's page once for all its roles.
 
-Edit `featured` to choose which projects appear in the portfolio timeline
-and Selected work. The rest automatically go in Other projects. Project milestones
-use GitHub repository creation dates.
+Add entries to `experience` with an ID, a `kind` listed in one of the groups,
+a title, an organisation (`org`), a summary and `start: [year, month]`.
+Use `end: [year, month]` for an inclusive end and `end: null` for an open
+role. Omitting `end` marks a one-month milestone. Overlapping entries use
+separate tracks inside their group.
+
+Edit `featured` to choose the projects in Selected work. A project's optional
+`overview` sets its homepage name, kind, description (`what`) and link
+(`href`). The UQ Racing entry links to the cars while the résumé describes
+the LiDAR project.
+
+For team work, omit `repo`, `source` and `rev` to link to local notes without
+publishing an internal URL. Set `recordingsHref` to link to the LiDAR replays
+when the build includes recordings.
 
 ## Update the résumé
 
-Edit the contact details, skills, experience and featured projects in
-`content.js`. The web résumé and PDF share the same HTML and `resume.css`.
-Project entries use their `resume` text when present and fall back to `what`.
+Edit the contact details, skills and experience in `content.js`. Set
+`person.resumeProjects` to the project IDs in the order you want them to
+appear. Each selected project needs a `resume.stack` label and a
+`resume.bullets` list. The web résumé and PDF share the same HTML and
+`resume.css`. The PDF keeps email and public web links. Site-relative links
+appear as plain text in the PDF.
+
+The layout adapts [Jake Gutierrez’s résumé](https://github.com/jakegut/resume)
+for A4. The résumé uses [IBM Plex Sans](https://www.ibm.com/design/language/typography/typeface/).
+The regular, italic, semibold and bold Latin WOFF2 files come from
+`@fontsource/ibm-plex-sans` 5.3.1. See [the template and font licences](resume-licenses.txt).
 
 Use Node.js 24 and the repository's Playwright version to refresh the PDF.
 
@@ -66,7 +86,7 @@ as `image/svg+xml`.
 
 ## Build the hero with the recorded scan
 
-Point the build at the verified Foxglove export:
+Point the build at the verified recording bundle.
 
 ```sh
 SWEEP_RECORDING_DIR=/home/christian/Downloads/personal-site-lidar npm run build:site
@@ -77,19 +97,28 @@ The build copies `manifest.json`, `lidar.bin.br`, `paths.json.gz` and
 is present, the build checks its timestamps against the cloud manifest and
 copies it alongside the other assets. The source export stays outside Git.
 
-The portfolio starts the recording download when you scroll down into the
-hero. Following a link past the hero skips the download. The hero stays in view
-while scrolling scrubs through complete frames as they arrive, and unfinished
-downloads stop when the hero goes offscreen. In very short windows and with
-reduced motion enabled, the hero uses a Play button. The Load recording
-button also starts scroll mode when using the scrollbar.
-The portfolio replays start on Play. The UQ Racing page
+The homepage shows a poster until the visitor scrolls down or presses
+Load recording. The skip link goes straight to the timeline and cancels
+any unfinished transfer. Scrolling scrubs through complete frames as they
+arrive. Play becomes available after the first frame. In very short windows
+and with reduced motion enabled, the hero starts with a Play button.
+
+The UQ Racing page
 (`uq-racing.html#recordings`) features an inline carousel that draws a
 recorded scan for the selected run in the active theme. Standalone replay
 pages also show the themed still before Play. The build
 prefers a scan with visible blue and yellow cones and a recorded planner path
-and exports its still and matching overlays. Full playback data loads
-on Play. The player has a frame seek control and fullscreen where supported.
+and exports its still and matching overlays. These players fetch the full
+recording on Play. Controls sit over the lower right of the scan on desktop
+and below it on narrow screens, with a seek slider and fullscreen where supported.
+
+All players stream the original XYZ points and draw at the recorded timestamps.
+The first cloud loads alongside the overlays. Playback starts when the measured
+transfer rate for both bytes and complete frames suggests the rest of the part
+can arrive in time. A paused seek needs only the requested frame. For runs
+split across files, the player keeps the current part and preloads the next one.
+Switching runs discards both and cancels any pending requests.
+
 Without `SWEEP_RECORDING_DIR`, the hero builds the simulation and omits the recordings.
 
 Serve the recorded build over HTTP. Set these headers on the compressed
@@ -107,17 +136,15 @@ transcode a cloud response to gzip, or mark a decoded response with
 
 Serve `.mjs` as `text/javascript`. Use an HTTP server to preview the whole site locally.
 
-The September 30, 2026 excerpt in the December preview contains 106 frames and 4,547,865
-XYZ samples. The build calculates the download size for each bundle.
-Timed playback uses the original timestamp
-intervals, pauses off screen and draws every frame in order. The camera displays
-points in the visible part of the sensor frame. Each cloud's inverse
-`mapFromLaserRowMajor` transform brings both recorded planner paths into
-that frame. The source mapped clouds and corrected poses differ by up to
-0.73 m per coordinate, and the point clouds have no per-point deskew. The
-path overlay is approximate. Cone overlays are indexed by scan timestamp
-and projected into its sensor frame. Recorded map markers can supply the
-blue and yellow classes where a verified pose is available.
+The build calculates the download size for each bundle. Timed playback
+follows the original timestamps, pauses off screen and draws each frame in
+order. Each scan's inverse `mapFromLaserRowMajor` transform brings the
+recorded planner paths into the sensor frame. Path alignment is approximate.
+
+The November trackdrive excerpt uses consecutive scans with per-point
+motion correction to the middle of each sweep. The cone detector ran offline
+on those same scans. Capture both WebP posters from the first frame with
+its final overlays.
 
 Include `cones-observed.json.gz` with the same frame and timestamp schema
 to use the exact LiDAR-frame detector marker positions. A recorded map
@@ -184,16 +211,23 @@ are served locally with the SIL Open Font License.
 ## Content and claims
 
 `content.js` uses the August 2026 LinkedIn history and the December 2026
-profile update. Christian confirmed that he became Software Lead on
-14 December 2026 and continues as Electrical Systems Engineer. The timeline
-opens at `snapshot`. Set `confirmedThrough` on a role to keep an earlier
-confirmation date. The chart hatches later months for that role.
+profile update. Christian joined UQ Racing as an Electrical and Software
+Member in March 2026. His Software Lead term runs from December 2026
+through December 2027. The degree and the member track share
+`expectedGraduation`. Setting `timelineEnd` on the membership keeps the
+role current on the résumé.
+
+The timeline opens at `snapshot`. All active tracks switch from solid fill
+to hatching at that marker, even when you select another month.
+If `confirmedThrough` predates `snapshot`, the readout and résumé show
+only the start date for an open role.
 
 - M1 Toolchain and Islet credit co-development with Ned Lane. M1 is described as independent community work with no MoTeC affiliation.
 - The DataAnnotation entry gives the contract start date and omits private
   assignments and clients.
-- Project flows (`path`) and notes paraphrase each README at the linked commit.
-- The hero caption (`scan` in `content.js`) identifies the recorded and simulated builds.
+- Public project notes describe the README at the linked commit. The LiDAR
+  evaluation entry covers Christian's labelling and scoring work at UQ Racing.
+- Only the simulated hero shows a caption. The UQ Racing entry links to the recordings.
 - Project pages reuse the same content. They add no copy beyond navigation labels.
 - `personal-website` (the rack itself) and the reserved hardware placeholder are left out on purpose.
 

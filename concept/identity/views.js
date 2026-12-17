@@ -42,12 +42,14 @@
     "November",
     "December",
   ];
-  const date = ([y, m, day]) => `${day ? day + " " : ""}${SHORT[m - 1]} ${y}`;
+  const date = ([y, m]) => `${SHORT[m - 1]} ${y}`;
   const span = (x) =>
     `${date(x.start)} to ${x.end ? `${date(x.end)}${x.expectedEnd ? " (expected)" : ""}` : "present"}`;
   const period = (event) => !event.end && event.confirmedThrough && index(event.confirmedThrough) < SNAP
     ? `Started ${date(event.start)}` : span(event);
   const repo = (p) => `https://github.com/C-Nucifora/${p.repo}`;
+  const projectNotes = (p) => `work/${p.id}.html`;
+  const projectHref = (p) => p.href ?? (p.repo ? repo(p) : projectNotes(p));
   const headline = (person) => person.headline.map((line) => `<span>${esc(line)}</span>`).join(" ");
   const download = '<a href="resume.pdf" download="Christian-Nucifora-Resume.pdf">Download résumé (PDF)</a>';
 
@@ -112,8 +114,13 @@ ${body}
   }
 
   function themePicker() {
-    return `<li><label class="theme-picker" hidden>Theme
-      <select data-theme-select>
+    return `<li class="theme-item"><label class="theme-picker" hidden>
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <g class="theme-system"><circle cx="12" cy="12" r="9"/><path fill="currentColor" d="M12 3a9 9 0 0 0 0 18Z"/></g>
+        <g class="theme-light"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g>
+        <path class="theme-dark" d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/>
+      </svg>
+      <select data-theme-select aria-label="Theme">
         <option value="system">System</option>
         <option value="light">Light</option>
         <option value="dark">Dark</option>
@@ -128,20 +135,31 @@ ${body}
 
   function hero(CN, recording) {
     const name = esc(CN.person.name);
-    const foot = recording
-      ? `<p class="caption">${esc(recording.cones ? "Recorded LiDAR, cones and planner paths. Alignment is approximate." : CN.scan.recorded)} <a href="uq-racing.html#recordings">Open replays</a></p><div class="scan-controls"><p class="scan-status" role="status"></p><button class="pause" type="button" hidden>Play recording (${recording.sizeMB} MB)</button><p class="scan-scroll-hint" hidden>Scroll to replay</p></div>`
-      : `<p class="caption">${esc(CN.scan.simulated)}</p><button class="pause" type="button" aria-pressed="false" hidden>Pause scan</button>`;
+    const skipLabel = recording ? "Skip LiDAR replay" : "Skip LiDAR scan";
+    const skipArrow = `<svg aria-hidden="true" width="0.75em" height="0.875em" viewBox="0 0 12 14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6 2v10M2 8l4 4 4-4"/>
+    </svg>`;
+    const intro = `<div class="hero-text"><h1>${name}</h1><p class="lede">${headline(CN.person)}</p></div>`;
+    const content = recording
+      ? `<div class="scan-controls">
+          <div>
+            <p class="scan-status" role="status"></p>
+            <p class="scan-scroll-hint" hidden>Scroll to replay</p>
+          </div>
+          <button class="pause" type="button" hidden>Play recording (${recording.sizeMB} MB)</button>
+        </div>${intro}`
+      : `${intro}<div class="hero-foot"><p class="caption">${esc(CN.scan.simulated)}</p><button class="pause" type="button" aria-pressed="false" hidden>Pause scan</button></div>`;
     const posterClasses = [
       "scan",
       recording?.poster && "scan-recorded",
       recording?.portraitPoster && "scan-recorded-portrait",
     ].filter(Boolean).join(" ");
-    return `<canvas class="${posterClasses}"${coneOverlay(recording)} aria-hidden="true"></canvas><nav class="bar" aria-label="Primary"><a class="mark" href="#top">${name}</a>${navigation()}</nav><div class="hero-text"><h1>${name}</h1><p class="lede">${headline(CN.person)}</p></div><div class="hero-foot">${foot}</div>`;
+    return `<canvas class="${posterClasses}"${coneOverlay(recording)} aria-hidden="true"></canvas><nav class="bar" aria-label="Primary"><a class="skip-replay" href="#log">${skipLabel}${skipArrow}</a>${navigation()}</nav>${content}`;
   }
 
   // Channels -----------------------------------------------------------------
-  // Months are indexed from January 2018. Each role is dashed after its
-  // last confirmed month, independently of the selected month.
+  // Months are indexed from January 2018. Scrubbing moves the cursor but
+  // keeps the boundary between past and future at the profile update.
 
   const FIRST_YEAR = 2018,
     LAST_YEAR = 2029;
@@ -173,7 +191,7 @@ ${body}
 
   function geometry(CN, W, { start = 0, size = TOTAL, compact = false } = {}) {
     const narrow = W < 560;
-    const left = narrow ? 64 : 92;
+    const left = narrow ? 80 : 92;
     const inset = 8;
     const top = 28;
     const trackH = compact ? 22 : narrow ? 34 : 46;
@@ -208,6 +226,7 @@ ${body}
 
   function drawTrack(events, g, color, lo) {
     const { x } = g;
+    const cutoff = x(SNAP + 0.5);
     const hi = lo - (g.compact ? 8 : g.narrow ? 12 : 16);
     let out = `<line class="trace" stroke="${color}" x1="${x(g.start)}" x2="${x(g.end)}" y1="${lo}" y2="${lo}" opacity=".38"/>`;
     for (const [position, event] of events.entries()) {
@@ -219,15 +238,16 @@ ${body}
       const endsHere = event.e < g.end;
       const start = x(Math.max(event.s, g.start));
       const end = x(Math.min(event.e + 1, g.end));
-      const split = event.confirmedThrough
-        ? Math.max(start, Math.min(end, x(index(event.confirmedThrough) + 1)))
-        : end;
+      const split = event.e <= SNAP ? end : Math.max(start, Math.min(end, cutoff));
       const labelStart = start + 4;
       const labelEnd = x(events[position + 1]?.s ?? g.end);
       if (!g.narrow && !g.compact && labelEnd > labelStart) {
         const label = esc(event.label || event.title);
         const clip = `label-${esc(event.id)}`;
-        out += `<clipPath id="${clip}"><rect x="${labelStart}" y="0" width="${labelEnd - labelStart}" height="${g.H}"/></clipPath><text class="pulse-label" x="${labelStart}" y="${hi - 5}" clip-path="url(#${clip})">${label}</text>`;
+        // The first label can move into the empty part of its track.
+        const left = position === 0 ? x(g.start) : labelStart;
+        const room = position === 0 ? ` style="--label-room:${labelEnd - labelStart}px"` : "";
+        out += `<clipPath id="${clip}"><rect x="${left}" y="0" width="${labelEnd - left}" height="${g.H}"/></clipPath><g clip-path="url(#${clip})"><text class="pulse-label" x="${labelStart}" y="${hi - 5}"${room}>${label}</text></g>`;
       }
       if (split > start) {
         out += `<rect class="fill" x="${start}" y="${hi}" width="${split - start}" height="${lo - hi}" fill="${color}"/>`;
@@ -270,19 +290,19 @@ ${body}
     return out;
   }
 
-  function readoutEvent(event) {
-    const title = esc(event.title);
-    const projectUrl = event.projectId && event.source?.url;
-    const name = projectUrl ? `<a href="${esc(projectUrl)}">${title}</a>` : title;
-    const org = !event.org ? "" : event.pageHref
-      ? ` <span><a href="${esc(event.pageHref)}">${esc(event.org)}</a></span>`
-      : ` <span>${esc(event.org)}</span>`;
-    let when = event.milestone ? date(event.start) : period(event);
-    if (projectUrl)
-      when += ` · ${esc(event.source.label)}`;
-    else if (event.source)
-      when += ` · <a href="${esc(event.source.url)}">${esc(event.source.label)}</a>`;
-    return `<li><strong>${name}</strong>${org}<p>${when}. ${esc(event.summary)}</p></li>`;
+  function readoutEvent(event, group) {
+    // A linked channel names the organisation once for all its roles.
+    const details = [];
+    if (event.org && !group.pageHref) details.push(esc(event.org));
+    if (event.source)
+      details.push(`<a href="${esc(event.source.url)}">${esc(event.source.label)}</a>`);
+    const when = event.milestone ? date(event.start) : period(event);
+    return `<li class="readout-event">
+      <strong>${esc(event.title)}</strong>
+      <span class="readout-date">${esc(when)}</span>
+      ${details.length ? `<span class="readout-detail">${details.join(" · ")}</span>` : ""}
+      <p>${esc(event.summary)}</p>
+    </li>`;
   }
 
   // An unselected (static) timeline lists every event within its group.
@@ -291,9 +311,13 @@ ${body}
       const events = eventsIn(CN, group)
         .filter((event) => m == null || (event.s <= m && m <= event.e))
         .sort((a, b) => b.s - a.s);
-      return events.length
-        ? [`<li class="readout-group" style="--c:${groupColor(group)}"><strong>${esc(group.label)}</strong><ul>${join(events, readoutEvent)}</ul></li>`]
-        : [];
+      if (!events.length) return [];
+      const label = esc(group.label);
+      const heading = group.pageHref ? `<a href="${esc(group.pageHref)}">${label}</a>` : label;
+      return [`<li class="readout-group" style="--c:${groupColor(group)}">
+        <h3>${heading}</h3>
+        <ul>${join(events, (event) => readoutEvent(event, group))}</ul>
+      </li>`];
     });
     return {
       month: m == null ? `${FIRST_YEAR} to ${LAST_YEAR}` : monthName(m),
@@ -305,20 +329,34 @@ ${body}
     const all = readout(CN, null);
     return `<div class="log-head">
       <h2 id="log-h">Timeline, ${FIRST_YEAR} to ${LAST_YEAR}</h2>
-      <p class="log-note">Updated ${monthName(SNAP)} · <a href="${esc(CN.person.linkedin)}">LinkedIn</a>. Hatched lines extend past confirmed dates. Dots mark new GitHub repositories.</p>
+      <p class="log-note">Updated ${monthName(SNAP)}. <a href="${esc(CN.person.linkedin)}">See more on LinkedIn</a>.</p>
     </div>
     <div class="timeline-controls" data-timeline-controls role="group" aria-label="Timeline view" hidden>
       <label class="timeline-zoom">Zoom
         <input id="timeline-zoom" type="range" min="0" max="${TOTAL - 3}" value="0" />
       </label>
       <button type="button" id="timeline-fit">Fit</button>
-      <label class="timeline-compact"><input id="timeline-compact" type="checkbox" /> Compact</label>
-      <details class="timeline-layers">
-        <summary>Channels</summary>
-        <div class="timeline-options">${join(CN.timeline.groups, (group) =>
-          `<label><input type="checkbox" value="${esc(group.id)}" checked /> ${esc(group.label)}</label>`,
-        )}</div>
-      </details>
+      <div class="timeline-filters">
+        <label class="timeline-compact"><input id="timeline-compact" type="checkbox" /> Compact</label>
+        <details class="timeline-layers">
+          <summary>
+            <span class="channel-dots" aria-hidden="true">${join(CN.timeline.groups, (group) =>
+              `<span style="--c:${groupColor(group)}"></span>`,
+            )}</span>
+            Channels
+            <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </summary>
+          <div class="timeline-options">
+            ${join(CN.timeline.groups, (group) =>
+              `<label style="--c:${groupColor(group)}">${esc(group.label)}<input type="checkbox" value="${esc(group.id)}" checked /></label>`,
+            )}
+            <div class="channel-actions">
+              <span id="channel-count"></span>
+              <button type="button">Show all</button>
+            </div>
+          </div>
+        </details>
+      </div>
       <p class="timeline-gestures">Drag to scrub. Scroll sideways to pan. Alt-scroll to zoom.</p>
     </div>
     <div class="chart" data-slot="chart">${chart(geometry(CN, 1200))}</div>
@@ -372,7 +410,7 @@ ${body}
         `<script src="${base}theme.js"></script>`,
         `<link rel="preload" href="${base}fonts/barlow-regular.woff2" as="font" type="font/woff2" crossorigin />`,
         `<link rel="preload" href="${base}fonts/barlow-semibold.woff2" as="font" type="font/woff2" crossorigin />`,
-        `<link rel="preload" href="${base}fonts/barlow-condensed-extrabold.woff2" as="font" type="font/woff2" crossorigin />`,
+        `<link rel="preload" href="${base}fonts/${resume ? "ibm-plex-sans-regular" : "barlow-condensed-extrabold"}.woff2" as="font" type="font/woff2" crossorigin />`,
       ].join("\n    "),
       body: `    <a class="skip" href="#main">Skip to content</a>
     <header class="top">
@@ -410,91 +448,74 @@ ${body}
       <p>Both checks pass on the fixed script. The <a href="${esc(e.ci)}">shared CI workflow</a> runs formatter and lint checks with pinned tools. It can also fail on warnings when enabled.</p>`;
   }
 
-  const isFeatured = (CN, id) => CN.featured.includes(id);
   const site = {
-    content(CN) {
-      return {
-        ...CN,
-        timeline: {
-          ...CN.timeline,
-          events: CN.timeline.events.filter((event) => !event.projectId || isFeatured(CN, event.projectId)),
-        },
-      };
-    },
-
     slots(CN, { recording }) {
-      const featured = CN.featured.map((id) => CN.projects.find((p) => p.id === id));
+      const featured = CN.featured.map((id) => {
+        const project = CN.projects.find((p) => p.id === id);
+        return project.overview ? { id, ...project.overview } : project;
+      });
       const common = shared(CN);
-      const other = (name, href, id) =>
-        `<li${id ? ` id="${esc(id)}"` : ""}><a href="${esc(href)}">${esc(name)}</a></li>`;
+      const projectDetails = (p) => {
+        if (p.repo)
+          return `<a class="project-notes" href="${esc(projectNotes(p))}">Project notes<span class="visually-hidden"> for ${esc(p.name)}</span></a>`;
+        if (recording && p.recordingsHref)
+          return `<a class="project-notes" href="${esc(p.recordingsHref)}">View LiDAR recordings</a>`;
+        return "";
+      };
       return {
         ...common,
         intro: common.intro + '<p><a href="uq-racing.html">My work with UQ Racing</a></p>',
-        log: log(site.content(CN)),
+        log: log(CN),
         hero: `<header class="hero">${hero(CN, recording)}</header>`,
         selected: join(
           featured,
           (p) => `<li class="project-brief" id="${esc(p.id)}">
             <div>
-              <h3><a href="${esc(repo(p))}">${esc(p.name)}<span class="visually-hidden"> on GitHub</span></a></h3>
+              <h3><a href="${esc(projectHref(p))}">${esc(p.name)}${p.repo ? '<span class="visually-hidden"> on GitHub</span>' : ""}</a></h3>
               <p class="project-kind">${esc(p.kind)}</p>
             </div>
             <div>
               <p>${esc(p.what)}</p>
-              <a class="project-notes" href="work/${esc(p.id)}.html">Project notes<span class="visually-hidden"> for ${esc(p.name)}</span></a>
+              ${projectDetails(p)}
             </div>
           </li>`,
         ),
-        others:
-          join(
-            CN.projects.filter((p) => !isFeatured(CN, p.id)),
-            (p) => other(p.name, repo(p), p.id),
-          ) + join(CN.smaller, (s) => other(s.name, repo(s))),
+        others: `<a href="${esc(CN.person.github)}?tab=repositories">More projects on GitHub <span aria-hidden="true">↗</span></a>`,
         signature: esc(CN.person.name),
       };
     },
 
     resumePage(CN) {
-      const { person, experience, projects, featured } = CN;
+      const { person, experience, projects } = CN;
       const find = (id) => experience.find((role) => role.id === id);
       const degree = find("uq");
       const electrical = find("uqr");
       const lead = find("uqr-software");
-      const roleLine = (role) => `<p class="resume-row">
-          <strong>${esc(role.title)}</strong> <span>${period(role)}</span>
-        </p>`;
+      const selected = person.resumeProjects.map((id) => projects.find((p) => p.id === id));
+      const profile = (url) => `<a href="${esc(url)}">${esc(url.replace(/^https:\/\/(www\.)?/, "").replace(/\/$/, ""))}</a>`;
+      const bullets = (items) => `<ul>${join(items, (item) => `<li>${esc(item)}</li>`)}</ul>`;
+      const roleLine = (role) => `<div class="resume-row">
+          <h4>${esc(role.title)}</h4> <span>${period(role)}</span>
+        </div>`;
       return sitePage(CN, {
         title: "Résumé",
         description: person.headline.join(" "),
         resume: true,
         body: `<article class="resume" aria-labelledby="resume-name">
         <header class="resume-head">
-          <p class="resume-download">${download}</p>
           <h1 id="resume-name">${esc(person.name)}</h1>
-          <p class="resume-role">${headline(person)}</p>
           <address>
-            <span>${esc(person.location)}</span>
-            <a href="mailto:${esc(person.email)}">${esc(person.email)}</a>
-            <a href="${esc(person.github)}">github.com/${esc(person.githubHandle)}</a>
-            <a href="${esc(person.linkedin)}">LinkedIn</a>
-          </address>
-        </header>
-        <section>
-          <h2>Experience</h2>
-          <div class="resume-entry">
-            <h3>${esc(lead.org)}</h3>
-            ${roleLine(lead)}
-            ${roleLine(electrical)}
-            <p>${esc(CN.racing.resume)}</p>
-          </div>
-          ${join([find("dataannotation"), find("st-leos")], (role) => `<div class="resume-entry">
-            <div class="resume-row">
-              <h3>${esc(role.title)} <span>· ${esc(role.org)}</span></h3>
-              <span>${period(role)}</span>
+            <div>
+              <span>${esc(person.location)}</span>
+              <a href="mailto:${esc(person.email)}">${esc(person.email)}</a>
             </div>
-            <p>${esc(role.summary)}</p>
-          </div>`)}
-        </section>
+            <div>
+              ${profile(person.github)}
+              ${profile(person.linkedin)}
+            </div>
+          </address>
+          <p class="resume-download">${download}</p>
+        </header>
         <section>
           <h2>Education</h2>
           <div class="resume-entry">
@@ -502,14 +523,35 @@ ${body}
               <h3>${esc(degree.org)}</h3>
               <span>${period(degree)}</span>
             </div>
-            <p>${esc(degree.title)}<br />${esc(degree.field)}</p>
+            <p class="resume-subtitle">${esc(degree.title)}</p>
+            <p>${esc(degree.field)}</p>
+          </div>
+        </section>
+        <section>
+          <h2>Engineering experience</h2>
+          <div class="resume-entry">
+            <h3>${esc(lead.org)} <span>Formula SAE</span></h3>
+            ${roleLine(lead)}
+            ${roleLine(electrical)}
+            ${bullets(CN.racing.resume)}
           </div>
         </section>
         <section>
           <h2>Selected projects</h2>
-          ${join(featured.map((id) => projects.find((p) => p.id === id)), (p) => `<div class="resume-entry">
-            <h3><a href="${esc(repo(p))}">${esc(p.name)}</a> <span>· ${esc(p.kind)}</span></h3>
-            <p>${esc(p.resume ?? p.what)}</p>
+          ${join(selected, (p) => `<div class="resume-entry">
+            <h3><a href="${esc(projectHref(p))}">${esc(p.name)}</a> <span>${esc(p.resume.stack)}</span></h3>
+            ${bullets(p.resume.bullets)}
+          </div>`)}
+        </section>
+        <section>
+          <h2>Employment</h2>
+          ${join([find("dataannotation"), find("st-leos")], (role) => `<div class="resume-entry">
+            <div class="resume-row">
+              <h3>${esc(role.title)}</h3>
+              <span>${period(role)}</span>
+            </div>
+            <p class="resume-subtitle">${esc(role.org)}${role.engagement ? `, ${esc(role.engagement)}` : ""}</p>
+            ${role.resume ? bullets([role.resume]) : ""}
           </div>`)}
         </section>
         <section>
@@ -522,7 +564,7 @@ ${body}
 
     projectPage(CN, i) {
       const p = CN.projects[i];
-      const home = `../#${p.id}`;
+      const home = CN.featured.includes(p.id) ? `../#${p.id}` : "../#work";
       return sitePage(CN, {
         title: p.name,
         description: p.summary,
@@ -541,7 +583,7 @@ ${body}
         </div>
         <aside class="case-facts" aria-label="Project details">
           <dl>${join(facts(p), ([label, value]) => `<dt>${label}</dt><dd>${value}</dd>`)}</dl>
-          <p class="case-sources">${sourceLinks(p)}</p>
+          ${p.repo ? `<p class="case-sources">${sourceLinks(p)}</p>` : ""}
         </aside>
       </section>
       <nav class="pager" aria-labelledby="more-h">
@@ -559,19 +601,20 @@ ${body}
         back: "./#log",
         backLabel: "Back to timeline",
         script: replays.length ? '<script type="module" src="recording.mjs"></script>' : "",
-        body: `${replays.length ? replayCarousel(replays) : ""}
-      <section class="case-body" aria-labelledby="team-h">
-        <div class="case-notes">
-          <h2 id="team-h">How the car sees the track</h2>
-          <p>${esc(team.example)}</p>
+        body: `<section class="cars" aria-label="Formula SAE cars">
+        <div class="car-placeholder" aria-hidden="true">
+          <span>EV</span><span>AV</span>
         </div>
-        <aside class="case-facts" aria-label="Team sources">
-          <ul>
-            <li><a href="${esc(team.software)}">Archived LiDAR processing project</a></li>
-            <li><a href="${esc(team.university)}">University team overview</a></li>
-          </ul>
-        </aside>
-      </section>`,
+        <div class="car-story">
+          <div class="case-notes">
+            ${join(team.body, (paragraph) => `<p>${esc(paragraph)}</p>`)}
+          </div>
+          <p class="car-links">
+            <a href="${esc(team.cars)}">Explore UQ Racing's cars</a>
+            ${replays.length ? '<a href="#recordings">View LiDAR recordings</a>' : ""}
+          </p>
+        </div>
+      </section>${replays.length ? replayCarousel(replays) : ""}`,
       });
     },
 
@@ -605,21 +648,21 @@ ${body}
   function replayPlayer(recording, inline = false) {
     const poster = recording.poster && !inline;
     return `<section class="replay" aria-label="LiDAR playback">
-        <div class="replay-controls">
+        <div class="replay-stage"${poster ? "" : " hidden"}>
+          ${poster ? '<img src="recording-poster.webp" alt="LiDAR returns and the planned path through the scene" />' : ""}
+          <canvas class="scan replay-canvas" data-recording="${esc(recording.assetPath)}" data-point-count="${recording.stillPointCount}"${coneOverlay(recording)} aria-hidden="true"></canvas>
+        </div>
+        <div class="scan-controls replay-controls">
+          <p class="scan-status" role="status"></p>
           <button class="pause" type="button" hidden>Play recording</button>
+          <button type="button" data-replay-fullscreen hidden>Fullscreen</button>
           <label class="replay-seek" hidden>
             <span class="visually-hidden">Recording position</span>
             <input type="range" data-replay-seek min="0" max="0" step="1" value="0" />
             <span data-replay-time aria-hidden="true"></span>
           </label>
-          <button type="button" data-replay-fullscreen hidden>Fullscreen</button>
-          <p class="scan-status" role="status"></p>
         </div>
         <noscript><p>Enable JavaScript to play the LiDAR recording.</p></noscript>
-        <div class="replay-stage"${poster ? "" : " hidden"}>
-          ${poster ? '<img src="recording-poster.webp" alt="LiDAR returns and the planned path through the scene" />' : ""}
-          <canvas class="scan replay-canvas" data-recording="${esc(recording.assetPath)}" data-point-count="${recording.stillPointCount}"${coneOverlay(recording)} aria-hidden="true"></canvas>
-        </div>
       </section>`;
   }
 
