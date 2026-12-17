@@ -1,7 +1,7 @@
 // LiDAR playback. Clouds stay in laser_link. Recorded map paths use the
 // inverse of each frame's mapFromLaser transform before camera projection.
 import { decodeFrame } from "./recording/decode.mjs";
-import { near, pathTopics, view, clipPathToSensor, focalLength, project } from "./recording-camera.mjs";
+import { near, pathTopics, view, clipPathToSensor, focalLength, project, drawCloud } from "./recording-camera.mjs";
 
 const canvas = document.querySelector(".scan");
 const button = document.querySelector(".pause");
@@ -226,17 +226,7 @@ function draw() {
   ctx.fillRect(0, 0, width, height);
   ctx.fillStyle = lightTheme ? "#185747" : "#92d3c7";
   ctx.globalAlpha = 0.48;
-  const minSize = 0.8 * markerScale;
-  const maxSize = 3 * markerScale;
-  const margin = 4 * markerScale;
-  for (let i = 0; i < cloud.length; i += 3) {
-    const p = view(cloud[i], cloud[i + 1], cloud[i + 2]);
-    if (p[2] < near) continue;
-    const [x, y] = screen(p);
-    if (x < -margin || x > width + margin || y < -margin || y > height + margin) continue;
-    const size = Math.min(maxSize, Math.max(minSize, (0.034 * focal) / p[2]));
-    ctx.fillRect(x - size / 2, y - size / 2, size, size);
-  }
+  drawCloud(ctx, cloud, width, height, focal, markerScale);
   ctx.globalAlpha = 1;
   const frame = points ? recording.manifest.frames[frameIndex] : null;
   const transform = frame ? frame.mapFromLaserRowMajor : still.transform;
@@ -325,8 +315,10 @@ function resize() {
   width = canvas.clientWidth;
   height = canvas.clientHeight;
   if (!points && !still) return;
-  canvas.width = Math.round(width * devicePixelRatio);
-  canvas.height = Math.round(height * devicePixelRatio);
+  const w = Math.round(width * devicePixelRatio);
+  const h = Math.round(height * devicePixelRatio);
+  if (canvas.width !== w) canvas.width = w;
+  if (canvas.height !== h) canvas.height = h;
   focal = focalLength(width, height);
   // The portrait still was captured at 844 CSS pixels tall. Match its enlarged markers.
   markerScale = portraitPoster.matches && canvas.classList.contains("scan-recorded-portrait")
@@ -610,7 +602,9 @@ if (seek) {
   const systemTheme = matchMedia("(prefers-color-scheme: light)");
   const root = document.documentElement;
   function updateTheme() {
-    lightTheme = root.dataset.theme ? root.dataset.theme === "light" : systemTheme.matches;
+    const light = root.dataset.theme ? root.dataset.theme === "light" : systemTheme.matches;
+    if (light === lightTheme) return;
+    lightTheme = light;
     draw();
   }
   new MutationObserver(updateTheme).observe(root, { attributeFilter: ["data-theme"] });

@@ -12,10 +12,13 @@ export const pathTopics = [
   ["/path_planner/planned_path", "#eef8f2", [6, 6]],
 ];
 
+const cameraY = (forward, up) => forward * sin + up * cos;
+const cameraDepth = (forward, up) => forward * cos - up * sin;
+
 export function view(x, y, z) {
   const forward = y + 7.5;
   const up = z - 2.7;
-  return [x, forward * sin + up * cos, forward * cos - up * sin];
+  return [x, cameraY(forward, up), cameraDepth(forward, up)];
 }
 
 export function mapToSensor([x, y, z], transform) {
@@ -73,4 +76,25 @@ export function focalLength(width, height) {
 
 export function project([x, y, depth], width, height, focal) {
   return [width * 0.5 + x * focal / depth, height * 0.41 - y * focal / depth];
+}
+
+// Use the same projection as the overlays without allocating two arrays per return.
+export function drawCloud(ctx, cloud, width, height, focal, markerScale) {
+  const center = width * 0.5;
+  const horizon = height * 0.41;
+  const minSize = 0.8 * markerScale;
+  const maxSize = 3 * markerScale;
+  const margin = 4 * markerScale;
+  for (let i = 0; i < cloud.length; i += 3) {
+    const forward = cloud[i + 1] + 7.5;
+    const up = cloud[i + 2] - 2.7;
+    const depth = cameraDepth(forward, up);
+    if (depth < near) continue;
+    const x = center + cloud[i] * focal / depth;
+    if (x < -margin || x > width + margin) continue;
+    const y = horizon - cameraY(forward, up) * focal / depth;
+    if (y < -margin || y > height + margin) continue;
+    const size = Math.min(maxSize, Math.max(minSize, (0.034 * focal) / depth));
+    ctx.fillRect(x - size / 2, y - size / 2, size, size);
+  }
 }
