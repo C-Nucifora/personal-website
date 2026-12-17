@@ -142,13 +142,10 @@ ${body}
     const intro = `<div class="hero-text"><h1>${name}</h1><p class="lede">${headline(CN.person)}</p></div>`;
     const content = recording
       ? `<div class="scan-controls">
-          <div>
-            <p class="scan-status" role="status"></p>
-            <p class="scan-scroll-hint" hidden>Scroll to replay</p>
-          </div>
+          <p class="scan-status" role="status"></p>
           <button class="pause" type="button" hidden>Play recording (${recording.sizeMB} MB)</button>
         </div>${intro}`
-      : `${intro}<div class="hero-foot"><p class="caption">${esc(CN.scan.simulated)}</p><button class="pause" type="button" aria-pressed="false" hidden>Pause scan</button></div>`;
+      : `${intro}<div class="hero-foot"><p class="caption">${esc(CN.scan.simulated)}</p><button class="pause" type="button" hidden>Play scan</button></div>`;
     const posterClasses = [
       "scan",
       recording?.poster && "scan-recorded",

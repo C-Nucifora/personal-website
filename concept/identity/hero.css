@@ -159,34 +159,26 @@ html:has(#log:target) {
   place-self: end;
   margin-inline: min(var(--gutter), 16vw);
   display: grid;
-  grid-template-columns: auto auto;
+  grid-template-columns: minmax(0, auto) auto;
   text-align: right;
   color: #c9dbd6;
 }
 .hero .scan-controls:has(.pause[hidden]) {
   visibility: hidden;
 }
-.scan-controls > div {
-  padding-block: 3px;
-}
-.hero .scan-controls p:not(:empty) {
+.hero .scan-status:not(:empty) {
   max-width: 16rem;
-  padding-inline: 14px 10px;
+  padding: 5px 12px 5px 16px;
 }
 .hero .scan-controls .pause {
-  grid-column: 2;
   justify-self: end;
 }
-@media (max-width: 25rem) {
-  .scan-controls > div {
-    display: contents;
+@media (max-width: 28rem) {
+  .hero .scan-controls {
+    grid-template-columns: 1fr;
   }
-  .hero .scan-controls .scan-status {
-    grid-column: 1 / -1;
-    justify-self: end;
-  }
-  .hero .scan-controls .scan-status:not(:empty) {
-    padding: 5px 15px 3px;
+  .hero .scan-status:not(:empty) {
+    padding-block: 8px;
   }
 }
 

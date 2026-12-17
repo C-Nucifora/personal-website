@@ -6,17 +6,12 @@ import { near, pathTopics, view, clipPathToSensor, focalLength, project, drawClo
 const canvas = document.querySelector(".scan");
 const button = document.querySelector(".pause");
 const playLabel = button.textContent;
-const loadLabel = playLabel.replace("Play", "Load");
 const status = document.querySelector(".scan-status");
 const seek = document.querySelector("[data-replay-seek]");
 const time = document.querySelector("[data-replay-time]");
-const scrollStory = document.querySelector(".scan-story");
-const scrollHint = document.querySelector(".scan-scroll-hint");
+const hero = canvas.closest(".hero");
 const carousel = document.querySelector("[data-replay-carousel]");
-const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-const shortViewport = matchMedia("(max-height: 350px)");
 const portraitPoster = matchMedia("(max-aspect-ratio: 3/4)");
-const scrollEnabled = () => scrollStory && !reducedMotion.matches && !shortViewport.matches;
 // The transparent canvas leaves the still visible until the first frame draws.
 const ctx = canvas.getContext("2d");
 const asset = (name) => new URL(`${canvas.dataset.recording ?? "recording"}/${name}`, import.meta.url);
@@ -161,7 +156,6 @@ let visible = true;
 let nextFrame = 0;
 let animation = 0;
 let seekAnimation = 0;
-let scrubbing = false;
 let pendingFrame;
 let currentChunk;
 let retryFrame;
@@ -173,7 +167,7 @@ function setButtonBusy(busy) {
 }
 
 function reportProgress(chunk) {
-  const prefix = scrubbing ? "Loading recording…" : "Buffering recording…";
+  const prefix = "Buffering recording…";
   const step = Math.min(80, Math.floor((chunk.offset / chunk.total) * 5) * 20);
   const text = step ? `${prefix} ${step}%` : prefix;
   if (status.textContent !== text) status.textContent = text;
@@ -254,17 +248,7 @@ function chunkUpdated(chunk) {
     return;
   }
   preloadNext(chunk);
-  if (scrubbing) {
-    if (chunk.next > 0) {
-      if (button.getAttribute("aria-disabled") === "true") {
-        setButtonBusy(false);
-        button.textContent = "Play recording";
-      }
-      queueScrollFrame();
-    }
-    if (chunk.complete) status.textContent = scrollEnabled() ? "Recording loaded." : "";
-    else reportProgress(chunk);
-  } else if (pendingFrame != null) {
+  if (pendingFrame != null) {
     if (pendingFrame >= chunk.next) {
       reportProgress(chunk);
       return;
@@ -415,10 +399,9 @@ function failRecording(error, index) {
     : "Recording couldn’t load. Try again.";
 }
 
-async function requestRecording(scroll = false) {
+async function requestRecording() {
   if (loading) return;
   loadFailed = false;
-  scrubbing = scroll;
   if (!recording) {
     loading = true;
     status.textContent = "Loading recording…";
@@ -440,12 +423,6 @@ async function requestRecording(scroll = false) {
     }
   }
 
-  if (scroll) {
-    retryFrame = undefined;
-    setButtonBusy(true);
-    chunkUpdated(selectChunk(0));
-    return;
-  }
   setButtonBusy(false);
   const beginning = !points || frameIndex === recording.manifest.frames.length - 1;
   const requested = seekAnimation ? seek.valueAsNumber : pendingFrame;
@@ -456,10 +433,6 @@ async function requestRecording(scroll = false) {
   waitForFrame(index);
 }
 
-let scrollFrame = 0;
-let lastScrollY = scrollY;
-let scrollInput = false;
-
 function clearScan() {
   points = undefined;
   ctx.resetTransform();
@@ -467,81 +440,18 @@ function clearScan() {
 }
 
 function cancelHeroRecording() {
-  if (!scrollStory || (!loading && (!recording || chunks.get(0)?.complete))) return;
+  if (!hero || (!loading && (!recording || chunks.get(0)?.complete))) return;
   selection.abort();
   selection = new AbortController();
   discardOtherChunks();
   currentChunk = recording = retryFrame = undefined;
-  loading = scrubbing = loadFailed = false;
-  stop(scrollEnabled() ? loadLabel : playLabel);
+  loading = loadFailed = false;
+  stop(playLabel);
   frameIndex = 0;
   // Reveal the opening poster if a partial download already drew a frame.
   clearScan();
   status.textContent = "";
   setButtonBusy(false);
-}
-
-function queueScrollFrame() {
-  if (scrollEnabled() && !scrollFrame) {
-    scrollFrame = requestAnimationFrame(drawScrollFrame);
-  }
-}
-
-function drawScrollFrame() {
-  scrollFrame = 0;
-  if (!scrollEnabled()) return;
-  const rect = scrollStory.getBoundingClientRect();
-  const heroHeight = scrollStory.firstElementChild.offsetHeight;
-  const moved = scrollY !== lastScrollY;
-  const scrolledDown = scrollInput && scrollY > lastScrollY;
-  if (moved) scrollInput = false;
-  lastScrollY = scrollY;
-  if (rect.bottom <= 0 || rect.top > 0) return;
-  if (moved && !scrubbing && recording && !loadFailed) {
-    stop("Play recording");
-    scrubbing = true;
-  }
-  // Scroll events also fire for fragment links and automatic scroll restoration.
-  if (scrolledDown && rect.top < 0 && rect.bottom >= heroHeight &&
-      !document.hidden && !recording && !loading && !loadFailed) {
-    requestRecording(true);
-  }
-  const chunk = chunks.get(0);
-  if (!scrubbing || !recording || !chunk) return;
-
-  const travel = rect.height - heroHeight;
-  if (travel <= 0) return;
-  const progress = Math.max(0, Math.min(1, -rect.top / travel));
-  const frames = recording.manifest.frames;
-  const timestamp = progress * frames.at(-1).timeSeconds;
-
-  // Select the latest frame at the scroll position that has arrived in full.
-  let low = 0;
-  let high = chunk.next;
-  while (low < high) {
-    const mid = (low + high) >> 1;
-    if (frames[mid].timeSeconds <= timestamp) low = mid + 1;
-    else high = mid;
-  }
-  const index = low - 1;
-  if (index >= 0 && (!points || index !== frameIndex)) showFrame(index);
-}
-
-function updateScrollMode() {
-  if (!scrollStory) return;
-  const enabled = scrollEnabled();
-  lastScrollY = scrollY;
-  scrollInput = false;
-  scrollStory.toggleAttribute("data-scroll-ready", enabled);
-  if (scrollHint) scrollHint.hidden = !enabled;
-  button.hidden = false;
-  if (!recording && !loading && !loadFailed)
-    button.textContent = enabled ? loadLabel : playLabel;
-  if (enabled) {
-    if (playing) stop("Resume recording");
-    if (recording && !loadFailed) scrubbing = true;
-    queueScrollFrame();
-  }
 }
 
 button.addEventListener("click", () => {
@@ -550,7 +460,7 @@ button.addEventListener("click", () => {
     stop("Resume recording");
     return;
   }
-  requestRecording(scrollEnabled() && (!recording || (loadFailed && scrubbing)));
+  requestRecording();
 });
 
 seek?.addEventListener("input", () => {
@@ -584,7 +494,7 @@ function syncVisibility() {
   if (visible && !document.hidden) resume();
   else {
     // A tab switch pauses explicit playback. Leaving the hero still cancels a partial transfer.
-    if (!visible || loading || scrubbing) cancelHeroRecording();
+    if (!visible) cancelHeroRecording();
     cancelAnimationFrame(animation);
     animation = 0;
   }
@@ -629,42 +539,11 @@ if (seek) {
   if (!carousel) loadStill(Number(canvas.dataset.pointCount), selection.signal);
 }
 
-if (scrollStory) {
-  const noteScrollInput = () => {
-    if (scrollEnabled() && scrollStory.getBoundingClientRect().bottom > 0)
-      scrollInput = true;
-  };
-  window.addEventListener("wheel", (event) => {
-    if (event.deltaY > 0 && !event.ctrlKey && !event.metaKey) noteScrollInput();
-  }, { passive: true });
-  window.addEventListener("touchmove", (event) => {
-    if (event.touches.length === 1) noteScrollInput();
-  }, { passive: true });
-  window.addEventListener("keydown", (event) => {
-    if (!event.defaultPrevented && !event.ctrlKey && !event.metaKey && !event.altKey &&
-        ["ArrowDown", "PageDown", " "].includes(event.key) &&
-        !event.target.closest("input, select, textarea, [contenteditable]") &&
-        !(event.key === " " && event.target.closest("button"))) {
-      lastScrollY = scrollY;
-      noteScrollInput();
-    }
-  });
-  document.addEventListener("click", (event) => {
-    const link = event.target.closest("a[href]");
-    if (!link) return;
-    scrollInput = false;
-    if (!link.matches(".skip-replay") || event.defaultPrevented ||
-        event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    cancelHeroRecording();
-    if (playing) stop("Resume recording");
-  });
-  window.addEventListener("hashchange", () => { scrollInput = false; });
-  window.addEventListener("scroll", queueScrollFrame, { passive: true });
-  window.addEventListener("resize", queueScrollFrame);
-  reducedMotion.addEventListener("change", updateScrollMode);
-  shortViewport.addEventListener("change", updateScrollMode);
-  updateScrollMode();
-}
+hero?.querySelector(".skip-replay").addEventListener("click", (event) => {
+  if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  cancelHeroRecording();
+  if (playing) stop("Resume recording");
+});
 
 if (carousel) {
   const slides = [...carousel.querySelectorAll("[data-replay-card]")];

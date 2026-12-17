@@ -127,11 +127,10 @@ The build copies `manifest.json`, `lidar.bin.br`, `paths.json.gz` and
 is present, the build checks its timestamps against the cloud manifest and
 copies it alongside the other assets. The source export stays outside Git.
 
-The homepage shows a poster until the visitor scrolls down or presses
-Load recording. The skip link goes straight to the timeline and cancels
-any unfinished transfer. Scrolling scrubs through complete frames as they
-arrive. Play becomes available after the first frame. In very short windows
-and with reduced motion enabled, the hero starts with a Play button.
+The homepage shows a poster until the visitor presses Play. Scrolling
+does not start a download or pin the page. Skipping the replay or moving
+the player off screen cancels an unfinished transfer. The simulated
+fallback also starts with a still.
 
 The UQ Racing page
 (`uq-racing.html#recordings`) features an inline carousel that draws a

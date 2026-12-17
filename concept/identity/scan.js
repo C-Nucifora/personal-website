@@ -39,7 +39,7 @@
     now = 0;
   let running = !reduced.matches,
     visible = true,
-    userPaused = false;
+    userPaused = true;
 
   function buildTrack() {
     const samples = [];
@@ -310,7 +310,6 @@
 
   pauseButton.addEventListener("click", () => {
     userPaused = !userPaused;
-    pauseButton.setAttribute("aria-pressed", String(userPaused));
     pauseButton.textContent = userPaused ? "Play scan" : "Pause scan";
     if (!userPaused) start();
   });

@@ -300,7 +300,7 @@ let replays = [];
 if (recording) {
   scan = await readRecording(recording);
   if (scan.manifest.chunks)
-    throw new Error("The scroll hero requires a single-file LiDAR clip");
+    throw new Error("The homepage requires a single-file LiDAR clip");
   if (!(await readFile(path.join(recording, "decode.mjs"), "utf8")).trim())
     throw new Error("The replay bundle has an empty decode.mjs");
   scan.assets.push("decode.mjs");
