@@ -443,6 +443,20 @@
       "Contribute to electrical systems for both the autonomous and electric cars.",
     ],
     summary: "UQ Racing is the University of Queensland's Formula SAE team. I lead the software team and work on the electrical systems in both cars.",
+    renders: [
+      {
+        id: "e42",
+        model: "EV26",
+        caption: "Electric · E42",
+        alt: "Three-quarter view of the electric car showing its carbon fibre front wing and sidepods.",
+      },
+      {
+        id: "a48",
+        model: "AV26",
+        caption: "Autonomous · A48",
+        alt: "Three-quarter view of the autonomous car with a carbon fibre seat and a purple stripe along the bodywork.",
+      },
+    ],
     // Placeholder paragraphs for the cars and my involvement with the team.
     body: [
       "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",

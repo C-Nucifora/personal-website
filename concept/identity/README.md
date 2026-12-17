@@ -20,6 +20,13 @@ JavaScript. Serve recorded playback over HTTP with the headers below.
 pages. `hero.css` styles the LiDAR hero, and `channels.js` and `channels.css`
 hold the timeline interactions and styles.
 
+The UQ Racing page pairs EV26 and AV26. The AV26 livery is a reconstruction
+based on team photos and decals. Export each transparent 3:2 render to
+`cars/` as WebP at 640, 1280 and 1920 pixels wide. Keep the tyres on the same
+baseline. Edit the captions and alt text in `racing.renders` in `content.js`.
+Keep the Blender scenes, CAD, photos and full-size PNGs outside the public
+repository.
+
 ## Links
 
 - `#log` skips the LiDAR replay and moves focus to the timeline.

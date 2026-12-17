@@ -400,7 +400,7 @@ ${body}
     )}<li><a href="${base}resume.html"${resume ? ' aria-current="page"' : ""}>Résumé</a></li>${themePicker()}</ul>`;
   }
 
-  function sitePage(CN, { title, description, back, backLabel, body, base = "", script = "", resume = false }) {
+  function sitePage(CN, { title, description, back, backLabel, body, base = "", script = "", resume = false, illustration = "" }) {
     return doc({
       base,
       title: `${title}, ${CN.person.name}`,
@@ -421,7 +421,7 @@ ${body}
       ${resume ? "" : `<section class="case-title" aria-labelledby="name">
         <p class="case-back"><a href="${back}">${backLabel}</a></p>
         <h1 id="name">${esc(title)}</h1>
-        <p class="case-deck">${esc(description)}</p>
+        <p class="case-deck">${esc(description)}</p>${illustration}
       </section>`}
       ${body}
     </main>
@@ -601,10 +601,17 @@ ${body}
         back: "./#log",
         backLabel: "Back to timeline",
         script: replays.length ? '<script type="module" src="recording.mjs"></script>' : "",
+        illustration: `
+        <div class="car-pair">
+          ${join(team.renders, (car) => `<figure class="car-render">
+            <img src="cars/${esc(car.id)}-1280.webp"
+              srcset="cars/${esc(car.id)}-640.webp 640w, cars/${esc(car.id)}-1280.webp 1280w, cars/${esc(car.id)}-1920.webp 1920w"
+              sizes="(max-width: 640px) min(92vw, 560px), (max-width: 1280px) 45vw, 576px"
+              width="1920" height="1280" fetchpriority="high" alt="${esc(car.alt)}">
+            <figcaption><strong>${esc(car.model)}</strong> <span>${esc(car.caption)}</span></figcaption>
+          </figure>`)}
+        </div>`,
         body: `<section class="cars" aria-label="Formula SAE cars">
-        <div class="car-placeholder" aria-hidden="true">
-          <span>EV</span><span>AV</span>
-        </div>
         <div class="car-story">
           <div class="case-notes">
             ${join(team.body, (paragraph) => `<p>${esc(paragraph)}</p>`)}
