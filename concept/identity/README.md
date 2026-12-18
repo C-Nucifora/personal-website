@@ -77,8 +77,9 @@ when the build includes recordings.
 `m1.mjs` builds the chart from three runs of the public
 [`Sensors.Filter` script](https://github.com/C-Nucifora/m1-tools/blob/a8fc3dd83fd09ad1c21f6988637e9d2ad13ecb98/tests/acceptance-corpus/Scripts/Sensors.Filter.m1scr).
 The filter, formatter, type checker and timing examples use saved results.
-Their controls work without JavaScript. Only the CAN bit switches need
-`m1-can.js`. The site never runs M1 Script in the browser.
+Their controls work without JavaScript. `m1-demos.js` also announces changes to
+the type check and enables the CAN bit switches. The site never runs M1 Script
+in the browser.
 
 To regenerate the traces, use `m1-eval` 0.6.1 with `Project.m1prj` and
 `parameters.m1cfg` from `tests/acceptance-corpus` in `m1-tools` at `a8fc3dd`.

@@ -29,7 +29,7 @@ const assets = [
   "site.css",
   "m1.css",
   "m1-article.css",
-  "m1-can.js",
+  "m1-demos.js",
   ...CN.racing.renders.flatMap(({ id }) =>
     [640, 1280, 1920].map((width) => `cars/${id}-${width}.webp`),
   ),

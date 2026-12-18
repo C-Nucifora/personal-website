@@ -126,11 +126,16 @@
   width: 1.6em;
   border-radius: 4px;
 }
-/* Collapse unused table rows but reserve the space for the longest result. */
-.m1-timing:has([value="original"]:not(:checked)) [data-log="original"],
-.m1-timing:has([value="missing"]:not(:checked)) [data-log="missing"],
-.m1-timing:has([value="duplicate"]:not(:checked)) [data-log="duplicate"] {
-  visibility: collapse;
+/* Remove inactive rows in WebKit too, but reserve the longest note's height. */
+.m1-timing:has([value="original"]:not(:checked)) tr[data-log="original"],
+.m1-timing:has([value="missing"]:not(:checked)) tr[data-log="missing"],
+.m1-timing:has([value="duplicate"]:not(:checked)) tr[data-log="duplicate"] {
+  display: none;
+}
+.m1-timing:has([value="original"]:not(:checked)) p[data-log="original"],
+.m1-timing:has([value="missing"]:not(:checked)) p[data-log="missing"],
+.m1-timing:has([value="duplicate"]:not(:checked)) p[data-log="duplicate"] {
+  visibility: hidden;
 }
 @supports not selector(:has(:checked)) {
   .m1-source label,
@@ -270,7 +275,11 @@
     width: 100%;
   }
 }
-@media (max-width: 400px) {
+@media (max-width: 27rem) {
+  .m1-bits {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    row-gap: 10px;
+  }
   .m1-byte output {
     flex-direction: column;
     gap: 0;

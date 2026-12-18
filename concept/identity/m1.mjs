@@ -132,10 +132,11 @@ function scriptExample(filter, esc) {
             <label><input type="checkbox" name="typo" aria-controls="m1-code m1-check"> Remove the space</label>
           </figcaption>
           <pre class="code" id="m1-code"><code class="m1-before">${code(filter.before)}</code><code class="m1-after">${code(filter.script)}</code></pre>
-          <div id="m1-check" class="m1-result" aria-live="polite" aria-atomic="true">
+          <div id="m1-check" class="m1-result">
             <p class="m1-valid"><strong>No errors.</strong> The type checker found <code>Filter Alpha</code> in the project.</p>
             <p class="m1-invalid"><strong>Two errors.</strong> <code>T001</code> can’t resolve <code>FilterAlpha</code>. <code>T094</code> reports that nothing reads <code>Filter Alpha</code>.</p>
           </div>
+          <span class="visually-hidden" role="status" id="m1-feedback"></span>
         </figure>`;
 }
 
@@ -196,7 +197,7 @@ function canExample() {
 export function toolchainPage(p, { esc, repo }) {
   return {
     styles: ["../m1.css", "../m1-article.css"],
-    script: '<script src="../m1-can.js"></script>',
+    script: '<script src="../m1-demos.js"></script>',
     illustration: `
       <section class="m1-demo" aria-labelledby="filter-h">
         <div class="m1-question">
