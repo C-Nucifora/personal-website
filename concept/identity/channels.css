@@ -600,7 +600,6 @@ main > nav,
   padding-bottom: clamp(48px, 7vw, 96px);
 }
 .pager > h2,
-.about > h2,
 .contact > h2 {
   font-size: var(--body);
   font-weight: var(--bold);

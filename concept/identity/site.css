@@ -267,13 +267,10 @@
   font-size: var(--body);
   font-weight: var(--bold);
 }
-.project-index,
-.about-body {
+.project-index {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   column-gap: clamp(28px, 5vw, 72px);
-}
-.project-index {
   border-bottom: 1px solid var(--grid);
 }
 .project-brief {
@@ -352,8 +349,7 @@
   margin-top: 18px;
 }
 @media (max-width: 760px) {
-  .project-index,
-  .about-body {
+  .project-index {
     grid-template-columns: minmax(0, 1fr);
   }
   .project-brief + .project-brief {
@@ -362,24 +358,65 @@
 }
 
 /* About and contact */
-.about-body {
-  margin-top: clamp(18px, 2vw, 28px);
+.about > h2 {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  row-gap: 1em;
+  column-gap: 24px;
+  font-size: clamp(1.5rem, 2.5vw, 2rem);
+  letter-spacing: -0.015em;
+  line-height: 1.16;
+}
+.about > h2::before,
+.about > h2::after {
+  content: "";
+  height: 1px;
+  background: var(--ink);
+}
+.about-body {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  margin-top: clamp(20px, 2.2vw, 28px);
+  align-items: center;
+  gap: clamp(18px, 3.4vw, 48px);
   text-wrap: pretty;
 }
 .about-lead {
-  display: flex;
-  align-items: center;
-  gap: clamp(16px, 2vw, 28px);
-  font-size: clamp(1.0625rem, 1.55vw, 1.3125rem);
+  text-align: right;
+  text-wrap: balance;
+  font-size: clamp(1.2rem, 1.75vw, 1.5rem);
   line-height: 1.4;
 }
-.about-lead img {
-  flex: none;
-  width: clamp(64px, 8vw, 96px);
-  height: auto;
+.about-portrait {
+  grid-column: 2;
+  grid-row: 1;
+  width: 92px;
+  aspect-ratio: 1;
+  overflow: hidden;
   border-radius: 50%;
+}
+.about-portrait img {
+  display: block;
+  width: 108%;
+  height: auto;
+  margin-left: -1%;
+}
+@media (max-width: 920px) {
+  .about-body {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    text-align: center;
+  }
+  .about-portrait {
+    grid-column: 1;
+  }
+  .about-body p {
+    max-width: 60ch;
+  }
+  .about-body .about-lead {
+    max-width: 36ch;
+    text-align: center;
+  }
 }
 .contact address {
   display: grid;
