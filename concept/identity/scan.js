@@ -312,11 +312,15 @@
     requestAnimationFrame(frame);
   }
 
-  pauseButton.addEventListener("click", () => {
-    userPaused = !userPaused;
-    pauseButton.textContent = userPaused ? "Play scan" : "Pause scan";
+  function setPaused(paused) {
+    userPaused = paused;
+    pauseButton.querySelector(".scan-action").textContent = paused ? "Play" : "Pause";
+    pauseButton.toggleAttribute("data-playing", !paused);
     if (!userPaused) start();
-  });
+  }
+
+  pauseButton.addEventListener("click", () => setPaused(!userPaused));
+  document.querySelector(".skip-replay").addEventListener("click", () => setPaused(true));
 
   reduced.addEventListener("change", () => {
     running = !reduced.matches;

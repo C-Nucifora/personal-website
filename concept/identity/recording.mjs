@@ -5,7 +5,8 @@ import { near, pathTopics, view, clipPathToSensor, focalLength, project, drawClo
 
 const canvas = document.querySelector(".scan");
 const button = document.querySelector(".pause");
-const playLabel = button.textContent;
+const action = button.querySelector(".scan-action");
+const size = button.querySelector(".scan-size");
 const status = document.querySelector(".scan-status");
 const seek = document.querySelector("[data-replay-seek]");
 const time = document.querySelector("[data-replay-time]");
@@ -347,11 +348,17 @@ function resize(force = false) {
   draw();
 }
 
+function setAction(label) {
+  action.textContent = label;
+  button.toggleAttribute("data-playing", playing);
+  if (size) size.hidden = label !== "Play" && label !== "Retry";
+}
+
 function stop(label) {
   playing = false;
   if (pendingFrame != null) status.textContent = "";
   pendingFrame = undefined;
-  button.textContent = label;
+  setAction(label);
   cancelAnimationFrame(animation);
   animation = 0;
 }
@@ -362,7 +369,7 @@ function tick(now) {
   if (now >= nextFrame) {
     const frames = recording.manifest.frames;
     if (frameIndex === frames.length - 1) {
-      stop("Replay recording");
+      stop("Replay");
       return;
     }
     const next = frames[frameIndex + 1].chunk ?? 0;
@@ -386,7 +393,7 @@ function resume() {
 
 function failRecording(error, index) {
   console.warn("LiDAR playback:", error);
-  stop("Retry recording");
+  stop("Retry");
   loadFailed = true;
   loading = false;
   retryFrame = index;
@@ -429,7 +436,7 @@ async function requestRecording() {
   const index = retryFrame ?? requested ?? (beginning ? 0 : frameIndex);
   retryFrame = undefined;
   playing = true;
-  button.textContent = "Pause recording";
+  setAction("Pause");
   waitForFrame(index);
 }
 
@@ -446,7 +453,7 @@ function cancelHeroRecording() {
   discardOtherChunks();
   currentChunk = recording = retryFrame = undefined;
   loading = loadFailed = false;
-  stop(playLabel);
+  stop("Play");
   frameIndex = 0;
   // Reveal the opening poster if a partial download already drew a frame.
   clearScan();
@@ -457,7 +464,7 @@ function cancelHeroRecording() {
 button.addEventListener("click", () => {
   if (button.getAttribute("aria-disabled") === "true") return;
   if (playing) {
-    stop("Resume recording");
+    stop("Resume");
     return;
   }
   requestRecording();
@@ -467,7 +474,7 @@ seek?.addEventListener("input", () => {
   const index = seek.valueAsNumber;
   retryFrame = undefined;
   loadFailed = false;
-  stop(index === recording.manifest.frames.length - 1 ? "Replay recording" : "Resume recording");
+  stop(index === recording.manifest.frames.length - 1 ? "Replay" : "Resume");
   updatePosition(index);
   // A drag may cross several files between paints. Only fetch the final target.
   if (!seekAnimation) seekAnimation = requestAnimationFrame(() => waitForFrame(seek.valueAsNumber));
@@ -486,7 +493,8 @@ if (fullscreen && document.fullscreenEnabled) {
     }
   });
   document.addEventListener("fullscreenchange", () => {
-    fullscreen.textContent = document.fullscreenElement ? "Exit fullscreen" : "Fullscreen";
+    fullscreen.title = document.fullscreenElement ? "Exit fullscreen" : "Fullscreen";
+    fullscreen.setAttribute("aria-label", fullscreen.title);
   });
 }
 
@@ -536,7 +544,7 @@ if (seek) {
 hero?.querySelector(".skip-replay").addEventListener("click", (event) => {
   if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   cancelHeroRecording();
-  if (playing) stop("Resume recording");
+  if (playing) stop("Resume");
 });
 
 if (carousel) {
@@ -550,7 +558,7 @@ if (carousel) {
     selection.abort();
     selection = new AbortController();
     const { signal } = selection;
-    stop("Play recording");
+    stop("Play");
     cancelAnimationFrame(seekAnimation);
     seekAnimation = 0;
     discardOtherChunks();

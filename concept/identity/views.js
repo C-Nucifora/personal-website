@@ -146,19 +146,33 @@ ${body}
     return `<div class="${classes}" ${label}></div>`;
   }
 
+  function playButton(noun, sizeMB) {
+    return `<button class="pause" type="button" hidden>
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+        <circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" stroke-width="1.5"/>
+        <path class="play-icon" d="M9.5 7.5v9l7-4.5z"/>
+        <path class="pause-icon" d="M8.5 8h2.5v8H8.5zm4.5 0h2.5v8H13z"/>
+      </svg>
+      <span class="scan-action">Play</span><span class="visually-hidden"> ${noun}</span>
+      ${sizeMB ? `<span class="scan-size">${sizeMB} MB</span>` : ""}
+    </button>`;
+  }
+
   function hero(CN, recording) {
     const name = esc(CN.person.name);
     const skipLabel = recording ? "Skip LiDAR replay" : "Skip LiDAR scan";
-    const skipArrow = `<svg aria-hidden="true" width="0.75em" height="0.875em" viewBox="0 0 12 14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    const skipArrow = `<svg aria-hidden="true" width="0.75em" height="0.875em" viewBox="0 0 12 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
       <path d="M6 2v10M2 8l4 4 4-4"/>
     </svg>`;
-    const intro = `<div class="hero-text"><h1>${name}</h1><p class="lede">${headline(CN.person)}</p></div>`;
-    const content = recording
-      ? `<div class="scan-controls">
-          <p class="scan-status" role="status"></p>
-          <button class="pause" type="button" hidden>Play recording (${recording.sizeMB} MB)</button>
-        </div>${intro}`
-      : `${intro}<div class="hero-foot"><p class="caption">${esc(CN.scan.simulated)}</p><button class="pause" type="button" hidden>Play scan</button></div>`;
+    const content = `<div class="scan-controls">
+        ${recording ? '<p class="scan-status" role="status"></p>' : ""}
+        ${playButton(recording ? "recording" : "scan", recording?.sizeMB)}
+      </div>
+      <div class="hero-text">
+        <h1>${name}</h1>
+        <p class="lede">${headline(CN.person)}</p>
+        ${recording ? "" : `<p class="caption">${esc(CN.scan.simulated)}</p>`}
+      </div>`;
     return `${scanPoster(recording, true)}<canvas class="scan"${coneOverlay(recording)} aria-hidden="true"></canvas><nav class="bar" aria-label="Primary"><a class="skip-replay" href="#work">${skipLabel}${skipArrow}</a>${navigation()}</nav>${content}`;
   }
 
@@ -693,13 +707,18 @@ ${body}
         </div>
         <div class="scan-controls replay-controls">
           <p class="scan-status" role="status"></p>
-          <button class="pause" type="button" hidden>Play recording</button>
-          <button type="button" data-replay-fullscreen hidden>Fullscreen</button>
+          ${playButton("recording")}
           <label class="replay-seek" hidden>
             <span class="visually-hidden">Recording position</span>
             <input type="range" data-replay-seek min="0" max="0" step="1" value="0" />
             <span data-replay-time aria-hidden="true"></span>
           </label>
+          <button type="button" data-replay-fullscreen aria-label="Fullscreen" title="Fullscreen" hidden>
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 7V3h4m6 0h4v4m0 6v4h-4m-6 0H3v-4"/>
+              <path d="M7 3v4H3m14 0h-4V3m0 14v-4h4M3 13h4v4"/>
+            </svg>
+          </button>
         </div>
         <noscript><p>Enable JavaScript to play the LiDAR recording.</p></noscript>
       </section>`;

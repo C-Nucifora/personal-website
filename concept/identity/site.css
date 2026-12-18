@@ -66,6 +66,19 @@
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
+  --scan-bg: #0b1f2a;
+  --scan-ink: #e8f0ee;
+  --scan-muted: #c9dbd6;
+  --scan-focus: #ffd43b;
+}
+/* Posters and canvas follow this preference even without light-dark(). */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --scan-bg: #0b1f2a;
+    --scan-ink: #e8f0ee;
+    --scan-muted: #c9dbd6;
+    --scan-focus: #ffd43b;
+  }
 }
 
 @supports (color: light-dark(white, black)) {
@@ -78,10 +91,6 @@
     --channel-education: light-dark(#1f5fd6, #8db9ff);
     --channel-team: light-dark(#7a5cc2, #c4acff);
     --channel-work: light-dark(#0e9f75, #6bd6b4);
-    --scan-bg: light-dark(#e5edf1, #0b1f2a);
-    --scan-ink: light-dark(#132033, #e8f0ee);
-    --scan-muted: light-dark(#354c60, #c9dbd6);
-    --scan-focus: light-dark(#1f5fd6, #ffd43b);
   }
 }
 
@@ -145,8 +154,7 @@
     gap: 10px;
     padding-block: 14px;
   }
-  .top .mark,
-  .hero .bar .skip-replay {
+  .top .mark {
     display: inline-flex;
     align-items: center;
     min-height: 40px;
@@ -206,9 +214,6 @@
     --display: 13vw;
   }
 }
-.hero-text {
-  max-width: none;
-}
 
 .scan-story {
   --hero-height: max(560px, min(100svh, 980px));
@@ -216,10 +221,6 @@
 @media (max-width: 560px) and (max-height: 720px) {
   .hero .lede {
     margin-top: 14px;
-  }
-  .hero-foot {
-    padding-block: 16px;
-    row-gap: 8px;
   }
 }
 
@@ -235,10 +236,6 @@
   }
   .hero .lede {
     margin-top: 10px;
-  }
-  .hero-foot {
-    gap: 8px 20px;
-    padding-block: 12px;
   }
 }
 
@@ -640,25 +637,45 @@
 /* The hero, the carousel and the individual recordings share a Play button. */
 .scan-controls {
   align-items: center;
-  background: color-mix(in srgb, var(--scan-bg) 86%, transparent);
   color: var(--scan-ink);
-  border-radius: 24px;
   font-size: var(--small);
   line-height: 1.35;
 }
-.scan-controls .scan-status {
-  color: var(--scan-ink);
+.scan-status:empty {
+  display: none;
 }
 .scan-controls .pause {
   min-height: 44px;
-  padding-inline: 12px;
-  background: var(--scan-ink);
-  color: var(--scan-bg);
+  min-width: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.9375rem;
   font-weight: var(--bold);
+  cursor: pointer;
 }
-.scan-controls .pause:not([aria-disabled="true"]):is(:hover, :focus-visible) {
-  background: #ffd43b;
-  color: #0b1f2a;
+.scan-controls .pause:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.pause[data-playing] .play-icon,
+.pause:not([data-playing]) .pause-icon {
+  display: none;
+}
+.scan-size {
+  border-left: 1px solid color-mix(in srgb, currentColor 45%, transparent);
+  padding-left: 8px;
+  font-size: var(--small);
+  font-weight: 400;
+  line-height: 1;
+  color: var(--scan-muted);
+}
+.pause:not([aria-disabled="true"]):is(:hover, :focus-visible) .scan-action {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 .scan-controls .pause:is(:disabled, [aria-disabled="true"]) {
   cursor: wait;
@@ -761,8 +778,10 @@
   place-self: end;
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  padding: 4px;
+  gap: 0 12px;
+  padding: 0 12px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--scan-bg) 92%, transparent);
   min-width: 0;
 }
 .replay-controls:has(.pause[hidden]) {
@@ -771,7 +790,6 @@
 .replay-controls :focus-visible {
   outline-color: var(--scan-focus);
 }
-.replay-controls button,
 .replay-arrows button,
 .replay-tabs button {
   font: inherit;
@@ -783,16 +801,26 @@
   padding: 8px 14px;
   cursor: pointer;
 }
-.replay-controls button {
-  min-height: 44px;
-  color: inherit;
-  border-color: transparent;
-}
 .replay-controls [data-replay-fullscreen] {
-  border-color: color-mix(in srgb, var(--scan-ink) 45%, transparent);
+  cursor: pointer;
+  min-width: 44px;
+  min-height: 44px;
+  margin-right: -8px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  color: inherit;
+}
+.replay-controls [data-replay-fullscreen] svg {
+  display: block;
+  margin: auto;
+}
+.replay:not(:fullscreen) [data-replay-fullscreen] path:last-child,
+.replay:fullscreen [data-replay-fullscreen] path:first-child {
+  display: none;
 }
 .replay-controls [data-replay-fullscreen]:is(:hover, :focus-visible) {
-  border-color: currentColor;
+  color: var(--scan-focus);
 }
 .replay-seek:not([hidden]) {
   flex: 1 1 12rem;
@@ -812,10 +840,7 @@
 }
 .replay-controls .scan-status:not(:empty) {
   flex-basis: 100%;
-  padding: 6px 12px 0;
-}
-.replay-controls .scan-status:empty {
-  display: none;
+  padding-top: 8px;
 }
 /* Keep the slider outside the swipe target, even when it overlays the canvas. */
 @media (min-width: 681px) {
@@ -839,6 +864,21 @@
   }
   .replay:fullscreen .replay-controls {
     margin: 10px;
+  }
+}
+@media (max-width: 30rem) {
+  .replay-controls {
+    column-gap: 8px;
+  }
+  .replay-seek:not([hidden]) {
+    flex: 1 1 6rem;
+    flex-direction: column;
+    gap: 6px;
+    padding: 0 0 6px;
+  }
+  .replay-seek input {
+    width: 100%;
+    min-height: 44px;
   }
 }
 .replay:fullscreen {

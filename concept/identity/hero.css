@@ -69,29 +69,26 @@
 }
 .hero .bar .skip-replay {
   display: inline-flex;
-  gap: 0.5em;
+  gap: 0.45em;
   align-items: center;
-  padding: 6px 14px;
-  background: var(--scan-ink);
-  color: var(--scan-bg);
-  border-radius: 999px;
-  font-weight: var(--bold);
+  min-height: 44px;
   font-size: 1rem;
   white-space: nowrap;
 }
 .hero .bar .skip-replay:is(:hover, :focus-visible) {
-  background: #ffd43b;
-  color: #0b1f2a;
-  text-decoration: none;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 html:has(#work:target) {
   scroll-behavior: auto;
 }
 
 .hero-text {
-  align-self: end;
-  padding: 0 var(--gutter);
-  max-width: 62rem;
+  display: grid;
+  align-content: center;
+  /* The point field ends about 58% down the full-height canvas. */
+  min-height: calc(var(--hero-height) * 0.42);
+  padding: clamp(14px, 4svh, 44px) var(--gutter) clamp(14px, 10svh, 112px);
 }
 .hero h1 {
   font-size: var(--display);
@@ -109,69 +106,41 @@ html:has(#work:target) {
   color: var(--scan-muted);
 }
 
-.hero-foot {
-  display: flex;
-  justify-content: space-between;
-  align-items: end;
-  gap: 16px 32px;
-  flex-wrap: wrap;
-  padding: 28px var(--gutter) 26px;
-}
 .hero .caption {
+  margin-top: 10px;
   max-width: 30rem;
   font-size: var(--small);
   line-height: 1.45;
   color: var(--scan-muted);
 }
-.hero .pause {
-  font: inherit;
-  font-size: var(--small);
-  color: var(--scan-ink);
-  background: var(--scan-bg);
-  border: 1px solid color-mix(in srgb, var(--scan-ink) 45%, transparent);
-  border-radius: 999px;
-  padding: 7px 14px;
-  cursor: pointer;
-}
-.js .hero .pause[hidden] {
-  display: inline-block;
-  visibility: hidden;
-}
-.hero .pause:hover {
-  border-color: var(--scan-ink);
-}
-/* The point field ends about 58% down the full-height canvas. */
-.scan-controls + .hero-text {
-  display: grid;
-  align-content: center;
-  min-height: calc(var(--hero-height) * 0.42);
-  padding-block: clamp(14px, 4svh, 44px) clamp(14px, 10svh, 112px);
-}
 .hero .scan-controls {
+  position: relative;
+  isolation: isolate;
   place-self: end;
-  margin-inline: min(var(--gutter), 16vw);
-  display: grid;
-  grid-template-columns: minmax(0, auto) auto;
+  margin-inline: var(--gutter);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: end;
+  gap: 0 16px;
   text-align: right;
-  color: var(--scan-muted);
+}
+/* Soften just the returns under the text. The button itself stays clear. */
+.hero .scan-controls::before {
+  content: "";
+  position: absolute;
+  inset: 8px -4px;
+  z-index: -1;
+  background: var(--scan-bg);
+  box-shadow: 0 0 12px 9px var(--scan-bg);
+  opacity: 0.9;
+  pointer-events: none;
 }
 .hero .scan-controls:has(.pause[hidden]) {
   visibility: hidden;
 }
-.hero .scan-status:not(:empty) {
+.hero .scan-status {
   max-width: 16rem;
-  padding: 5px 12px 5px 16px;
-}
-.hero .scan-controls .pause {
-  justify-self: end;
-}
-@media (max-width: 28rem) {
-  .hero .scan-controls {
-    grid-template-columns: 1fr;
-  }
-  .hero .scan-status:not(:empty) {
-    padding-block: 8px;
-  }
+  padding-block: 6px;
 }
 
 /* The name sits over the bright part of the scan on shorter screens. */
