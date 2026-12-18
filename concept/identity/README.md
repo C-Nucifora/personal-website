@@ -58,8 +58,8 @@ Use `end: [year, month]` for an inclusive end and `end: null` for an open
 role. Omitting `end` marks a one-month milestone. Overlapping entries use
 separate tracks inside their group.
 
-The portrait in About is a local copy of Christian's LinkedIn photo.
-Replace `christian.jpg` with a square image to update it.
+About uses a 320 × 320 crop of Christian's original photo with E42.
+Keep the camera file outside the repository and strip metadata from `christian.jpg`.
 
 Edit `featured` to choose the projects in Selected work. A project's optional
 `overview` sets its homepage name, kind, description (`what`) and link
