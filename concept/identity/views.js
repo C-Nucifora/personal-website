@@ -311,7 +311,7 @@ ${body}
       <strong>${esc(event.title)}</strong>
       <span class="readout-date">${esc(when)}</span>
       ${details.length ? `<span class="readout-detail">${details.join(" · ")}</span>` : ""}
-      <p>${esc(event.summary)}</p>
+      ${event.summary ? `<p>${esc(event.summary)}</p>` : ""}
     </li>`;
   }
 

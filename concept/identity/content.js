@@ -22,7 +22,7 @@
       ["Embedded", "MoTeC M1, CAN, STM32, UART, CMake, Make"],
       ["Tools and libraries", "Git, GitHub Actions, Neovim, Tree-sitter, SwiftUI"],
     ],
-    intro: "I went to school in Cairns and now study electrical engineering and computer science at the University of Queensland in Brisbane.",
+    intro: "I study electrical engineering and computer science at the University of Queensland in Brisbane.",
     about: "My favourite part of working on the cars is following a signal from a sensor, through the wiring, all the way to the number on the dash. I also like making my own tools. I wrote a Neovim plugin so I could flash an STM32 board without leaving my editor.",
   };
 
@@ -32,11 +32,10 @@
     {
       id: "school",
       kind: "school",
-      title: "Student",
-      org: "St Augustine's College, Cairns",
+      title: "Secondary school",
+      org: "St Augustine's College",
       start: [2018, 1],
       end: [2023, 11],
-      summary: "Secondary school in Cairns.",
     },
     {
       id: "uq",
