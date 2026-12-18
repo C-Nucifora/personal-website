@@ -133,6 +133,18 @@ ${body}
     return ` data-cone-overlay="${recording.classifiedCones ? "classified" : ""}"`;
   }
 
+  function scanPoster(recording, hero = false) {
+    if (!recording?.poster) return "";
+    const classes = [
+      "scan-poster",
+      recording.lightPoster && "scan-light",
+      hero && recording.portraitPoster && "scan-portrait",
+      hero && recording.lightPortraitPoster && "scan-portrait-light",
+    ].filter(Boolean).join(" ");
+    const label = hero ? 'aria-hidden="true"' : 'role="img" aria-label="LiDAR returns and the planned path through the scene"';
+    return `<div class="${classes}" ${label}></div>`;
+  }
+
   function hero(CN, recording) {
     const name = esc(CN.person.name);
     const skipLabel = recording ? "Skip LiDAR replay" : "Skip LiDAR scan";
@@ -146,12 +158,7 @@ ${body}
           <button class="pause" type="button" hidden>Play recording (${recording.sizeMB} MB)</button>
         </div>${intro}`
       : `${intro}<div class="hero-foot"><p class="caption">${esc(CN.scan.simulated)}</p><button class="pause" type="button" hidden>Play scan</button></div>`;
-    const posterClasses = [
-      "scan",
-      recording?.poster && "scan-recorded",
-      recording?.portraitPoster && "scan-recorded-portrait",
-    ].filter(Boolean).join(" ");
-    return `<canvas class="${posterClasses}"${coneOverlay(recording)} aria-hidden="true"></canvas><nav class="bar" aria-label="Primary"><a class="skip-replay" href="#work">${skipLabel}${skipArrow}</a>${navigation()}</nav>${content}`;
+    return `${scanPoster(recording, true)}<canvas class="scan"${coneOverlay(recording)} aria-hidden="true"></canvas><nav class="bar" aria-label="Primary"><a class="skip-replay" href="#work">${skipLabel}${skipArrow}</a>${navigation()}</nav>${content}`;
   }
 
   // Channels -----------------------------------------------------------------
@@ -719,7 +726,7 @@ ${body}
     const poster = recording.poster && !inline;
     return `<section class="replay" aria-label="LiDAR playback">
         <div class="replay-stage"${poster ? "" : " hidden"}>
-          ${poster ? '<img src="recording-poster.webp" alt="LiDAR returns and the planned path through the scene" />' : ""}
+          ${poster ? scanPoster(recording) : ""}
           <canvas class="scan replay-canvas" data-recording="${esc(recording.assetPath)}" data-point-count="${recording.stillPointCount}"${coneOverlay(recording)} aria-hidden="true"></canvas>
         </div>
         <div class="scan-controls replay-controls">

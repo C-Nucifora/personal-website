@@ -341,7 +341,7 @@ function resize(force = false) {
   if (canvas.height !== h) canvas.height = h;
   focal = focalLength(width, height);
   // The portrait still was captured at 844 CSS pixels tall. Match its enlarged markers.
-  markerScale = portraitPoster.matches && canvas.classList.contains("scan-recorded-portrait")
+  markerScale = portraitPoster.matches && hero?.querySelector(".scan-portrait")
     ? Math.max(1, height / 844)
     : 1;
   draw();
@@ -523,19 +523,13 @@ async function loadStill(pointCount, signal) {
   }
 }
 
+window.watchSiteTheme((theme) => {
+  lightTheme = theme === "light";
+  draw();
+});
+
 if (seek) {
   canvas.closest(".replay-stage").hidden = false;
-  const systemTheme = matchMedia("(prefers-color-scheme: light)");
-  const root = document.documentElement;
-  function updateTheme() {
-    const light = root.dataset.theme ? root.dataset.theme === "light" : systemTheme.matches;
-    if (light === lightTheme) return;
-    lightTheme = light;
-    draw();
-  }
-  new MutationObserver(updateTheme).observe(root, { attributeFilter: ["data-theme"] });
-  systemTheme.addEventListener("change", updateTheme);
-  updateTheme();
   if (!carousel) loadStill(Number(canvas.dataset.pointCount), selection.signal);
 }
 

@@ -56,6 +56,10 @@
 /* The system theme works even when JavaScript is off. */
 :root {
   color-scheme: light dark;
+  --scan-bg: #e5edf1;
+  --scan-ink: #132033;
+  --scan-muted: #354c60;
+  --scan-focus: #1f5fd6;
 }
 :root[data-theme="light"] {
   color-scheme: light;
@@ -74,6 +78,10 @@
     --channel-education: light-dark(#1f5fd6, #8db9ff);
     --channel-team: light-dark(#7a5cc2, #c4acff);
     --channel-work: light-dark(#0e9f75, #6bd6b4);
+    --scan-bg: light-dark(#e5edf1, #0b1f2a);
+    --scan-ink: light-dark(#132033, #e8f0ee);
+    --scan-muted: light-dark(#354c60, #c9dbd6);
+    --scan-focus: light-dark(#1f5fd6, #ffd43b);
   }
 }
 
@@ -542,29 +550,60 @@
   }
 }
 
+/* Older bundles only supply a dark still. Keep that fallback filter off the live canvas. */
+.scan-poster {
+  --poster: url("recording-poster.webp");
+  background: var(--light-poster, var(--poster)) 50% 41% / cover no-repeat;
+  filter: var(--poster-filter, invert(1) hue-rotate(180deg));
+}
+.scan-poster.scan-light {
+  --light-poster: url("recording-poster-light.webp");
+  --poster-filter: none;
+}
+@media (max-aspect-ratio: 3/4) {
+  .scan-poster.scan-portrait {
+    --poster: url("recording-poster-portrait.webp");
+    --light-poster: initial;
+    --poster-filter: initial;
+  }
+  .scan-poster.scan-portrait-light {
+    --light-poster: url("recording-poster-portrait-light.webp");
+    --poster-filter: none;
+  }
+}
+:root[data-theme="dark"] .scan-poster {
+  background-image: var(--poster);
+  filter: none;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .scan-poster {
+    background-image: var(--poster);
+    filter: none;
+  }
+}
+
 /* The hero, the carousel and the individual recordings share a Play button. */
 .scan-controls {
-  --petrol: #0b1f2a;
-  --cone-yellow: #ffd43b;
   align-items: center;
-  background: rgb(11 31 42 / 0.86);
-  color: #e8f0ee;
+  background: color-mix(in srgb, var(--scan-bg) 86%, transparent);
+  color: var(--scan-ink);
   border-radius: 24px;
   font-size: var(--small);
   line-height: 1.35;
 }
 .scan-controls .scan-status {
-  color: #e8f0ee;
+  color: var(--scan-ink);
 }
 .scan-controls .pause {
   min-height: 44px;
   padding-inline: 12px;
-  background: #e8f0ee;
-  color: var(--petrol);
+  background: var(--scan-ink);
+  color: var(--scan-bg);
   font-weight: var(--bold);
 }
 .scan-controls .pause:not([aria-disabled="true"]):is(:hover, :focus-visible) {
-  background: var(--cone-yellow);
+  background: #ffd43b;
+  color: #0b1f2a;
 }
 .scan-controls .pause:is(:disabled, [aria-disabled="true"]) {
   cursor: wait;
@@ -617,8 +656,6 @@
   margin-bottom: 12px;
 }
 .replay-carousel .replay-stage {
-  background: #0b1f2a;
-  background: light-dark(#e5edf1, #0b1f2a);
   touch-action: pan-y pinch-zoom;
 }
 .replay-tabs:not([hidden]) {
@@ -655,18 +692,14 @@
   width: 100%;
   aspect-ratio: 2 / 1;
   min-height: 180px;
-  background: #0b1f2a;
+  background: var(--scan-bg);
 }
-.replay-stage img,
+.replay-stage .scan-poster,
 .replay-canvas {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-}
-.replay-stage img {
-  object-fit: cover;
-  object-position: 50% 41%;
 }
 .replay-controls {
   position: relative;
@@ -681,7 +714,7 @@
   display: none;
 }
 .replay-controls :focus-visible {
-  outline-color: var(--cone-yellow);
+  outline-color: var(--scan-focus);
 }
 .replay-controls button,
 .replay-arrows button,
@@ -701,7 +734,7 @@
   border-color: transparent;
 }
 .replay-controls [data-replay-fullscreen] {
-  border-color: rgb(232 240 238 / 0.42);
+  border-color: color-mix(in srgb, var(--scan-ink) 45%, transparent);
 }
 .replay-controls [data-replay-fullscreen]:is(:hover, :focus-visible) {
   border-color: currentColor;
@@ -720,7 +753,7 @@
   min-width: 0;
   min-height: 36px;
   margin: 0;
-  accent-color: var(--cone-yellow);
+  accent-color: var(--scan-focus);
 }
 .replay-controls .scan-status:not(:empty) {
   flex-basis: 100%;
@@ -756,8 +789,7 @@
 .replay:fullscreen {
   grid-template-rows: minmax(0, 1fr);
   margin: 0;
-  background: #0b1f2a;
-  background: light-dark(#e5edf1, #0b1f2a);
+  background: var(--scan-bg);
   overflow: auto;
 }
 .replay:fullscreen .replay-stage {

@@ -1,6 +1,4 @@
-// Simulated hero: a simulated LiDAR sweep of a cone track, drawn into canvas.scan.
-// Self-contained so a recorded scan renderer can replace this file. Contract:
-// draw into `canvas.scan`, honour `button.pause` and prefers-reduced-motion.
+// The simulated scan uses the same canvas, theme and Play button as a recording.
 (function () {
   const canvas = document.querySelector(".scan");
   if (!canvas) return;
@@ -28,7 +26,12 @@
   const ROTATION = 1.6; // seconds per sensor revolution
   const SPEED = 6.5; // car speed along the track, m/s
   const RINGS = Array.from({ length: 30 }, (_, k) => 2.2 * Math.pow(1.13, k));
-  const KIND_COLORS = ["#9fe7d3", "#3d8bff", "#ffd43b", "#ff7a2f"];
+  const colors = {
+    dark: { background: "#0b1f2a", path: "#e8f0ee", points: ["#9fe7d3", "#3d8bff", "#ffd43b", "#ff7a2f"] },
+    light: { background: "#e5edf1", path: "#183452", points: ["#185747", "#1b5eb8", "#a27600", "#a34013"] },
+  };
+  let palette;
+  let lastPersistence;
 
   let width = 0,
     height = 0,
@@ -187,15 +190,16 @@
   }
 
   function draw(t, persistence) {
+    lastPersistence = persistence;
     const car = track.at(distance);
     const cam = camera(car);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.fillStyle = "#0b1f2a";
+    ctx.fillStyle = palette.background;
     ctx.fillRect(0, 0, width, height);
 
     // Bucket points by colour and brightness to keep fillStyle changes few.
     const LEVELS = 6;
-    const buckets = KIND_COLORS.map(() =>
+    const buckets = palette.points.map(() =>
       Array.from({ length: LEVELS }, () => []),
     );
     for (let i = 0; i < CAPACITY; i++) {
@@ -210,7 +214,7 @@
       buckets[kind[i]][level].push(p);
     }
     buckets.forEach((levels, k) => {
-      ctx.fillStyle = KIND_COLORS[k];
+      ctx.fillStyle = palette.points[k];
       levels.forEach((pts, level) => {
         ctx.globalAlpha = ((level + 1) / LEVELS) * (k === 0 ? 0.75 : 1);
         for (const [x, y, zc] of pts) {
@@ -230,14 +234,14 @@
       if (!p) continue;
       const r = Math.max(2, (0.34 * cam.focal) / p[2]);
       ctx.globalAlpha = 0.55 * (1 - age);
-      ctx.strokeStyle = KIND_COLORS[cone.kind];
+      ctx.strokeStyle = palette.points[cone.kind];
       ctx.beginPath();
       ctx.ellipse(p[0], p[1], r, r * 0.35, 0, 0, Math.PI * 2);
       ctx.stroke();
     }
 
     ctx.globalAlpha = 0.9;
-    ctx.strokeStyle = "#e8f0ee";
+    ctx.strokeStyle = palette.path;
     ctx.setLineDash([6, 7]);
     ctx.beginPath();
     let started = false;
@@ -258,7 +262,7 @@
     if (c) {
       const s = (0.42 * cam.focal) / c[2];
       ctx.globalAlpha = 1;
-      ctx.fillStyle = "#e8f0ee";
+      ctx.fillStyle = palette.path;
       ctx.beginPath();
       ctx.moveTo(c[0], c[1] - s * 0.5);
       ctx.lineTo(c[0] + s * 0.45, c[1] + s * 0.25);
@@ -329,6 +333,10 @@
     if (!was) start();
   }).observe(canvas);
 
+  window.watchSiteTheme((theme) => {
+    palette = colors[theme];
+    if (lastPersistence) draw(now, lastPersistence);
+  });
   new ResizeObserver(resize).observe(canvas);
   if (!running) still();
   start();

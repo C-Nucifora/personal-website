@@ -134,10 +134,10 @@ The build copies `manifest.json`, `lidar.bin.br`, `paths.json.gz` and
 is present, the build checks its timestamps against the cloud manifest and
 copies it alongside the other assets. The source export stays outside Git.
 
-The homepage shows a poster until the visitor presses Play. Scrolling
-does not start a download or pin the page. Skipping the replay or moving
-the player off screen cancels an unfinished transfer. The simulated
-fallback also starts with a still.
+The homepage loads one poster for the viewport and theme. Only Play
+starts the recording download. Skipping the replay or moving the player
+off screen cancels an unfinished transfer. Switching themes repaints the
+current frame, even when paused. The simulated scan also starts with a still.
 
 The UQ Racing page
 (`uq-racing.html#recordings`) features an inline carousel that draws a
@@ -179,8 +179,8 @@ recorded planner paths into the sensor frame. Path alignment is approximate.
 
 The November trackdrive excerpt uses consecutive scans with per-point
 motion correction to the middle of each sweep. The cone detector ran offline
-on those same scans. Capture both WebP posters from the first frame with
-its final overlays.
+on those same scans. Capture the landscape and portrait WebPs in both
+themes from the first frame with its final overlays.
 
 Include `cones-observed.json.gz` with the same frame and timestamp schema
 to use the exact LiDAR-frame detector marker positions. A recorded map
@@ -220,7 +220,10 @@ structure. Include the homepage `manifest.json`, `lidar.bin.br` and
 `decode.mjs`, the `runs.json` catalog, and each listed run's manifest, chunks
 and available path and cone overlays. An optional `recording-poster.webp`
 at the bundle root provides the hero's still. Add an optional
-`recording-poster-portrait.webp` for tall viewports. The catalog entry
+`recording-poster-portrait.webp` for tall viewports. Include
+`recording-poster-light.webp` and `recording-poster-portrait-light.webp`
+to match the light canvas palette. Older bundles use a CSS filter on the
+dark poster until playback starts. The catalog entry
 `skidpad-full` adds a linked full run alongside the short Skidpad carousel
 clip. Exclude original MCAP bags
 and logs.

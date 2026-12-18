@@ -312,6 +312,8 @@ if (recording) {
   scan.sizeMB = Math.round(scan.sizeMB);
   scan.poster = await optionalFile(path.join(recording, "recording-poster.webp"));
   scan.portraitPoster = await optionalFile(path.join(recording, "recording-poster-portrait.webp"));
+  scan.lightPoster = await optionalFile(path.join(recording, "recording-poster-light.webp"));
+  scan.lightPortraitPoster = await optionalFile(path.join(recording, "recording-poster-portrait-light.webp"));
   const catalog = await optionalFile(path.join(recording, "runs.json"));
   const files = await readdir(path.join(recording, "runs"), { withFileTypes: true }).catch((error) => {
     if (error.code !== "ENOENT") throw error;
@@ -366,6 +368,8 @@ if (scan) {
   assets.push("recording.mjs", "recording-camera.mjs");
   if (scan.poster) files.set("recording-poster.webp", scan.poster);
   if (scan.portraitPoster) files.set("recording-poster-portrait.webp", scan.portraitPoster);
+  if (scan.lightPoster) files.set("recording-poster-light.webp", scan.lightPoster);
+  if (scan.lightPortraitPoster) files.set("recording-poster-portrait-light.webp", scan.lightPortraitPoster);
   for (const file of scan.assets)
     files.set(`recording/${file}`, recordingAsset(scan, file));
 } else {
