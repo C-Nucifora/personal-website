@@ -267,13 +267,18 @@ ${body}
     let out = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-labelledby="chart-title"><title id="chart-title">Timeline, ${period}. Groups: ${esc(labels)}. Selected events are listed below.</title><defs><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="var(--grid)" stroke-width="2"/></pattern></defs>`;
     const monthly = size <= 24;
     const step = monthly ? (size > 12 ? 3 : size > 6 && narrow ? 2 : 1) : 12;
+    // Keep the grid on calendar boundaries even when only some labels fit.
+    const labelWidth = monthly ? 26 : narrow ? 18 : 32;
+    let nextLabel = 0;
     for (let m = Math.ceil(start / step) * step; m < end; m += step) {
       const gx = x(m);
       out += `<line class="gridline" x1="${gx}" x2="${gx}" y1="${top - 6}" y2="${H - 2}"/>`;
-      if (!monthly && size === TOTAL && narrow && m % 36 !== 0) continue;
+      const labelX = Math.min(gx, W - labelWidth / 2 - 1);
+      if (labelX < nextLabel) continue;
+      nextLabel = labelX + labelWidth + 6;
       const year = FIRST_YEAR + Math.floor(m / 12);
       const tick = monthly ? SHORT[m % 12] : narrow ? `'${String(year).slice(2)}` : year;
-      out += `<text class="tick" x="${gx + 3}" y="${top - 10}">${tick}</text>`;
+      out += `<text class="tick" text-anchor="middle" x="${labelX}" y="${top - 10}">${tick}</text>`;
     }
     for (const group of g.groups) {
       out += `<line class="gridline" x1="0" x2="${W}" y1="${group.top + group.height}" y2="${group.top + group.height}"/>`;
