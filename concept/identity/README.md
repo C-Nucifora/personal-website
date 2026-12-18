@@ -76,9 +76,9 @@ when the build includes recordings.
 
 `m1.mjs` builds the chart from three runs of the public
 [`Sensors.Filter` script](https://github.com/C-Nucifora/m1-tools/blob/a8fc3dd83fd09ad1c21f6988637e9d2ad13ecb98/tests/acceptance-corpus/Scripts/Sensors.Filter.m1scr).
-The radio buttons and the formatter comparison use `m1.css` and work without
-JavaScript. The site serves the saved results. It never runs M1 Script in
-the browser.
+The filter, formatter, type checker and timing examples use saved results.
+Their controls work without JavaScript. Only the CAN bit switches need
+`m1-can.js`. The site never runs M1 Script in the browser.
 
 To regenerate the traces, use `m1-eval` 0.6.1 with `Project.m1prj` and
 `parameters.m1cfg` from `tests/acceptance-corpus` in `m1-tools` at `a8fc3dd`.
@@ -90,9 +90,24 @@ each constant `Root.Sensors.Filter Alpha` value (0.5, 0.2 and 0.1).
 Read `Root.Sensors.Filtered` at the `base_tick` of each `Root.Sensors.Filter`
 entry in `schedule_executions`. Round each of the 101 readings to two decimal
 places. The chart measures the time from the input step at 0.2 s to the first
-reading of at least 90. The one-second scheduling test in the article is a
-separate run. The formatter comparison uses `m1-fmt` 0.18.3 on `filter.before`
-in `content.js`.
+reading of at least 90.
+
+To reproduce the other examples, use the same public project unless noted.
+
+- Run `m1-fmt` 0.18.3 on `filter.before` from `content.js`. Check the original
+  and formatted snippets as `Scripts/Sensors.Filter.m1scr` with
+  `m1-typecheck` 0.52.1. Replacing `Filter Alpha` with `FilterAlpha` produces
+  T001 (unresolved reference) and T094 (unused parameter) in both.
+- Use `whole-project.scenario.toml` for the separate one-second timing run.
+  The filter runs 50 times. In copies of the log, remove its execution at
+  base tick 40, then duplicate its execution at tick 42 in the second copy.
+  Leave the channel samples unchanged. Both edited logs fail the comparison
+  in `scripts/eval-golden.sh` even though the second contains 50 calls.
+- For CAN, use `tests/fixtures/virtual_can` in `m1-eval` 0.6.1. Follow the
+  scenario in `tests/virtual_can.rs` with a duration of 2.56 seconds. Send
+  a one-byte message on bus 0, ID `0x123`, every 10 ms starting at zero.
+  Increment the byte from 0 to 255. The 256 samples in
+  `Root.CAN Demo.Rx Value` match the page's calculation, `byte * 2 + 1`.
 
 ## Update the résumé
 

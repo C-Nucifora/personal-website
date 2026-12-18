@@ -446,45 +446,6 @@ ${body}
     });
   }
 
-  function toolchainPage(CN, page, p, demo) {
-    const code = (script) => esc(script).replace("Filter Alpha", "<mark>Filter Alpha</mark>");
-    return sitePage(CN, {
-      ...page,
-      styles: ["../m1.css"],
-      illustration: `
-        <section class="m1-demo" aria-labelledby="filter-h">
-          <div class="m1-question">
-            <h2 id="filter-h">${esc(p.filter.title)}</h2>
-            <p>${esc(p.filter.intro)}</p>
-          </div>
-          ${demo}
-        </section>`,
-      body: `<section class="case-body m1-story" aria-labelledby="script-h">
-        <div class="case-notes">
-          <h2 id="script-h">Inside the script</h2>
-          <p>Every 20 milliseconds, the script reads the sensor. At the medium setting, <code>Filter Alpha</code> is 0.2, so each update closes 20% of the gap between the filtered value and the new reading.</p>
-          <figure class="m1-source">
-            <figcaption>
-              <a href="${esc(p.filter.source)}">Sensors.Filter.m1scr</a>
-              <label><input type="checkbox" checked aria-controls="m1-code"> Formatted</label>
-            </figcaption>
-            <pre class="code" id="m1-code"><code class="m1-before">${code(p.filter.before)}</code><code class="m1-after">${code(p.filter.script)}</code></pre>
-          </figure>
-          <p>The space in <code>Filter Alpha</code> is part of the parameter name. The spaces around <code>*</code> are optional. Our formatter uses a Tree-sitter grammar to tell the difference.</p>
-          <p>Our Rust language server uses the same grammar for code completion and error messages. We keep formatting and lint rules in <code>m1-tools.toml</code> so the editor and the pull request checks agree.</p>
-          <h2>Checking the timing</h2>
-          <p>In our one-second test, the filter should run 50 times. The old check calculated that number from the schedule. It could report 50 even if the evaluator skipped a call.</p>
-          <p>I changed the check to compare the execution log with the schedule. Now if the filter misses its update at 400 ms, the test fails even when the final reading is correct.</p>
-        </div>
-        <aside class="m1-links" aria-label="Toolchain links">
-          <a href="${repo(p)}">M1 Toolchain on GitHub</a>
-          ${join(p.links, ([label, href]) => `<a href="${esc(href)}">${esc(label)}</a>`)}
-          <p>This community project is independent of MoTeC.</p>
-        </aside>
-      </section>`,
-    });
-  }
-
   const carId = (car) => esc(car.model.toLowerCase());
 
   function carPair(cars, preview = false) {
@@ -623,7 +584,7 @@ ${body}
       });
     },
 
-    projectPage(CN, i, demo) {
+    projectPage(CN, i, renderToolchain) {
       const p = CN.projects[i];
       const home = CN.featured.includes(p.id) ? `../#${p.id}` : "../#work";
       const page = {
@@ -633,7 +594,7 @@ ${body}
         back: home,
         backLabel: "Back to work",
       };
-      if (p.filter) return toolchainPage(CN, page, p, demo);
+      if (p.filter) return sitePage(CN, { ...page, ...renderToolchain(p, { esc, repo }) });
       return sitePage(CN, {
         ...page,
         body: `<section class="case-body" aria-labelledby="implementation-h">

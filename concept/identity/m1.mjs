@@ -120,3 +120,126 @@ export function filterDemo() {
           ${outputs.join("")}
         </figure>`;
 }
+
+// The two switches are independent. Formatting changes the operator spacing
+// while the second switch changes the identifier the type checker resolves.
+function scriptExample(filter, esc) {
+  const code = (source) => esc(source).replace("Filter Alpha", "<mark>Filter<span> </span>Alpha</mark>");
+  return `<figure class="m1-source">
+          <figcaption>
+            <a href="${esc(filter.source)}">Sensors.Filter.m1scr</a>
+            <label><input type="checkbox" name="format" checked aria-controls="m1-code"> Formatted</label>
+            <label><input type="checkbox" name="typo" aria-controls="m1-code m1-check"> Remove the space</label>
+          </figcaption>
+          <pre class="code" id="m1-code"><code class="m1-before">${code(filter.before)}</code><code class="m1-after">${code(filter.script)}</code></pre>
+          <div id="m1-check" class="m1-result" aria-live="polite" aria-atomic="true">
+            <p class="m1-valid"><strong>No errors.</strong> The type checker found <code>Filter Alpha</code> in the project.</p>
+            <p class="m1-invalid"><strong>Two errors.</strong> <code>T001</code> can’t resolve <code>FilterAlpha</code>. <code>T094</code> reports that nothing reads <code>Filter Alpha</code>.</p>
+          </div>
+        </figure>`;
+}
+
+// Excerpts from the one-second acceptance run and two deliberately edited
+// copies of its execution log. The edits leave the channel samples untouched.
+function timingExample() {
+  const logs = [
+    { id: "original", label: "Original", counts: [1, 1, 1, 1, 1], total: 50, result: "Pass", note: "The filter ran once every 20 ms." },
+    { id: "missing", label: "Missing", counts: [1, 1, 0, 1, 1], total: 49, result: "Fail", note: "The entry at 400 ms is missing." },
+    { id: "duplicate", label: "Duplicate", counts: [1, 1, 0, 2, 1], total: 50, result: "Fail", note: "Two entries at 420 ms hide the missing call at 400 ms if you only check the total." },
+  ];
+  return `<div class="m1-timing">
+          <fieldset class="m1-settings">
+            <legend>Filter execution log</legend>
+            <div>${logs.map(({ id, label, result, total, note }) =>
+              `<label><input class="visually-hidden" type="radio" name="log" value="${id}"${id === "original" ? " checked" : ""}>
+                <span>${label}<span class="visually-hidden">, ${result}, ${total} calls. ${note}</span></span></label>`,
+            ).join("")}</div>
+          </fieldset>
+          <table>
+            <caption class="visually-hidden">Filter calls at five consecutive updates</caption>
+            <thead><tr><th scope="col">Time (ms)</th><th scope="col">360</th><th scope="col">380</th><th scope="col">400</th><th scope="col">420</th><th scope="col">440</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Expected</th><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td></tr>
+              ${logs.map(({ id, counts }) => `<tr data-log="${id}"><th scope="row">Logged</th>${counts.map(n =>
+                `<td>${n === 1 ? n : `<strong>${n}</strong>`}</td>`,
+              ).join("")}</tr>`).join("")}
+            </tbody>
+          </table>
+          <div class="m1-result">${logs.map(({ id, result, total, note }) =>
+            `<p data-log="${id}"><strong>${result} · ${total} calls.</strong> ${note}</p>`,
+          ).join("")}</div>
+        </div>`;
+}
+
+function canExample() {
+  const weights = [128, 64, 32, 16, 8, 4, 2, 1];
+  return `<form class="m1-byte">
+          <fieldset disabled>
+            <legend>CAN frame 0x123 · one data byte</legend>
+            <div class="m1-bits">${weights.map((weight, i) =>
+              `<label><input class="visually-hidden" type="checkbox" value="${weight}" aria-label="Bit ${7 - i}, value ${weight}"${weight === 2 ? " checked" : ""}>
+                <span aria-hidden="true"></span>${weight}</label>`,
+            ).join("")}</div>
+          </fieldset>
+          <output aria-atomic="true">
+            <span>Byte <strong data-hex>0x02</strong></span>
+            <span>Count <span data-equation>2 × 2 + 1</span> = <strong data-count>5</strong></span>
+          </output>
+          <div class="m1-byte-actions" hidden>
+            <span>Toggle a bit to change the count.</span>
+            <button type="button">Reset byte</button>
+          </div>
+        </form>`;
+}
+
+// Build the article here so its examples don't ship in the homepage scripts.
+export function toolchainPage(p, { esc, repo }) {
+  return {
+    styles: ["../m1.css", "../m1-article.css"],
+    script: '<script src="../m1-can.js"></script>',
+    illustration: `
+      <section class="m1-demo" aria-labelledby="filter-h">
+        <div class="m1-question">
+          <h2 id="filter-h">${esc(p.filter.title)}</h2>
+          <p>${esc(p.filter.intro)}</p>
+        </div>
+        ${filterDemo()}
+      </section>`,
+    body: `<section class="m1-story" aria-labelledby="script-h">
+        <div class="m1-question">
+          <h2 id="script-h">One space, two errors</h2>
+          <p>Every 20 ms the script closes part of the gap between the sensor reading and the filtered value. At the medium setting it closes 20% each time, so the first three readings after the jump are 20, 36 and 48.8.</p>
+          <p>Our formatter uses Tree-sitter to find where each name ends. The spaces around <code>*</code> are optional. The space in <code>Filter Alpha</code> is part of the parameter name.</p>
+        </div>
+        ${scriptExample(p.filter, esc)}
+      </section>
+      <section class="m1-story" aria-labelledby="timing-h">
+        <div class="m1-question">
+          <h2 id="timing-h">Did the filter run on time?</h2>
+          <p>The filter should run 50 times a second. Our test used to calculate that number from the schedule, so it could miss a skipped update.</p>
+          <p>I changed the <a href="${esc(p.timingSource)}">timing check</a> to compare each logged call with its scheduled time. Both altered logs keep the original final reading of 41.9994. Only one keeps the call count.</p>
+        </div>
+        ${timingExample()}
+      </section>
+      <section class="m1-story" aria-labelledby="can-h">
+        <div class="m1-question">
+          <h2 id="can-h">A CAN bus on my laptop</h2>
+          <p>On the car, controllers exchange short messages over a CAN bus. I wrote a virtual bus for m1-eval so I could feed a script a message and inspect what it read and sent back.</p>
+          <p>In this <a href="${esc(p.canSource)}">example project</a>, the receiver doubles the byte and adds one to get the count. The decoder here matches m1-eval for all 256 possible inputs.</p>
+        </div>
+        ${canExample()}
+      </section>
+      <section class="case-body m1-editor" aria-labelledby="editor-h">
+        <div class="case-notes">
+          <h2 id="editor-h">Back in the editor</h2>
+          <p>Our VS Code and Neovim plugins use the same Rust language server. Both editors and the pull request checks read the project’s formatting and lint rules from <code>m1-tools.toml</code>.</p>
+          <p>In Neovim, a warning could reappear after I’d fixed the line. The linter had started before my edit and finished afterwards. I <a href="${esc(p.editorFix)}">changed the plugin</a> to remember which file and revision it checked and discard the result if either has changed.</p>
+        </div>
+        <aside class="m1-links" aria-label="Toolchain links">
+          <a href="${esc(repo(p))}">M1 Toolchain on GitHub</a>
+          ${p.links.map(([label, href]) => `<a href="${esc(href)}">${esc(label)}</a>`).join("")}
+          <p>This community project is independent of MoTeC.</p>
+        </aside>
+      </section>`,
+  };
+}

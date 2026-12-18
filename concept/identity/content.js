@@ -150,21 +150,24 @@
         ],
       },
       summary:
-        "Ned Lane and I build open-source tools for M1 Script, the language used to program MoTeC’s engine and vehicle controllers. We can write a script in Neovim or VS Code and test it without connecting to a car.",
+        "Ned Lane and I build open-source tools for M1 Script, the language used to program MoTeC vehicle controllers. I can edit a script in Neovim, feed it sensor readings on my laptop and check when it runs before I connect to the car.",
       filter: {
         title: "How much delay does a filter add?",
-        intro: "I fed the same simulated sensor readings into m1-eval at three filter settings. A stronger filter smooths out more noise but responds more slowly. The dot marks when the output first reaches 90% of the jump.",
+        intro: "I ran the same simulated sensor trace through m1-eval three times. A stronger filter smooths out the noise but reacts more slowly to the jump from 0 to 100. The dot marks the first reading of 90 or more.",
         source: at("m1-tools", m1Revision, "tests/acceptance-corpus/Scripts/Sensors.Filter.m1scr"),
         before: "Raw=Raw Level;\nlocal delta=Raw-Filtered;\nFiltered=Filtered+delta*Filter Alpha;",
         script: "Raw = Raw Level;\nlocal delta = Raw - Filtered;\nFiltered = Filtered + delta * Filter Alpha;",
       },
+      canSource: at("m1-eval", "4c13e7db93d02d8d05fab45ac3b5c4ec90b08ecd", "tests/virtual_can.rs"),
+      timingSource: at("m1-tools", m1Revision, "scripts/eval-golden.sh"),
+      editorFix: `${gh}nvim-m1/commit/1bde1c47b0688caaecb355207518871fba2f5bb6`,
       links: [
         ["Neovim plugin", `${gh}nvim-m1`],
         ["VS Code extension", "https://github.com/nedlane/m1-vscode"],
         ["Formatter", `${gh}m1-fmt`],
-        ["Pull request checks", `${gh}m1-ci`],
+        ["Type checker", `${gh}m1-typecheck`],
+        ["CI checks", `${gh}m1-ci`],
         ["Offline evaluator", `${gh}m1-eval`],
-        ["Timing check", at("m1-tools", m1Revision, "scripts/eval-golden.sh")],
       ],
     },
   ];
