@@ -267,10 +267,13 @@
   font-size: var(--body);
   font-weight: var(--bold);
 }
-.project-index {
+.project-index,
+.about-body {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   column-gap: clamp(28px, 5vw, 72px);
+}
+.project-index {
   border-bottom: 1px solid var(--grid);
 }
 .project-brief {
@@ -349,7 +352,8 @@
   margin-top: 18px;
 }
 @media (max-width: 760px) {
-  .project-index {
+  .project-index,
+  .about-body {
     grid-template-columns: minmax(0, 1fr);
   }
   .project-brief + .project-brief {
@@ -358,9 +362,23 @@
 }
 
 /* About and contact */
-.about img {
-  width: 88px;
-  height: 88px;
+.about-body {
+  margin-top: clamp(18px, 2vw, 28px);
+  align-items: center;
+  row-gap: 1em;
+  text-wrap: pretty;
+}
+.about-lead {
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 2vw, 28px);
+  font-size: clamp(1.0625rem, 1.55vw, 1.3125rem);
+  line-height: 1.4;
+}
+.about-lead img {
+  flex: none;
+  width: clamp(64px, 8vw, 96px);
+  height: auto;
   border-radius: 50%;
 }
 .contact address {

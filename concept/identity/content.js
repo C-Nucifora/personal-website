@@ -22,10 +22,8 @@
       ["Embedded", "MoTeC M1, CAN, STM32, UART, CMake, Make"],
       ["Tools and libraries", "Git, GitHub Actions, Neovim, Tree-sitter, SwiftUI"],
     ],
-    intro: [
-      "I went to school in Cairns and now study electrical engineering and computer science at the University of Queensland in Brisbane.",
-      "My favourite part of working on the cars is following a signal from a sensor, through the wiring, all the way to the number on the dash. I also like making my own tools. I wrote a Neovim plugin so I could flash an STM32 board without leaving my editor.",
-    ],
+    intro: "I went to school in Cairns and now study electrical engineering and computer science at the University of Queensland in Brisbane.",
+    about: "My favourite part of working on the cars is following a signal from a sensor, through the wiring, all the way to the number on the dash. I also like making my own tools. I wrote a Neovim plugin so I could flash an STM32 board without leaving my editor.",
   };
 
   // Dates use [year, month]. An open role can have its own

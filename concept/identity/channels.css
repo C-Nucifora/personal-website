@@ -668,19 +668,7 @@ main > nav,
 /* About and contact -------------------------------------------------- */
 
 .about {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 12px 40px;
   padding-bottom: clamp(48px, 7vw, 96px);
-}
-.about > h2 {
-  grid-column: 1 / -1;
-}
-.about-text {
-  grid-column: 2;
-  display: grid;
-  gap: 1em;
-  max-width: 65ch;
 }
 
 .contact {
@@ -724,10 +712,6 @@ main > nav,
   .log-note {
     grid-column: 1 / -1;
   }
-  .about {
-    grid-template-columns: 1fr;
-  }
-  .about-text,
   .pager > div {
     grid-column: 1;
   }

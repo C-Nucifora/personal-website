@@ -73,7 +73,8 @@
   const sourceLinks = (p) =>
     `<a href="${esc(p.source)}">README at ${esc(p.rev)}</a><a href="${repo(p)}">Repository</a>`;
   const shared = (CN) => ({
-    intro: join(CN.person.intro, (p) => `<p>${esc(p)}</p>`),
+    intro: esc(CN.person.intro),
+    about: esc(CN.person.about),
     contact: `<p>${esc(CN.person.location)}</p>
           <a class="email" href="mailto:${esc(CN.person.email)}">${esc(CN.person.email)}</a>
           <ul class="elsewhere">
