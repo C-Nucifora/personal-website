@@ -223,15 +223,19 @@
         alt: "Three-quarter view of the electric car showing its carbon fibre front wing and sidepods.",
         topics: [
           {
-            title: "Tyre temperature",
+            title: "IZZE sensors",
             notes: [
-              "I helped connect our IZZE sensors to EV26's CAN bus and wrote the MoTeC M1 code that reads them. The IRTS sensors measure temperature in bands across each front tyre, so we can compare the inside edge, centre and outside edge.",
+              "I integrated all the IZZE sensors on EV26. The IRTS sensors give us 16 temperature readings across the tread of each front tyre, so we can compare the inside edge, centre and outside edge.",
+              "One IRRHS ride height sensor sits at the front and two at the rear. I wrote the MoTeC M1 code that calculates pitch, roll and heave from those three readings. We can see how far the nose dips under braking and how much the car rolls in a corner.",
+              "During a bench test, an IZZE SGAMP strain gauge amplifier reported a negative load as the pull increased. Its 16-bit output had overflowed. I wrote M1 code to calculate load from the raw bridge voltage, with a separate calibration for each gauge.",
             ],
           },
           {
-            title: "Ride height and steering",
+            title: "Dash wiring and software",
             notes: [
-              "The IRRHS sensors measure the distance to the track. I wrote a faster read loop for them so we can follow the car's pitch and roll under braking and through corners. I also brought both steering position signals from the dash into the controller.",
+              "I moved the wiring for both accelerator pedal sensors, the front brake pressure sensor and both steering angle signals to the MoTeC C125 dash.",
+              "I programmed the C125 to send the raw voltages from those inputs and the rotary dial over CAN. I wrote the M1 code to apply each sensor's calibration and flag missing or out-of-range readings.",
+              "When the driver turns the wheel, one steering voltage rises while the other falls. My tests check that the M1 flags conflicting steering angles and discards the last pedal position if the dash stops sending updates.",
             ],
           },
         ],
