@@ -178,15 +178,13 @@
         faces: [
           {
             image: "nfc/front.webp",
-            side: "front",
             alt: "Front of the black card with Christian Nucifora's name and a dashed path between cones on a LiDAR scan.",
             title: "Trackdrive in silkscreen",
             text: "I drew a LiDAR scan from a Trackdrive run in white silkscreen over black solder mask. Each dot is a laser return. The triangles mark cones and the dashed arrow traces the car's path between them.",
           },
           {
             image: "nfc/back.webp",
-            side: "back",
-            alt: "Five copper loops around the tap symbol with the NFC tag and LED in the lower left.",
+            alt: "Back of the black card with five copper loops around 'Tap to open' and the NFC tag and LED in the lower left.",
             title: "Power from the phone",
             text: "The five-turn copper antenna connects to an NT3H2211 NFC tag. The tag can use the phone's field to light a red LED through a 470 Ω resistor. I'll write the website address to the tag as an NDEF URI record.",
           },

@@ -491,7 +491,9 @@ ${body}
     return {
       illustration: `<div class="board-pair">
         ${join(p.board.faces, (face) => `<figure>
-          <a href="../${esc(face.image)}" aria-label="View the ${esc(face.side)} of the card at full size">${boardRender(face)}</a>
+          <a href="../${esc(face.image)}">
+            <span class="visually-hidden">View full-size render. </span>${boardRender(face)}
+          </a>
           <figcaption class="case-notes">
             <h2>${esc(face.title)}</h2>
             <p>${esc(face.text)}</p>
@@ -502,7 +504,7 @@ ${body}
         <h2 id="checks-h">Design checks</h2>
         <p>${esc(p.board.checks)}</p>
         <div>
-          <a href="${repo(p)}">View Altium project on GitHub</a>
+          <a href="${esc(repo(p))}">View Altium project on GitHub</a>
           ${trackdrive ? `<a href="../${esc(trackdrive.href)}">View Trackdrive replay</a>` : ""}
         </div>
       </section>`,

@@ -80,7 +80,8 @@ a:hover {
 .skip {
   position: absolute;
   left: 12px;
-  top: -60px;
+  top: 0;
+  transform: translateY(-100%);
   background: var(--ink);
   color: var(--paper);
   padding: 10px 14px;
@@ -88,6 +89,7 @@ a:hover {
 }
 .skip:focus {
   top: 12px;
+  transform: none;
 }
 
 /* Header and intro ------------------------------------------------- */

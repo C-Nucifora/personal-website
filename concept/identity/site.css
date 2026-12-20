@@ -618,7 +618,7 @@ main:has(> .board-checks) {
 .case-title .board-pair {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 17.5rem), 1fr));
   margin-top: clamp(24px, 3vw, 40px);
-  gap: var(--board-gap);
+  gap: var(--board-gap, 24px);
 }
 .board-pair figure {
   margin: 0;
@@ -635,12 +635,15 @@ main:has(> .board-checks) {
   overflow: hidden;
   border-radius: 3.6% / 5.8%;
   outline: 1px solid var(--grid);
-  outline-offset: -1px;
+  outline-color: light-dark(transparent, var(--grid));
   aspect-ratio: 85 / 53;
+}
+a:is(:hover, :focus-visible) > .board-render {
+  outline-color: var(--slate);
 }
 .board-render img {
   /* Keep Altium's grey viewport margin outside the rounded board outline. */
-  width: 110.5%;
+  width: 111.5%;
   height: auto;
 }
 .board-pair figcaption {
@@ -661,6 +664,9 @@ main:has(> .board-checks) {
   padding-block: 24px clamp(40px, 5vw, 64px);
   text-wrap: pretty;
 }
+.board-checks p {
+  max-width: 66ch;
+}
 .board-checks div {
   display: flex;
   flex-direction: column;
@@ -675,6 +681,14 @@ main:has(> .board-checks) {
 @container board (min-width: 56rem) {
   .board-checks {
     grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+}
+@container board (max-width: 51.25rem) {
+  .case-title.illustrated {
+    display: block;
+  }
+  .illustrated .case-deck {
+    margin-top: 24px;
   }
 }
 @container work (max-width: 32rem) {
