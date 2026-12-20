@@ -56,7 +56,7 @@
       org: "St Leo's College, UQ",
       start: [2025, 2],
       end: [2025, 11],
-      resume: "Provided first-line and after-hours IT support for college staff and residents.",
+      resume: ["Provided first-line and after-hours IT support for college staff and residents."],
       summary:
         "Provided first-line IT support for college staff and residents, including after-hours troubleshooting.",
     },
@@ -68,7 +68,10 @@
       start: [2026, 3],
       end: null,
       timelineEnd: expectedGraduation,
-      resume: "Debugged PCBs and built CAN splitters. Designed small 3D-printed parts and fitted them to the car.",
+      resume: [
+        "Helped the electrical team overhaul the full wiring harnesses for EV26 and AV26.",
+        "Debugged PCBs and built CAN splitters. Designed small 3D-printed parts and fitted them to the car.",
+      ],
       summary:
         "My MoTeC M1 code reads tyre temperature and ride height on EV26. On AV26, I worked on the perception stack, MoTeC state machine and vehicle control software.",
     },
@@ -292,7 +295,6 @@
           bullets: [
             "Wrote CUDA code to remove ground points from LiDAR scans and detect cones in ROS 2.",
             "Built the team’s 3D labelling tool to measure cone detection precision, recall and position error.",
-            "At Lakeside, three cones first appeared 11–13 m ahead on track and 37–43 m ahead in simulation.",
             "Updated the M1 state machine to record the first fault so the team can trace emergency stops.",
             "Rewrote the dash menus for the D-pad and synchronised the C125 and M1 over CAN.",
             "Simulated tyre grip, prototyped torque vectoring and worked on steering and speed control.",

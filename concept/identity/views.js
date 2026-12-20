@@ -654,7 +654,7 @@ ${body}
             <h3><a href="${esc(racing.href)}">${esc(lead.org)}</a> <span>${esc(racing.kind)}</span></h3>
             ${roleLine(lead)}
             ${roleLine(electrical)}
-            ${bullets([electrical.resume])}
+            ${bullets(electrical.resume)}
             ${join(racing.renders, (car) => `<h5><a href="${esc(racing.href)}#${carId(car)}">${esc(car.model)} · ${esc(car.resume.title)}</a></h5>
             ${bullets(car.resume.bullets)}`)}
           </div>
@@ -673,7 +673,7 @@ ${body}
               <h3>${esc(role.title)} <span>${esc(role.org)}${role.engagement ? `, ${esc(role.engagement)}` : ""}</span></h3>
               <span>${period(role)}</span>
             </div>
-            ${role.resume ? bullets([role.resume]) : ""}
+            ${role.resume ? bullets(role.resume) : ""}
           </div>`)}
         </section>
         <section>
