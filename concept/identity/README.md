@@ -262,9 +262,13 @@ Vercel passes `--require-recordings` so a hosted build fails if the recording
 source, run catalog, or any of Trackdrive, Skidpad and EBS is missing.
 It checks planner-path data and stream-checks each LiDAR file against its
 frame index before writing the site.
-`vercel.json` sets Brotli and gzip response headers for recordings and
-disables automatic Git deployments until launch. Browsers fetch compressed
-chunks on demand.
+`vercel.json` sets Brotli and gzip response headers for recordings.
+Browsers fetch compressed chunks on demand.
+
+The Vercel project `nucifora/personal-website` uses `main` as its production
+branch. Each push to `main` triggers a production build. The
+`git.deploymentEnabled` rules skip automatic builds for other branches,
+including branches with slashes in their names.
 
 For a Vercel deployment with recordings, upload the derived replay files to
 a private Blob store under a versioned prefix, keeping their directory
