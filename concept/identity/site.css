@@ -600,7 +600,7 @@
 }
 
 /* NFC business card */
-main:has(> .board-checks) {
+main:has(> .case-title .board-pair) {
   container: board / inline-size;
 }
 .case-title:has(.board-pair) {
@@ -610,6 +610,12 @@ main:has(> .board-checks) {
 .case-title:has(.board-pair) h1 {
   font-size: clamp(2.125rem, 5.25vw, 4.5rem);
 }
+.board-status {
+  grid-column: 1 / -1;
+  margin-block: clamp(24px, 3vw, 40px) 12px;
+  color: var(--slate);
+  font-size: var(--small);
+}
 .board-pair {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -617,13 +623,14 @@ main:has(> .board-checks) {
 }
 .case-title .board-pair {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 17.5rem), 1fr));
-  margin-top: clamp(24px, 3vw, 40px);
   gap: var(--board-gap, 24px);
 }
 .board-pair figure {
+  display: flex;
+  flex-direction: column;
   margin: 0;
 }
-.board-pair figure a {
+.board-pair figure > a {
   display: block;
   cursor: zoom-in;
   border-radius: 3.6% / 5.8%;
@@ -647,41 +654,20 @@ a:is(:hover, :focus-visible) > .board-render {
   height: auto;
 }
 .board-pair figcaption {
+  flex: 1;
+  grid-template-rows: auto 1fr auto;
   margin-top: 20px;
   text-wrap: pretty;
 }
-.board-pair h2,
-.board-checks h2 {
+.board-pair h2 {
   font-size: clamp(1.375rem, 2vw, 1.625rem);
   line-height: 1.15;
 }
-.board-checks {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-items: baseline;
-  gap: 12px clamp(24px, 4vw, 56px);
-  border-top: 2px solid var(--ink);
-  padding-block: 24px clamp(40px, 5vw, 64px);
-  text-wrap: pretty;
-}
-.board-checks p {
-  max-width: 66ch;
-}
-.board-checks div {
-  display: flex;
-  flex-direction: column;
-  align-items: start;
-  gap: 4px;
-}
-.board-checks a {
+.board-pair figcaption a {
   display: inline-flex;
   align-items: center;
+  justify-self: start;
   min-height: 44px;
-}
-@container board (min-width: 56rem) {
-  .board-checks {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-  }
 }
 @container board (max-width: 51.25rem) {
   .case-title.illustrated {

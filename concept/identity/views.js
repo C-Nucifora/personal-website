@@ -488,26 +488,24 @@ ${body}
 
   function boardPage(p, replays) {
     const trackdrive = replays.find((replay) => replay.href === "lidar-trackdrive.html");
+    const [front, back] = p.board.faces;
+    const figure = (face, link) => `<figure>
+        <a href="../${esc(face.image)}">
+          <span class="visually-hidden">View full-size render. </span>${boardRender(face)}
+        </a>
+        <figcaption class="case-notes">
+          <h2>${esc(face.title)}</h2>
+          <p>${esc(face.text)}</p>
+          ${link}
+        </figcaption>
+      </figure>`;
     return {
-      illustration: `<div class="board-pair">
-        ${join(p.board.faces, (face) => `<figure>
-          <a href="../${esc(face.image)}">
-            <span class="visually-hidden">View full-size render. </span>${boardRender(face)}
-          </a>
-          <figcaption class="case-notes">
-            <h2>${esc(face.title)}</h2>
-            <p>${esc(face.text)}</p>
-          </figcaption>
-        </figure>`)}
+      illustration: `<p class="board-status">${esc(p.board.status)}</p>
+      <div class="board-pair">
+        ${figure(front, trackdrive ? `<a href="../${esc(trackdrive.href)}">View Trackdrive replay</a>` : "")}
+        ${figure(back, `<a href="${esc(repo(p))}">View Altium project on GitHub</a>`)}
       </div>`,
-      body: `<section class="board-checks" aria-labelledby="checks-h">
-        <h2 id="checks-h">Design checks</h2>
-        <p>${esc(p.board.checks)}</p>
-        <div>
-          <a href="${esc(repo(p))}">View Altium project on GitHub</a>
-          ${trackdrive ? `<a href="../${esc(trackdrive.href)}">View Trackdrive replay</a>` : ""}
-        </div>
-      </section>`,
+      body: "",
     };
   }
 
