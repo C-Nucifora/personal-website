@@ -1,23 +1,26 @@
+import js from "@eslint/js";
 import { defineConfig, globalIgnores } from "eslint/config";
-import nextVitals from "eslint-config-next/core-web-vitals";
-import nextTs from "eslint-config-next/typescript";
+import globals from "globals";
 
-const eslintConfig = defineConfig([
-  ...nextVitals,
-  ...nextTs,
-  // Override default ignores of eslint-config-next.
-  globalIgnores([
-    // Default ignores of eslint-config-next:
-    ".next/**",
-    "out/**",
-    "build/**",
-    "dist/**",
-    "next-env.d.ts",
-  ]),
+export default defineConfig([
+  globalIgnores(["dist/**"]),
+  js.configs.recommended,
+  {
+    files: ["concept/identity/*.{js,mjs}"],
+    languageOptions: { globals: globals.browser },
+  },
+  {
+    // The homepage loads views.js before the timeline script.
+    files: ["concept/identity/channels.js"],
+    languageOptions: { globals: { CNViews: "readonly" } },
+  },
   {
     files: ["scripts/*.mjs"],
-    rules: { "no-undef": "error" },
+    languageOptions: { globals: globals.nodeBuiltin },
+  },
+  {
+    // Playwright evaluates the résumé preparation code in Chromium.
+    files: ["scripts/build-identity.mjs"],
+    languageOptions: { globals: { document: "readonly" } },
   },
 ]);
-
-export default eslintConfig;
