@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en-AU">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Christian Nucifora studies electrical engineering and computer science at the University of Queensland and leads software at UQ Racing."
+    />
+    <title>Christian Nucifora | Electrical engineering and software</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <script src="theme.js"></script>
+    <link rel="preload" href="fonts/barlow-condensed-extrabold.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="fonts/barlow-regular.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="fonts/barlow-semibold.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="channels.css" />
+    <link rel="stylesheet" href="hero.css" />
+    <link rel="stylesheet" href="site.css" />
+    <script>
+      document.documentElement.classList.add("js");
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <div class="scan-story" id="top" data-slot="hero"></div>
+
+    <main id="main">
+      <section
+        class="log"
+        id="log"
+        tabindex="-1"
+        aria-labelledby="log-h"
+        data-slot="log"
+      ></section>
+
+      <section class="work" id="work" aria-labelledby="work-h">
+        <div class="work-index">
+          <h2 id="work-h">Selected work</h2>
+          <ul class="project-index" data-slot="selected"></ul>
+          <p id="other-projects" data-slot="others"></p>
+        </div>
+      </section>
+
+      <div class="closing">
+        <section class="about" id="about" aria-labelledby="about-h">
+          <h2 id="about-h">About</h2>
+          <div class="about-text" data-slot="intro"></div>
+        </section>
+
+        <section class="contact" id="contact" aria-labelledby="contact-h">
+          <h2 id="contact-h">Contact me</h2>
+          <address data-slot="contact"></address>
+        </section>
+      </div>
+    </main>
+
+    <footer class="foot">
+      <p data-slot="signature"></p>
+    </footer>
+
+    <script src="content.js"></script>
+    <script src="views.js"></script>
+    <script src="channels.js"></script>
+    <script src="scan.js"></script>
+  </body>
+</html>
