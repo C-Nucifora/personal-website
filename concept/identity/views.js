@@ -50,6 +50,7 @@
   const repo = (p) => `https://github.com/C-Nucifora/${p.repo}`;
   const projectNotes = (p) => `work/${p.id}.html`;
   const projectHref = (p) => p.href ?? (p.repo ? repo(p) : projectNotes(p));
+  const headline = (person) => person.headline.map((line) => `<span>${esc(line)}</span>`).join(" ");
   const download = '<a href="resume.pdf" download="Christian-Nucifora-Resume.pdf">Download résumé (PDF)</a>';
 
   function facts(p) {
@@ -169,7 +170,7 @@ ${body}
       </div>
       <div class="hero-text">
         <h1>${name}</h1>
-        <p class="lede">${esc(CN.person.headline)}</p>
+        <p class="lede">${headline(CN.person)}</p>
         ${recording ? "" : `<p class="caption">${esc(CN.scan.simulated)}</p>`}
       </div>`;
     return `${scanPoster(recording, true)}<canvas class="scan"${coneOverlay(recording)} aria-hidden="true"></canvas><nav class="bar" aria-label="Primary"><a class="skip-replay" href="#work">${skipLabel}${skipArrow}</a>${navigation()}</nav>${content}`;
@@ -619,7 +620,7 @@ ${body}
         </div>`;
       return sitePage(CN, {
         title: "Résumé",
-        description: `${person.headline} ${lead.title} at ${lead.org}.`,
+        description: person.headline.join(" "),
         resume: true,
         body: `<article class="resume" aria-labelledby="resume-name">
         <header class="resume-head">

@@ -14,7 +14,7 @@
     email: "contact@christiannucifora.com",
     github: "https://github.com/C-Nucifora",
     linkedin: "https://www.linkedin.com/in/christian-nucifora-501432387/",
-    headline: "Electrical engineering student at UQ.",
+    headline: ["Electrical engineering student at UQ.", "Software Lead at UQ Racing."],
     resumeProjects: ["m1", "nfc-business-card", "website"],
     skills: [
       ["Languages", "C++, Python, Lua, MoTeC M1 Script"],
