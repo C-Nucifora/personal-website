@@ -22,6 +22,7 @@ Vercel runs `npm run build:vercel -- --require-recordings` and serves the
 portfolio at the domain root.
 The build can load a versioned replay bundle from private Blob storage.
 See the [Vercel setup](concept/identity/README.md#vercel) for the build variables.
-Git-triggered deployments are disabled until launch.
+Each push to `main` deploys the site to [christiannucifora.com](https://christiannucifora.com/).
+Pull requests run GitHub CI without creating Vercel previews.
 
 CI checks lint, types, tests and the Vercel artifact with Node.js 24.
