@@ -1,32 +1,26 @@
+import js from "@eslint/js";
 import { defineConfig, globalIgnores } from "eslint/config";
-import nextVitals from "eslint-config-next/core-web-vitals";
-import nextTs from "eslint-config-next/typescript";
+import globals from "globals";
 
-const eslintConfig = defineConfig([
-  ...nextVitals,
-  ...nextTs,
-  // Override default ignores of eslint-config-next.
-  globalIgnores([
-    // Default ignores of eslint-config-next:
-    ".next/**",
-    "out/**",
-    "build/**",
-    "dist/**",
-    "concept/rack/vendor/**",
-    "next-env.d.ts",
-  ]),
+export default defineConfig([
+  globalIgnores(["dist/**", ".next/**"]),
+  js.configs.recommended,
   {
-    files: ["concept/rack/*.js"],
-    // These browser modules are not Next.js modules. Rack units use the
-    // ordinary local name `module`; Next's CommonJS guard does not apply.
-    rules: { "@next/next/no-assign-module-variable": "off" },
+    files: ["concept/identity/*.{js,mjs}"],
+    languageOptions: { globals: globals.browser },
   },
   {
-    files: ["concept/rack/*.js", "concept/rack/api/*.mjs", "server/*.mjs", "scripts/*.mjs"],
-    // TypeScript checks the earlier app; keep undefined names checked in
-    // the JavaScript that builds and serves the current rack portfolio.
-    rules: { "no-undef": "error" },
+    // The homepage loads views.js before the timeline script.
+    files: ["concept/identity/channels.js"],
+    languageOptions: { globals: { CNViews: "readonly" } },
+  },
+  {
+    files: ["scripts/*.mjs"],
+    languageOptions: { globals: globals.nodeBuiltin },
+  },
+  {
+    // Playwright evaluates the résumé preparation code in Chromium.
+    files: ["scripts/build-identity.mjs"],
+    languageOptions: { globals: { document: "readonly" } },
   },
 ]);
-
-export default eslintConfig;

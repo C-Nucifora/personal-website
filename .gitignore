@@ -10,16 +10,13 @@
 !.yarn/releases
 !.yarn/versions
 
-# testing
-/coverage
-
-# next.js
-/.next/
-/out/
-
 # production
-/build
 /dist/
+
+# Generated files that can remain in older checkouts
+/.next/
+next-env.d.ts
+*.tsbuildinfo
 
 # misc
 .DS_Store
@@ -37,14 +34,10 @@ yarn-error.log*
 # vercel
 .vercel
 
-# typescript
-*.tsbuildinfo
-next-env.d.ts
-
 # local assistant/instruction files (kept out of version control)
 CLAUDE.md
 AGENTS.md
 .claude/
 
-# macOS/iCloud conflict copies ("name 2.ts")
+# macOS/iCloud conflict copies ("name 2.js")
 * [0-9].*

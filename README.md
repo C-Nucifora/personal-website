@@ -7,7 +7,10 @@ The [résumé](concept/identity/README.md#update-the-résumé) is available at
 
 ## Build locally
 
+Use Node.js 24.
+
 ```sh
+npm ci
 npm run build
 python3 -m http.server 4318 --bind 127.0.0.1 --directory dist
 ```
@@ -25,4 +28,6 @@ See the [Vercel setup](concept/identity/README.md#vercel) for the build variable
 Each push to `main` deploys the site to [christiannucifora.com](https://christiannucifora.com/).
 Pull requests run GitHub CI without creating Vercel previews.
 
-CI checks lint, types, tests and the Vercel artifact with Node.js 24.
+CI runs `npm run lint`, then builds the site with the simulated scan using
+`npm run build:vercel`. It runs `npm test` to check the recorded build with
+a synthetic replay bundle and verify that incomplete bundles fail.
