@@ -519,8 +519,8 @@ ${body}
         website: `<div class="site-name">
             <img src="favicon.svg" width="44" height="44" alt="">
             <div>
-              <h3>This website</h3>
-              <p class="project-kind">HTML, CSS and JavaScript</p>
+              <h3>${esc(CN.website.name)}</h3>
+              <p class="project-kind">${esc(CN.website.kind)}</p>
             </div>
           </div>
           <p>${esc(CN.website.what)}</p>

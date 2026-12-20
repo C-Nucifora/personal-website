@@ -138,7 +138,7 @@
       repo: "m1-tools",
       repositoryCreated: "2026-05-31",
       kind: "Language tooling",
-      what: "Ned Lane and I built tools to check MoTeC scripts off the car. Try three versions of a script to see how a bad sensor reading can reach the torque request with the pedal released.",
+      what: "Ned Lane and I built tools to test MoTeC scripts on a laptop. In this example the driver is off the throttle and a sensor returns NaN (not a number). Which version keeps the torque request at zero?",
       resume: {
         stack: "Rust, Tree-sitter",
         bullets: [
@@ -172,6 +172,8 @@
   // The homepage shows these projects in order.
   const featured = ["lidar-cone-evaluation", "m1"];
   const website = {
+    name: "This website",
+    kind: "HTML, CSS and JavaScript",
     repo: "personal-website",
     what: "I built the interactive timeline with SVG and the LiDAR viewer with Canvas.",
   };

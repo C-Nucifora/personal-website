@@ -36,6 +36,7 @@
 .m1-settings input + span {
   display: grid;
   min-height: 44px;
+  padding-inline: 4px;
   place-items: center;
   margin-bottom: -1px;
   border-bottom: 2px solid transparent;
@@ -58,6 +59,9 @@
 }
 .m1-versions > div {
   grid-area: 1 / 1;
+}
+.m1-results {
+  container-type: inline-size;
 }
 .m1-compare:has([value="original"]:not(:checked)) [data-version="original"],
 .m1-compare:has([value="lint"]:not(:checked)) [data-version="lint"],
@@ -131,6 +135,29 @@
 }
 .m1-note {
   text-wrap: pretty;
+}
+/* Large text can leave less than a label's width in each third. */
+@container (max-width: 16.5rem) {
+  .m1-settings > div {
+    flex-direction: column;
+  }
+  .m1-path {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    text-align: left;
+  }
+  .m1-path > div {
+    flex-direction: row;
+    gap: 8px;
+    align-items: baseline;
+  }
+  .m1-path dd {
+    font-size: 1.125rem;
+  }
+  .m1-path div + div dd::before,
+  .m1-path div + div dd::after {
+    display: none;
+  }
 }
 @media (max-width: 379px) {
   .m1-checks {

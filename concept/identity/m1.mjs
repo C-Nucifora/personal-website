@@ -7,11 +7,11 @@ const runs = [
     lint: "L012",
     flow: "T080",
     output: "NaN",
-    note: "The script checks the yaw rate for NaN, then ignores the result and uses the raw reading.",
+    note: "The script checks for NaN but never uses the result. The raw yaw rate still reaches the torque request.",
   },
   {
     id: "lint",
-    label: "Lint only",
+    label: "Drop check",
     lint: null,
     flow: "T080",
     output: "NaN",
@@ -19,22 +19,25 @@ const runs = [
   },
   {
     id: "guard",
-    label: "Use guard",
+    label: "Use check",
     lint: null,
     flow: null,
     output: "0",
-    note: "The correction now uses the checked value. With the pedal released, this test gives zero torque demand.",
+    note: "The correction uses the checked value. With the pedal released, the torque request stays at zero.",
   },
 ];
 
-function selector() {
-  return `<fieldset class="m1-settings">
+function comparison(showCodes = false) {
+  return `<div class="m1-results">
+        <fieldset class="m1-settings">
           <legend class="visually-hidden">Compare off-throttle scripts</legend>
           <div>${runs.map(({ id, label, lint, flow, output }) =>
             `<label><input class="visually-hidden" type="radio" name="revision" value="${id}"${id === "original" ? " checked" : ""}>
-              <span>${label}<span class="visually-hidden">, lint ${lint ? "failed " + lint : "passed"}, data flow ${flow ? "failed " + flow : "passed"}, torque request ${output}</span></span></label>`,
+              <span>${label}<span class="visually-hidden">, lint ${lint ? "failed" : "passed"}, data flow ${flow ? "failed" : "passed"}, torque request ${output}</span></span></label>`,
           ).join("")}</div>
-        </fieldset>`;
+        </fieldset>
+        ${versions((run) => trace(run) + checks(run, showCodes))}
+      </div>`;
 }
 
 // Stack the versions in a single grid cell so switching never moves the controls.
@@ -51,8 +54,10 @@ function trace({ output }) {
   ).join("")}</dl>`;
 }
 
-function checks({ lint, flow, note }) {
-  const result = (code) => code ? `<strong class="m1-error">Fail · ${code}</strong>` : '<strong class="m1-pass">Pass</strong>';
+function checks({ lint, flow, note }, showCodes) {
+  const result = (code) => code
+    ? `<strong class="m1-error">Fail${showCodes ? " · " + code : ""}</strong>`
+    : '<strong class="m1-pass">Pass</strong>';
   return `<div class="m1-checks">
           <span>Lint ${result(lint)}</span>
           <span>Data flow ${result(flow)}</span>
@@ -61,21 +66,25 @@ function checks({ lint, flow, note }) {
 }
 
 export function flowPreview() {
-  return `<div class="m1-compare m1-preview">
-          ${selector()}
-          ${versions((run) => trace(run) + checks(run))}
-        </div>`;
+  return `<div class="m1-compare m1-preview">${comparison()}</div>`;
 }
 
-function codeExample({ id }) {
-  const guard = "local yaw = (Calculate.IsNAN(Yaw Rate)) ? 0.0 : Yaw Rate;";
+function estimate({ id }) {
+  const guard = id === "lint"
+    ? "// Unused yaw check removed."
+    : "local <mark>yaw</mark> = (Calculate.IsNAN(Yaw Rate)) ? 0.0 : Yaw Rate;";
   const input = id === "guard" ? "yaw" : "Yaw Rate";
+  return `<pre><code>${guard}
+Correction = <mark>${input}</mark> * 0.1;</code></pre>`;
+}
+
+function codeExample() {
   return `<div class="m1-source">
           <div>Demo.Inputs.m1scr</div>
           <pre><code>Pedal Demand = 0.0;
 Yaw Rate = Calculate.NAN();</code></pre>
           <div>Demo.Estimate.m1scr</div>
-          <pre><code>${id === "lint" ? "" : guard + "\n"}Correction = <mark>${input}</mark> * 0.1;</code></pre>
+          ${versions(estimate)}
           <div>Demo.Request.m1scr</div>
           <pre><code>// @m1:safety-critical
 Torque Request = Pedal Demand + Correction;</code></pre>
@@ -114,22 +123,19 @@ export function toolchainPage(p, { esc, repo }) {
         <div class="m1-question">
           <h2 id="torque-h">${esc(test.title)}</h2>
           <p>${esc(test.intro)}</p>
-          <p>In this simplified test, I set pedal demand to zero and feed the scripts an invalid yaw rate. Switch versions to see which value reaches the torque request.</p>
+          <p>I simplified the fault to three scripts. With pedal demand at zero and an invalid yaw rate, does the torque request stay at zero?</p>
         </div>
-        ${selector()}
-        ${versions(checks)}
-        <div class="m1-example">
-          ${versions((run) => codeExample(run) + trace(run))}
-        </div>
+        ${comparison(true)}
+        ${codeExample()}
       </section>`,
     body: `<section class="m1-rules" aria-labelledby="rules-h">
         <h2 id="rules-h">What the tools caught</h2>
         <div>
-          <h3><a href="${esc(test.lint)}">L012</a> · Unused variable</h3>
+          <h3><a href="${esc(test.lint)}">L012 · Unused variable</a></h3>
           <p><code>m1-lint</code> flags <code>yaw</code> because the script calculates it and never reads it. Deleting the line and using the value both satisfy the rule.</p>
         </div>
         <div>
-          <h3><a href="${esc(test.flow)}">T080</a> · Invalid torque request</h3>
+          <h3><a href="${esc(test.flow)}">T080 · Invalid value in a critical channel</a></h3>
           <p>I marked the request as safety-critical. <code>m1-typecheck</code> traces it back through the correction to the sensor. <code>m1-eval</code> shows the actual values for this test.</p>
         </div>
       </section>

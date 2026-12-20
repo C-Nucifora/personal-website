@@ -128,6 +128,7 @@ main > nav,
 /* The log ---------------------------------------------------------- */
 
 .log {
+  container-type: inline-size;
   padding-bottom: clamp(48px, 7vw, 96px);
 }
 .log-head {
@@ -716,5 +717,19 @@ main > nav,
   }
   .pager {
     grid-template-columns: 1fr;
+  }
+}
+@container (max-width: 16.5rem) {
+  .log-head {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #timeline-years {
+    display: block;
+    margin-left: 0;
+    white-space: normal;
+  }
+  #timeline-toggle:not([hidden]) {
+    grid-area: auto;
+    justify-self: start;
   }
 }

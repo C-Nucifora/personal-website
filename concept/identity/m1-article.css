@@ -1,9 +1,13 @@
+/* Match the column layout to the available space at the reader's text size. */
+main {
+  container: article / inline-size;
+}
 /* Off-throttle example */
 .m1-demo,
 .m1-story,
 .m1-rules {
   display: grid;
-  grid-template-columns: minmax(17rem, 1fr) minmax(0, 1.5fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: 14px clamp(32px, 5vw, 72px);
   border-top: 1px solid var(--grid);
   padding-block: clamp(28px, 4vw, 48px);
@@ -11,8 +15,10 @@
 .m1-demo {
   margin-top: clamp(32px, 4vw, 56px);
   padding-bottom: 0;
-  align-content: start;
-  grid-template-rows: auto auto 1fr;
+  row-gap: 0;
+}
+.m1-demo .m1-question {
+  padding-bottom: 12px;
 }
 .m1-question h2,
 .m1-rules h2 {
@@ -28,18 +34,10 @@
   text-wrap: pretty;
   max-width: 62ch;
 }
-.m1-demo .m1-checks {
-  padding-top: 0;
-}
-.m1-example {
-  grid-area: 1 / 2 / 4;
-  align-self: start;
-}
-.m1-example [data-version] {
-  display: grid;
-  grid-template-rows: 1fr auto;
-}
 .m1-source {
+  margin-top: 18px;
+  align-self: center;
+  overflow-wrap: anywhere;
   padding: clamp(14px, 2vw, 24px);
   border: 1px solid var(--grid);
   background: #111f2a;
@@ -53,8 +51,11 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-.m1-source pre:last-child {
-  margin: 4px 0 0;
+.m1-source > pre:last-child {
+  margin-bottom: 0;
+}
+.m1-source [data-version] {
+  align-self: end;
 }
 .m1-source mark {
   color: #ffab98;
@@ -66,38 +67,24 @@
   color: #66dfbd;
 }
 .m1-rules {
-  grid-template-columns: minmax(12rem, 0.75fr) repeat(2, minmax(0, 1fr));
   gap: 20px clamp(24px, 4vw, 56px);
 }
 .m1-rules h3 {
   font-size: var(--body);
   font-weight: var(--bold);
 }
+.m1-rules h3 a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
 .m1-rules p {
-  margin-top: 8px;
+  margin-top: 4px;
 }
 .m1-rules code,
 .m1-editor code {
   font-size: 0.9em;
   white-space: nowrap;
-}
-@media (max-width: 820px) {
-  .m1-demo,
-  .m1-rules {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto;
-  }
-  .m1-example {
-    grid-area: auto;
-  }
-  .m1-example [data-version] {
-    grid-template-rows: auto 1fr;
-  }
-  .m1-example .m1-path {
-    grid-row: 1;
-    border-bottom: none;
-    padding-top: 6px;
-  }
 }
 @media (max-width: 520px) {
   .m1-source pre {
@@ -208,11 +195,7 @@
 }
 .m1-editor {
   padding-top: clamp(28px, 3vw, 44px);
-}
-@media (min-width: 821px) {
-  .m1-editor {
-    grid-template-columns: minmax(0, 1.55fr) minmax(18rem, 1fr);
-  }
+  grid-template-columns: minmax(0, 1fr);
 }
 .m1-links {
   display: grid;
@@ -237,10 +220,23 @@
   font-size: var(--small);
   color: var(--slate);
 }
-@media (max-width: 820px) {
+@container article (width > 51.25rem) {
+  .m1-demo {
+    grid-template-columns: minmax(18rem, 1fr) minmax(0, 1.25fr);
+    grid-template-rows: auto 1fr;
+  }
+  .m1-source {
+    grid-area: 1 / 2 / 3;
+    margin-top: 0;
+  }
+  .m1-rules {
+    grid-template-columns: minmax(12rem, 0.75fr) repeat(2, minmax(0, 1fr));
+  }
   .m1-story {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 18px;
+    grid-template-columns: minmax(17rem, 1fr) minmax(0, 1.5fr);
+  }
+  .m1-editor {
+    grid-template-columns: minmax(0, 1.55fr) minmax(18rem, 1fr);
   }
 }
 @media (max-width: 27rem) {
@@ -252,6 +248,14 @@
     flex-direction: column;
     gap: 0;
     padding-block: 10px;
+  }
+  .m1-byte output > span {
+    white-space: normal;
+  }
+}
+@container article (max-width: 16.5rem) {
+  .m1-links {
+    grid-template-columns: 1fr;
   }
 }
 @media (forced-colors: active) {

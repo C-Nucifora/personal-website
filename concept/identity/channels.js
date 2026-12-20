@@ -264,7 +264,8 @@
   scrub.hidden = false;
   applyChannels();
   new ResizeObserver(() => {
-    if (chart.clientWidth !== geometry.W) drawChart();
+    // Redrawing can change the SVG height. Finish the resize notification first.
+    if (chart.clientWidth !== geometry.W) requestAnimationFrame(drawChart);
   }).observe(chart);
 
   function fromHash(scroll) {

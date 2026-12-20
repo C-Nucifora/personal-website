@@ -102,8 +102,8 @@ m1-eval --project "$PWD/Project.m1prj" --scenario off.toml --out trace.csv
 | Version | Lint | Data flow | Yaw rate | Correction | Torque request |
 | --- | --- | --- | --- | --- | --- |
 | Original | L012 | T080 | NaN | NaN | NaN |
-| Lint only | Pass | T080 | NaN | NaN | NaN |
-| Use guard | Pass | Pass | NaN | 0 | 0 |
+| Drop check | Pass | T080 | NaN | NaN | NaN |
+| Use check | Pass | Pass | NaN | 0 | 0 |
 
 `m1-demos.js` enables the CAN bit switches. To reproduce that example, use
 `tests/fixtures/virtual_can` in `m1-eval` 0.6.1. Follow the scenario in
