@@ -84,15 +84,36 @@
           </ul>`,
   });
 
-  function doc({ title, description, css, body, head = "", base = "" }) {
+  function pageMetadata(href, title, description) {
+    const origin = "https://christiannucifora.com";
+    const image = `${origin}/share.png`;
+    const alt = "The name Christian Nucifora in white beside a mint waveform and a yellow dot.";
+    return `<title>${esc(title)}</title>
+    <meta name="description" content="${esc(description)}" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="${origin}/${esc(href)}" />
+    <meta property="og:title" content="${esc(title)}" />
+    <meta property="og:description" content="${esc(description)}" />
+    <meta property="og:image" content="${image}" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="2400" />
+    <meta property="og:image:height" content="1254" />
+    <meta property="og:image:alt" content="${alt}" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="${esc(title)}" />
+    <meta name="twitter:description" content="${esc(description)}" />
+    <meta name="twitter:image" content="${image}" />
+    <meta name="twitter:image:alt" content="${alt}" />`;
+  }
+
+  function doc({ metadata, css, body, head = "", base = "" }) {
     return `<!doctype html>
 <html lang="en-AU">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="${esc(description)}" />
+    ${metadata}
     <link rel="icon" href="${base}favicon.svg" type="image/svg+xml" />
-    <title>${esc(title)}</title>
 ${head ? `    ${head}\n` : ""}${[css].flat().map((href) => `    <link rel="stylesheet" href="${href}" />`).join("\n")}
   </head>
   <body>
@@ -431,11 +452,10 @@ ${body}
     )}<li><a href="${base}resume.html"${resume ? ' aria-current="page"' : ""}>Résumé</a></li>${themePicker()}</ul>`;
   }
 
-  function sitePage(CN, { title, description, back, backLabel, body, base = "", script = "", resume = false, illustration = "", styles = [] }) {
+  function sitePage(CN, { href, title, description, back, backLabel, body, base = "", script = "", resume = false, illustration = "", styles = [] }) {
     return doc({
       base,
-      title: `${title}, ${CN.person.name}`,
-      description,
+      metadata: pageMetadata(href, `${title}, ${CN.person.name}`, description),
       css: [`${base}channels.css`, `${base}site.css`, ...(resume ? ["resume.css"] : []), ...styles],
       head: [
         `<script src="${base}theme.js"></script>`,
@@ -577,6 +597,11 @@ ${body}
       };
       return {
         ...common,
+        metadata: pageMetadata(
+          "",
+          `${CN.person.name} | Electrical engineering and software`,
+          `${CN.person.name} studies electrical engineering and computer science at the University of Queensland and leads software at UQ Racing.`,
+        ),
         log: log(CN),
         hero: `<header class="hero">${hero(CN, recording)}</header>`,
         selected: join(
@@ -619,6 +644,7 @@ ${body}
           <h4>${esc(role.title)}${role.resumeScope ? `, ${esc(role.resumeScope)}` : ""}</h4> <span>${period(role)}</span>
         </div>`;
       return sitePage(CN, {
+        href: "resume.html",
         title: "Résumé",
         description: person.headline.join(" "),
         resume: true,
@@ -688,6 +714,7 @@ ${body}
       const p = CN.projects[i];
       const home = CN.featured.includes(p.id) ? `../#${p.id}` : "../#work";
       const page = {
+        href: projectNotes(p),
         title: p.name,
         description: p.summary,
         base: "../",
@@ -722,6 +749,7 @@ ${body}
     teamPage(CN, replays, map) {
       const team = CN.racing;
       return sitePage(CN, {
+        href: team.href,
         title: team.name,
         description: team.summary,
         back: `./#${team.id}`,
@@ -746,6 +774,7 @@ ${body}
 
     replayPage(CN, recording, replays) {
       return sitePage(CN, {
+        href: recording.href,
         title: `${recording.title} LiDAR replay`,
         description: recording.description,
         back: "uq-racing.html#recordings",
