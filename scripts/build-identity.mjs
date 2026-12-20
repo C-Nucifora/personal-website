@@ -8,7 +8,7 @@ import { Writable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { brotliCompressSync, createBrotliDecompress, gunzipSync, gzipSync } from "node:zlib";
 import { near, pathTopics, view, clipPathToSensor, focalLength, project } from "../concept/identity/recording-camera.mjs";
-import { filterDemo } from "../concept/identity/m1.mjs";
+import { flowPreview, toolchainPage } from "../concept/identity/m1.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const source = path.join(root, "concept/identity");
@@ -23,13 +23,22 @@ const { CN, CNViews: { site } } = context.window;
 
 const assets = [
   "favicon.svg",
+  "christian.jpg",
   "channels.css",
   "hero.css",
   "site.css",
   "m1.css",
+  "m1-article.css",
+  "m1-demos.js",
+  "lakeside.css",
+  "lakeside.js",
   ...CN.racing.renders.flatMap(({ id }) =>
     [640, 1280, 1920].map((width) => `cars/${id}-${width}.webp`),
   ),
+  ...CN.racing.renders.flatMap((car) =>
+    [car, ...car.topics].flatMap(({ details = [] }) => details.map((detail) => detail.image)),
+  ),
+  ...CN.projects.flatMap((p) => p.board?.faces.map((face) => face.image) ?? []),
   "resume.css",
   "resume-licenses.txt",
   "fonts/ibm-plex-sans-regular.woff2",
@@ -207,7 +216,11 @@ async function readRecording(directory) {
     coneAsset,
     classifiedCones: !measurements && cones?.frames.some(({ detections }) =>
       detections.some(({ color }) => color === "blue" || color === "yellow")),
-    paths: Boolean(manifest.paths),
+    pathStyles: pathTopics.flatMap(([topic, , dash]) => {
+      const visible = events?.[topic] && manifest.frames.some((frame) =>
+        frame.mapFromLaserRowMajor && events[topic][frame.pathEvents?.[topic]?.index]?.poses?.length > 1);
+      return visible ? [dash.length ? "dashed" : "solid"] : [];
+    }),
     duration: manifest.durationSeconds,
     frameCount: manifest.frames.length,
     manifest,
@@ -300,13 +313,15 @@ let replays = [];
 if (recording) {
   scan = await readRecording(recording);
   if (scan.manifest.chunks)
-    throw new Error("The scroll hero requires a single-file LiDAR clip");
+    throw new Error("The homepage requires a single-file LiDAR clip");
   if (!(await readFile(path.join(recording, "decode.mjs"), "utf8")).trim())
     throw new Error("The replay bundle has an empty decode.mjs");
   scan.assets.push("decode.mjs");
   scan.sizeMB = Math.round(scan.sizeMB);
   scan.poster = await optionalFile(path.join(recording, "recording-poster.webp"));
   scan.portraitPoster = await optionalFile(path.join(recording, "recording-poster-portrait.webp"));
+  scan.lightPoster = await optionalFile(path.join(recording, "recording-poster-light.webp"));
+  scan.lightPortraitPoster = await optionalFile(path.join(recording, "recording-poster-portrait-light.webp"));
   const catalog = await optionalFile(path.join(recording, "runs.json"));
   const files = await readdir(path.join(recording, "runs"), { withFileTypes: true }).catch((error) => {
     if (error.code !== "ENOENT") throw error;
@@ -346,7 +361,7 @@ if (recording) {
       ...scan,
       href: "lidar-trackdrive.html",
       title: "Trackdrive clip",
-      description: "A 21-second excerpt from the recorded Trackdrive bag.",
+      description: "An excerpt from a recorded Trackdrive run.",
     });
   }
 }
@@ -361,17 +376,19 @@ if (scan) {
   assets.push("recording.mjs", "recording-camera.mjs");
   if (scan.poster) files.set("recording-poster.webp", scan.poster);
   if (scan.portraitPoster) files.set("recording-poster-portrait.webp", scan.portraitPoster);
+  if (scan.lightPoster) files.set("recording-poster-light.webp", scan.lightPoster);
+  if (scan.lightPortraitPoster) files.set("recording-poster-portrait-light.webp", scan.lightPortraitPoster);
   for (const file of scan.assets)
     files.set(`recording/${file}`, recordingAsset(scan, file));
 } else {
   assets.push("scan.js");
 }
 
-files.set("index.html", render(html, site.slots(CN, { recording: scan }), "site.html"));
+const demo = flowPreview();
+files.set("index.html", render(html, site.slots(CN, { recording: scan, demo }), "site.html"));
 files.set("resume.html", site.resumePage(CN));
 CN.projects.forEach((project, index) => {
-  const demo = project.filter ? filterDemo() : "";
-  files.set(`work/${project.id}.html`, site.projectPage(CN, index, demo));
+  files.set(`work/${project.id}.html`, site.projectPage(CN, index, toolchainPage, replays));
 });
 
 for (const replay of replays) {
@@ -384,7 +401,7 @@ for (const replay of replays) {
     for (const file of replay.assets)
       files.set(`${replay.assetPath}/${file}`, recordingAsset(replay, file));
 }
-files.set("uq-racing.html", site.teamPage(CN, replays));
+files.set("uq-racing.html", site.teamPage(CN, replays, await read("cars/lakeside.svg")));
 
 for (const asset of assets) files.set(asset, { from: asset });
 

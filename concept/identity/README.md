@@ -1,7 +1,7 @@
 # Portfolio sources
 
-The portfolio starts with a LiDAR hero and continues into a timeline,
-Selected work, About and Contact. The timeline covers Education, UQRacing
+The portfolio starts with a LiDAR hero, then Selected work, About,
+the timeline and Contact. The timeline covers Education, UQ Racing
 and Employment. The UQ Racing page introduces both cars and includes a
 recording carousel when replays are available.
 
@@ -23,25 +23,40 @@ hold the timeline interactions and styles.
 The UQ Racing page pairs EV26 and AV26. The AV26 livery is a reconstruction
 based on team photos and decals. Export each transparent 3:2 render to
 `cars/` as WebP at 640, 1280 and 1920 pixels wide. Keep the tyres on the same
-baseline. Edit the captions and alt text in `racing.renders` in `content.js`.
-Keep the Blender scenes, CAD, photos and full-size PNGs outside the public
-repository.
+baseline. Each entry in `racing.renders` in `content.js` supplies the image,
+caption and engineering topics for one car. The model names link to
+`#ev26` and `#av26`. Only the car previews appear on the homepage.
+Keep the Blender scenes, CAD, original photos and full-size PNGs outside
+the public repository. The build copies WebPs listed in each car's
+`details` or in an individual topic's `details`. The EV26 topics follow
+the front hub photo, with ride height on the left and tyre temperature
+on the right. The paired slick and wet tyre photos use their native
+proportions. Keep the template measurements out of the wiring harness
+crop. The AV26 section uses WebP copies of the launch cockpit photo and
+the C125 setup screen.
+
+The Lakeside figure uses the 30 September course line and 59 cone positions.
+The triangles mark source cones 22, 50 and 53. Distances are measured along
+the course. The blue arc covers the approximate stretch where those cones
+first appeared on the car's map. The animation runs at constant speed and
+doesn't reproduce the car's lap time.
 
 ## Links
 
-- `#log` skips the LiDAR replay and moves focus to the timeline.
-- `#<id>` jumps to a featured project. `#other-projects` points to the GitHub
-  link below Selected work.
+- The skip link moves focus to `#work`. The timeline remains at `#log`.
+- `#<id>` jumps to a featured project. `#website` links to the portfolio
+  overview and `#other-projects` to the GitHub link below it.
 - Each entry in `projects` generates a page at `/work/<id>.html`. Remove the
   entry to retire its URL. Editing `featured` only changes the homepage.
 - `#YYYY-MM` sets the timeline month. Moving the cursor updates the link without
   adding a history entry. The range input takes arrow keys, Page Up and Down,
   Home and End. You can also tap or drag the chart.
-- Zoom changes the visible span. Drag the overview window or scroll sideways
-  to pan. Shift-scroll pans and Alt-scroll zooms around the pointer. Fit shows
-  the full span. Compact reduces track height. Open Channels to hide or show
-  tracks and their readout groups. Each hollow dot marks a hidden channel.
-  Show all restores every channel. Escape closes the panel.
+- The interactive timeline starts in the year Christian started university.
+  Open Options for earlier history, zoom, panning, compact mode and channel
+  filters. All years includes school. Since 2024 restores the initial span.
+  While Options is open, drag the overview or scroll sideways to pan.
+  Shift-scroll pans and Alt-scroll zooms around the pointer. Escape closes
+  Channels first, then Options. The static page shows the full history.
 
 ## Edit the timeline and featured projects
 
@@ -55,11 +70,22 @@ Use `end: [year, month]` for an inclusive end and `end: null` for an open
 role. Omitting `end` marks a one-month milestone. Overlapping entries use
 separate tracks inside their group.
 
-Edit `featured` to choose the projects in Selected work. A project's optional
-`overview` sets its homepage name, kind, description (`what`) and link
-(`href`). The UQ Racing entry links to the cars while the résumé describes
-the LiDAR project. The M1 Toolchain title opens `/work/m1.html`. The second
-link goes directly to the repository.
+About uses a 320 × 320 crop of Christian's original photo with E42.
+Keep the camera file outside the repository and strip metadata from `christian.jpg`.
+
+Edit `featured` to choose the order of Selected work. The `uq-racing` entry
+uses `racing` directly and links to `uq-racing.html`. The car renders and
+the link back to `#uq-racing` use the same entry. AV26's perception section
+contains the cone detection work, Lakeside comparison and LiDAR replays.
+The M1 Toolchain preview shares the off-throttle example with
+`/work/m1.html`. Its second link goes directly to the repository.
+The NFC business card spans the next row. Its two Altium renders in `nfc/`
+are lossless WebPs from matching 2120 × 1360 exports. The preview frames
+the 85 × 53 mm board, and the images on `/work/nfc-business-card.html`
+link to the full exports. The Trackdrive link appears only in builds
+that include the replay.
+The separate `website` entry adds a short row below the featured projects
+and links to the portfolio source.
 
 For team work, omit `repo`, `source` and `rev` to link to local notes without
 publishing an internal URL. Set `recordingsHref` to link to the LiDAR replays
@@ -67,32 +93,65 @@ when the build includes recordings.
 
 ## M1 Toolchain
 
-`m1.mjs` builds the chart from three runs of the public
-[`Sensors.Filter` script](https://github.com/C-Nucifora/m1-tools/blob/a8fc3dd83fd09ad1c21f6988637e9d2ad13ecb98/tests/acceptance-corpus/Scripts/Sensors.Filter.m1scr).
-The radio buttons and the formatter comparison use `m1.css` and work without
-JavaScript. The site serves the saved results. It never runs M1 Script in
-the browser.
+The torque and CI examples in `m1.mjs` share three saved runs of a
+synthetic project. The test ends at the torque request and does not model
+vehicle motion. No M1 code runs in the browser. Both revision pickers and
+the warning setting work without JavaScript. `m1-demos.js` keeps the two
+pickers in sync and announces how many checks passed.
 
-To regenerate the traces, use `m1-eval` 0.6.1 with `Project.m1prj` and
-`parameters.m1cfg` from `tests/acceptance-corpus` in `m1-tools` at `a8fc3dd`.
-Run a whole-project scenario for 2.02 seconds with `Root.Sensors.Filtered`
-initialised to zero. Set `Root.Sensors.Raw Level` to the `raw` series in
-`m1.mjs`, starting at zero seconds and stepping by 20 ms. Run once for
-each constant `Root.Sensors.Filter Alpha` value (0.5, 0.2 and 0.1).
+To reproduce the comparison, create a project with the group `Root.Demo`
+and four `f32` channels named `Pedal Demand`, `Yaw Rate`, `Correction` and
+`Torque Request`. Set the channel properties to `Security="Tune"` and
+`SelectedTags="Normal"`. Use the three scripts shown on the page as functions
+in that group in the order Inputs, Estimate, Request. Trigger each with
+`Root.Events.On 100Hz`. Put the scripts in `Scripts/`. For each version,
+change only `Demo.Estimate.m1scr`.
 
-Read `Root.Sensors.Filtered` at the `base_tick` of each `Root.Sensors.Filter`
-entry in `schedule_executions`. Round each of the 101 readings to two decimal
-places. The chart measures the time from the input step at 0.2 s to the first
-reading of at least 90. The one-second scheduling test in the article is a
-separate run. The formatter comparison uses `m1-fmt` 0.18.3 on `filter.before`
-in `content.js`.
+Use the tools pinned by the example's `ci.release` in `content.js` and
+`m1-eval` 0.6.1. The pin identifies the recorded run and can stay fixed
+when new releases ship. Run each command separately from the project
+directory. The first four correspond to the default jobs in
+[`m1-ci`](https://github.com/C-Nucifora/m1-ci). The last two tools produce
+the explanation and the CSV values displayed on the page.
+
+```sh
+m1-fmt --check Scripts/*.m1scr
+m1-lint Scripts/*.m1scr
+m1-typecheck --project Project.m1prj Scripts/*.m1scr
+m1-project validate --project Project.m1prj
+m1-typecheck --project Project.m1prj --explain "Demo.Torque Request" Scripts/*.m1scr
+printf 'mode = "whole-project"\nduration_s = 0.01\n' > off.toml
+m1-eval --project "$PWD/Project.m1prj" --scenario off.toml --out trace.csv
+```
+
+| Version | Lint | Data flow | Yaw rate | Correction | Torque request |
+| --- | --- | --- | --- | --- | --- |
+| Original | L012 warning | T080 error | NaN | NaN | NaN |
+| Drop check | Pass | T080 error | NaN | NaN | NaN |
+| Use check | Pass | Pass | NaN | 0 | 0 |
+
+Format and project validation pass for every version. The type checker
+returns 1 for T080. L012 leaves the linter's exit code at zero. Turning
+on `fail-on-warning` fails the lint job for Original, dropping the total
+from three passing jobs to two. The other two totals stay at three and four.
+The CI example applies that policy to the local runs without calling GitHub.
+
+`m1-demos.js` enables the CAN bit switches. To reproduce that example, use
+`tests/fixtures/virtual_can` in `m1-eval` 0.6.1. Follow the scenario in
+`tests/virtual_can.rs` with a duration of 2.56 seconds. Send a one-byte
+message on bus 0, ID `0x123`, every 10 ms starting at zero. Increment the
+byte from 0 to 255. The 256 samples in `Root.CAN Demo.Rx Value` match the
+page's calculation, `byte * 2 + 1`.
 
 ## Update the résumé
 
-Edit the contact details, skills and experience in `content.js`. Set
-`person.resumeProjects` to the project IDs in the order you want them to
-appear. Each selected project needs a `resume.stack` label and a
-`resume.bullets` list. The web résumé and PDF share the same HTML and
+Edit the contact details, skills and experience in `content.js`. The UQ Racing
+roles come from `experience`. Each car in `racing.renders` has its own
+`resume.title` and `resume.bullets` and links to the matching car section.
+Set `person.resumeProjects` to the project IDs in the order you want them
+to appear. Use `website` for the portfolio itself. Each selected project needs a
+`resume.stack` label and a `resume.bullets` list. Set `resume.name` when
+the heading needs to stand alone in print. The web résumé and PDF share the same HTML and
 `resume.css`. The PDF keeps email and public web links. Site-relative links
 appear as plain text in the PDF.
 
@@ -127,15 +186,14 @@ The build copies `manifest.json`, `lidar.bin.br`, `paths.json.gz` and
 is present, the build checks its timestamps against the cloud manifest and
 copies it alongside the other assets. The source export stays outside Git.
 
-The homepage shows a poster until the visitor scrolls down or presses
-Load recording. The skip link goes straight to the timeline and cancels
-any unfinished transfer. Scrolling scrubs through complete frames as they
-arrive. Play becomes available after the first frame. In very short windows
-and with reduced motion enabled, the hero starts with a Play button.
+The homepage loads one poster for the viewport and theme. Only Play
+starts the recording download. Skipping the replay or moving the player
+off screen cancels an unfinished transfer. Switching themes repaints the
+current frame, even when paused. The simulated scan also starts with a still.
 
-The UQ Racing page
-(`uq-racing.html#recordings`) features an inline carousel that draws a
-recorded scan for the selected run in the active theme. Standalone replay
+The AV26 perception topic on the UQ Racing page places the LiDAR recordings
+(`uq-racing.html#recordings`) just after the Lakeside comparison. The carousel
+draws a scan for the selected run in the active theme. Standalone replay
 pages also show the themed still before Play. The build
 prefers a scan with visible blue and yellow cones and a recorded planner path
 and exports its still and matching overlays. These players fetch the full
@@ -173,8 +231,8 @@ recorded planner paths into the sensor frame. Path alignment is approximate.
 
 The November trackdrive excerpt uses consecutive scans with per-point
 motion correction to the middle of each sweep. The cone detector ran offline
-on those same scans. Capture both WebP posters from the first frame with
-its final overlays.
+on those same scans. Capture the landscape and portrait WebPs in both
+themes from the first frame with its final overlays.
 
 Include `cones-observed.json.gz` with the same frame and timestamp schema
 to use the exact LiDAR-frame detector marker positions. A recorded map
@@ -214,7 +272,10 @@ structure. Include the homepage `manifest.json`, `lidar.bin.br` and
 `decode.mjs`, the `runs.json` catalog, and each listed run's manifest, chunks
 and available path and cone overlays. An optional `recording-poster.webp`
 at the bundle root provides the hero's still. Add an optional
-`recording-poster-portrait.webp` for tall viewports. The catalog entry
+`recording-poster-portrait.webp` for tall viewports. Include
+`recording-poster-light.webp` and `recording-poster-portrait-light.webp`
+to match the light canvas palette. Older bundles use a CSS filter on the
+dark poster until playback starts. The catalog entry
 `skidpad-full` adds a linked full run alongside the short Skidpad carousel
 clip. Exclude original MCAP bags
 and logs.
@@ -244,8 +305,9 @@ are served locally with the SIL Open Font License.
 profile update. Christian joined UQ Racing as an Electrical and Software
 Member in March 2026. His Software Lead term runs from December 2026
 through December 2027. The degree and the member track share
-`expectedGraduation`. Setting `timelineEnd` on the membership keeps the
-role current on the résumé.
+`expectedGraduation`. The membership's `timelineEnd` sets the last month
+shown on the chart. Its open `end` keeps the role current in both the
+timeline details and the résumé.
 
 The timeline opens at `snapshot`. All active tracks switch from solid fill
 to hatching at that marker, even when you select another month.
@@ -257,9 +319,11 @@ only the start date for an open role.
 - The DataAnnotation entry gives the contract start date and omits private
   assignments and clients.
 - Project notes link to the source revision where available. The LiDAR
-  evaluation entry covers Christian's labelling and scoring work at UQ Racing.
+  evaluation entry covers motion correction, labelling and scoring. The
+  UQ Racing page distinguishes steering trials in simulation and an advisory
+  torque vectoring prototype from work on the cars. Keep team source files,
+  calibration details and benchmark data private.
 - Only the simulated hero shows a caption. The UQ Racing entry links to the recordings.
-- `personal-website` (the rack itself) and the reserved hardware placeholder are left out on purpose.
 
 ## Behaviour and checks
 

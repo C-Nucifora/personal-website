@@ -80,7 +80,8 @@ a:hover {
 .skip {
   position: absolute;
   left: 12px;
-  top: -60px;
+  top: 0;
+  transform: translateY(-100%);
   background: var(--ink);
   color: var(--paper);
   padding: 10px 14px;
@@ -88,6 +89,7 @@ a:hover {
 }
 .skip:focus {
   top: 12px;
+  transform: none;
 }
 
 /* Header and intro ------------------------------------------------- */
@@ -128,12 +130,14 @@ main > nav,
 /* The log ---------------------------------------------------------- */
 
 .log {
+  container-type: inline-size;
   padding-bottom: clamp(48px, 7vw, 96px);
 }
 .log-head {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 8px 48px;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 6px 24px;
   border-top: 2px solid var(--ink);
   padding-top: 14px;
   margin-bottom: 18px;
@@ -143,11 +147,25 @@ main > nav,
   font-weight: var(--bold);
   font-stretch: var(--condensed);
 }
+#timeline-years {
+  margin-left: 0.5em;
+  color: var(--slate);
+  font-weight: 400;
+  white-space: nowrap;
+}
+#timeline-toggle:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  justify-self: end;
+  font-size: var(--small);
+}
 .log-note {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.25em;
   color: var(--slate);
   font-size: var(--small);
-  max-width: 34rem;
-  text-wrap: balance;
 }
 
 .timeline-controls,
@@ -171,6 +189,7 @@ main > nav,
 .timeline-navigator[hidden] {
   display: none;
 }
+#timeline-toggle,
 #timeline-fit,
 .timeline-layers summary {
   min-height: 36px;
@@ -182,6 +201,8 @@ main > nav,
   font: inherit;
   cursor: pointer;
 }
+#timeline-toggle:hover,
+#timeline-toggle[aria-expanded="true"],
 #timeline-fit:hover,
 .timeline-layers summary:hover,
 .timeline-layers[open] summary {
@@ -321,6 +342,7 @@ main > nav,
   font-weight: 400;
 }
 @media (pointer: coarse) {
+  #timeline-toggle,
   #timeline-fit,
   .timeline-layers summary,
   .channel-actions button {
@@ -581,7 +603,6 @@ main > nav,
   padding-bottom: clamp(48px, 7vw, 96px);
 }
 .pager > h2,
-.about > h2,
 .contact > h2 {
   font-size: var(--body);
   font-weight: var(--bold);
@@ -649,19 +670,7 @@ main > nav,
 /* About and contact -------------------------------------------------- */
 
 .about {
-  display: grid;
-  grid-template-columns: minmax(12rem, 16rem) minmax(0, 1fr);
-  gap: 12px 40px;
   padding-bottom: clamp(48px, 7vw, 96px);
-}
-.about > h2 {
-  grid-column: 1 / -1;
-}
-.about-text {
-  grid-column: 2;
-  display: grid;
-  gap: 1em;
-  max-width: 38rem;
 }
 
 .contact {
@@ -670,13 +679,14 @@ main > nav,
   gap: 14px;
 }
 .contact .email {
-  font-size: var(--heading);
+  font-size: min(var(--heading), max(1.125rem, 6.1vw));
   font-weight: var(--black);
   font-stretch: var(--expanded);
   overflow-wrap: anywhere;
 }
 .elsewhere {
   display: flex;
+  flex-wrap: wrap;
   gap: 10px 26px;
 }
 
@@ -694,16 +704,34 @@ main > nav,
 
 @media (max-width: 820px) {
   .log-head {
-    grid-template-columns: 1fr;
+    grid-template-columns: 1fr auto;
+    column-gap: 8px;
   }
-  .about {
-    grid-template-columns: 1fr;
+  #timeline-toggle {
+    grid-column: 2;
+    grid-row: 1;
   }
-  .about-text,
+  .log-note {
+    grid-column: 1 / -1;
+  }
   .pager > div {
     grid-column: 1;
   }
   .pager {
     grid-template-columns: 1fr;
+  }
+}
+@container (max-width: 16.5rem) {
+  .log-head {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #timeline-years {
+    display: block;
+    margin-left: 0;
+    white-space: normal;
+  }
+  #timeline-toggle:not([hidden]) {
+    grid-area: auto;
+    justify-self: start;
   }
 }

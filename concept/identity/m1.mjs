@@ -1,122 +1,267 @@
-// Captured with m1-eval 0.6.1 using the public Sensors.Filter example.
-// Each entry is one execution, 20 ms apart. See README.md for the scenario.
-const interval = 20;
-const raw = [
-  0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-  100, 100, 100, 100, 100, 100, 100, 100, 100, 100,
-  100, 100, 100, 100, 100, 100, 100, 100, 100, 100,
-  100, 100, 100, 100, 100, 95, 83, 88, 71, 74,
-  61, 52, 57, 40, 48, 31, 42, 34, 39, 27,
-  38, 25, 34, 28, 32, 40, 32, 43, 38, 52,
-  55, 64, 51, 73, 68, 76, 68, 86, 74, 81,
-  80, 87, 72, 83, 77, 81, 70, 84, 69, 75,
-  63, 67, 55, 48, 53, 36, 27, 35, 21, 18,
-  7, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-  0,
-];
+// Saved outputs from three runs of the same synthetic project. The trace
+// stops at the request. See README.md for the tools and reproduction steps.
 const runs = [
   {
-    label: "Light",
-    alpha: 0.5,
-    values: [
-      0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-      50, 75, 87.5, 93.75, 96.88, 98.44, 99.22, 99.61, 99.8, 99.9,
-      99.95, 99.98, 99.99, 99.99, 100, 100, 100, 100, 100, 100,
-      100, 100, 100, 100, 100, 97.5, 90.25, 89.13, 80.06, 77.03,
-      69.02, 60.51, 58.75, 49.38, 48.69, 39.84, 40.92, 37.46, 38.23, 32.62,
-      35.31, 30.15, 32.08, 30.04, 31.02, 35.51, 33.75, 38.38, 38.19, 45.09,
-      50.05, 57.02, 54.01, 63.51, 65.75, 70.88, 69.44, 77.72, 75.86, 78.43,
-      79.21, 83.11, 77.55, 80.28, 78.64, 79.82, 74.91, 79.45, 74.23, 74.61,
-      68.81, 67.9, 61.45, 54.73, 53.86, 44.93, 35.97, 35.48, 28.24, 23.12,
-      15.06, 7.53, 3.77, 1.88, 0.94, 0.47, 0.24, 0.12, 0.06, 0.03,
-      0.01,
-    ],
+    id: "original",
+    label: "Original",
+    lint: "L012",
+    flow: "T080",
+    output: "NaN",
+    note: "The script checks the yaw rate for NaN, then uses the raw reading anyway. Adding NaN to zero gives NaN.",
   },
   {
-    label: "Medium",
-    alpha: 0.2,
-    values: [
-      0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-      20, 36, 48.8, 59.04, 67.23, 73.79, 79.03, 83.22, 86.58, 89.26,
-      91.41, 93.13, 94.5, 95.6, 96.48, 97.19, 97.75, 98.2, 98.56, 98.85,
-      99.08, 99.26, 99.41, 99.53, 99.62, 98.7, 95.56, 94.05, 89.44, 86.35,
-      81.28, 75.42, 71.74, 65.39, 61.91, 55.73, 52.98, 49.19, 47.15, 43.12,
-      42.1, 38.68, 37.74, 35.79, 35.03, 36.03, 35.22, 36.78, 37.02, 40.02,
-      43.01, 47.21, 47.97, 52.98, 55.98, 59.98, 61.59, 66.47, 67.98, 70.58,
-      72.46, 75.37, 74.7, 76.36, 76.49, 77.39, 75.91, 77.53, 75.82, 75.66,
-      73.13, 71.9, 68.52, 64.42, 62.13, 56.91, 50.93, 47.74, 42.39, 37.51,
-      31.41, 25.13, 20.1, 16.08, 12.87, 10.29, 8.23, 6.59, 5.27, 4.22,
-      3.37,
-    ],
+    id: "lint",
+    label: "Drop check",
+    lint: null,
+    flow: "T080",
+    output: "NaN",
+    note: "Deleting the unused check clears the lint warning. The type checker still traces NaN all the way to the torque request.",
   },
   {
-    label: "Strong",
-    alpha: 0.1,
-    values: [
-      0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-      10, 19, 27.1, 34.39, 40.95, 46.86, 52.17, 56.95, 61.26, 65.13,
-      68.62, 71.76, 74.58, 77.12, 79.41, 81.47, 83.32, 84.99, 86.49, 87.84,
-      89.06, 90.15, 91.14, 92.02, 92.82, 93.04, 92.04, 91.63, 89.57, 88.01,
-      85.31, 81.98, 79.48, 75.53, 72.78, 68.6, 65.94, 62.75, 60.37, 57.04,
-      55.13, 52.12, 50.31, 48.08, 46.47, 45.82, 44.44, 44.3, 43.67, 44.5,
-      45.55, 47.39, 47.76, 50.28, 52.05, 54.45, 55.8, 58.82, 60.34, 62.41,
-      64.16, 66.45, 67, 68.6, 69.44, 70.6, 70.54, 71.88, 71.6, 71.94,
-      71.04, 70.64, 69.07, 66.97, 65.57, 62.61, 59.05, 56.65, 53.08, 49.57,
-      45.32, 40.79, 36.71, 33.04, 29.73, 26.76, 24.08, 21.67, 19.51, 17.56,
-      15.8,
-    ],
+    id: "guard",
+    label: "Use check",
+    lint: null,
+    flow: null,
+    output: "0",
+    note: "Using the checked value gives a correction of zero. The yaw rate is still invalid, but the torque request stays at zero.",
   },
 ];
 
-const step = raw.findIndex((value) => value === 100);
-const lastTick = raw.length - 1;
-const runsWithTiming = runs.map(({ label, alpha, values }) => {
-  const tick = values.findIndex((value) => value >= 90);
-  if (values.length !== raw.length || step < 0 || tick < step)
-    throw new Error(`Invalid sensor trace for ${label}`);
-  return { label, alpha, values, tick, delay: (tick - step) * interval };
-});
-
-// Repeat the previous value at the instant of the step so the plotted
-// response starts at 0.2 s, not one sample earlier.
-function points(values) {
-  return values.map((value, tick) => {
-    const x = (100 * tick) / lastTick;
-    const start = tick === step ? `${x},100 ` : "";
-    return `${start}${x},${+(100 - value).toFixed(2)}`;
-  }).join(" ");
+function revisionPicker(name, legend) {
+  return `<fieldset class="m1-settings">
+          <legend class="visually-hidden">${legend}</legend>
+          <div>${runs.map(({ id, label, lint, flow, output }) =>
+            `<label><input class="visually-hidden" type="radio" name="${name}" value="${id}"${id === "original" ? " checked" : ""}>
+              <span>${label}<span class="visually-hidden">, lint ${lint ? "warning" : "passed"}, data flow ${flow ? "failed" : "passed"}, torque request ${output}</span></span></label>`,
+          ).join("")}</div>
+        </fieldset>`;
 }
 
-export function filterDemo() {
-  const options = runsWithTiming.map(({ label, alpha, delay }) =>
-    `<label><input class="visually-hidden" type="radio" name="strength" value="${label}"${alpha === 0.2 ? " checked" : ""}>
-              <span>${label}<span class="visually-hidden">, ${delay} milliseconds to reach 90% of the input change</span></span></label>`,
-  );
-  const outputs = runsWithTiming.map(({ label, values, tick, delay, alpha }) =>
-    `<div class="m1-response" data-strength="${label}">
-              <div class="m1-chart" aria-hidden="true">
-                <svg viewBox="0 0 100 100" preserveAspectRatio="none">
-                  <polyline points="${points(values)}" />
-                </svg>
-                <i style="left:${(100 * tick) / lastTick}%;bottom:${values[tick]}%"></i>
-              </div>
-              <p><span><strong>${delay} ms</strong> to reach 90% after the jump</span> <code>Filter Alpha = ${alpha}</code></p>
-            </div>`,
-  );
-  return `<fieldset class="m1-settings">
-          <legend>Filter strength</legend>
-          <div>${options.join("")}</div>
-        </fieldset>
-        <figure class="m1-trace">
-          <figcaption><span>Raw input</span><span>Filtered output</span><code>m1-eval · 50 Hz</code></figcaption>
-          <div class="m1-chart">
-            <div class="m1-scale" aria-hidden="true"><span>100</span><span>75</span><span>50</span><span>25</span><span>0</span></div>
-            <svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="The simulated input jumps from 0 to 100 at 0.2 seconds, then fluctuates and falls. Stronger filtering reduces the fluctuations and delays the response.">
-              <path d="M0 0H100M0 25H100M0 50H100M0 75H100M0 100H100 M0 0V100M25 0V100M50 0V100M75 0V100M100 0V100" />
-              <polyline points="${points(raw)}" />
-            </svg>
-            <div class="m1-time" aria-hidden="true"><span>0 s</span><span>0.5 s</span><span>1 s</span><span>1.5 s</span><span>2 s</span></div>
+function comparison(showCodes = false) {
+  return `<div class="m1-results">
+        ${revisionPicker("revision", "Compare off-throttle scripts")}
+        ${versions((run) => trace(run) + checks(run, showCodes))}
+      </div>`;
+}
+
+// Stack the versions in a single grid cell so switching never moves the controls.
+function versions(render) {
+  return `<div class="m1-versions">${runs.map((run) =>
+    `<div data-version="${run.id}">${render(run)}</div>`,
+  ).join("")}</div>`;
+}
+
+function trace({ output }) {
+  const readings = [["Yaw rate", "NaN"], ["Correction", output], ["Torque request", output]];
+  return `<dl class="m1-path">${readings.map(([name, value]) =>
+    `<div><dt>${name}</dt><dd class="${value === "NaN" ? "m1-error" : "m1-pass"}">${value}</dd></div>`,
+  ).join("")}</dl>`;
+}
+
+function checks({ lint, flow, note }, showCodes) {
+  const result = (code, label, style) => code
+    ? `<strong class="m1-${style}">${label}${showCodes ? " · " + code : ""}</strong>`
+    : '<strong class="m1-pass">Pass</strong>';
+  return `<div class="m1-checks">
+          <span>Lint ${result(lint, "Warning", "warning")}</span>
+          <span>Data flow ${result(flow, "Fail", "error")}</span>
+        </div>
+        <p class="m1-note">${note}</p>`;
+}
+
+export function flowPreview() {
+  return `<div class="m1-compare m1-preview">${comparison()}</div>`;
+}
+
+function estimate({ id }) {
+  const guard = id === "lint"
+    ? "// Unused yaw check removed."
+    : "local <mark>yaw</mark> = (Calculate.IsNAN(Yaw Rate)) ? 0.0 : Yaw Rate;";
+  const input = id === "guard" ? "yaw" : "Yaw Rate";
+  return `<pre><code>${guard}
+Correction = <mark>${input}</mark> * 0.1;</code></pre>`;
+}
+
+function codeExample() {
+  return `<div class="m1-source">
+          <div>Demo.Inputs.m1scr</div>
+          <pre><code>Pedal Demand = 0.0;
+Yaw Rate = Calculate.NAN();</code></pre>
+          <div>Demo.Estimate.m1scr</div>
+          ${versions(estimate)}
+          <div>Demo.Request.m1scr</div>
+          <pre><code>// @m1:safety-critical
+Torque Request = Pedal Demand + Correction;</code></pre>
+        </div>`;
+}
+
+function typeTrace() {
+  return `<details class="m1-trace">
+          <summary>Show the type checker’s trace</summary>
+          <div class="m1-source">
+            <div>Original and Drop check</div>
+            <pre><code>Root.Demo.Torque Request: can be NaN/Inf
+  \`Root.Demo.Torque Request\` is written by \`Demo.Request.m1scr\` from \`Root.Demo.Correction\`
+  \`Root.Demo.Correction\` is written by \`Demo.Estimate.m1scr\` from \`Root.Demo.Yaw Rate\`
+  \`Root.Demo.Yaw Rate\` is written by \`Demo.Inputs.m1scr\`: \`Calculate.NAN()\` (explicit NaN)</code></pre>
+            <div>Use check</div>
+            <pre><code>Root.Demo.Torque Request: no invalid-value (NaN/Inf) path found — finite as far as the cross-script analysis can see</code></pre>
           </div>
-          ${outputs.join("")}
+          <p class="m1-caption">Run <code>m1-typecheck --project Project.m1prj --explain "Demo.Torque Request" Scripts/*.m1scr</code> to trace the request back to its inputs.</p>
+        </details>`;
+}
+
+function canExample() {
+  const weights = [128, 64, 32, 16, 8, 4, 2, 1];
+  return `<form class="m1-byte">
+          <fieldset disabled>
+            <legend>CAN frame 0x123 · one data byte</legend>
+            <div class="m1-bits">${weights.map((weight, i) =>
+              `<label><input class="visually-hidden" type="checkbox" value="${weight}" aria-label="Bit ${7 - i}, value ${weight}"${weight === 2 ? " checked" : ""}>
+                <span aria-hidden="true"></span>${weight}</label>`,
+            ).join("")}</div>
+          </fieldset>
+          <output aria-atomic="true">
+            <span>Byte <strong data-hex>0x02</strong></span>
+            <span>Count <span data-equation>2 × 2 + 1</span> = <strong data-count>5</strong></span>
+          </output>
+          <div class="m1-byte-actions" hidden>
+            <span>Checked against all 256 byte values in m1-eval.</span>
+            <button type="button">Reset byte</button>
+          </div>
+        </form>`;
+}
+
+// The lint warning only fails CI when the caller enables fail-on-warning.
+function byPolicy(normal, strict) {
+  return `<span class="m1-default">${normal}</span><span class="m1-strict">${strict}</span>`;
+}
+
+function jobs({ lint, flow }) {
+  const pass = '<strong class="m1-pass">Pass</strong>';
+  const fail = '<strong class="m1-error">Fail</strong>';
+  const passed = flow ? 3 : 4;
+  const job = (name, detail, status) =>
+    `<div><dt>${name}</dt><dd><span>${detail}</span>${status}</dd></div>`;
+  return `<dl class="m1-jobs">
+            ${job("Format", "All three scripts match the formatter", pass)}
+            ${job("Lint", lint ? "L012 warning · Demo.Estimate.m1scr, line 1" : "No unused variables", lint ? byPolicy(pass, fail) : pass)}
+            ${job("Type check", flow ? "T080 · Demo.Request.m1scr, line 2" : "No invalid value reaches the request", flow ? fail : pass)}
+            ${job("Project", "Project.m1prj passes validation", pass)}
+          </dl>
+          <p class="m1-total">${lint ? byPolicy(passed, passed - 1) : passed} of 4 checks passed</p>`;
+}
+
+function pullRequest(ci) {
+  return `<div class="m1-ci m1-compare m1-results">
+          ${revisionPicker("ci-revision", "Compare pull request checks")}
+          <label class="m1-policy"><input type="checkbox"> Fail on warnings</label>
+          ${versions(jobs)}
+          <details>
+            <summary>Show the GitHub Actions workflow</summary>
+            <div class="m1-source">
+              <div>.github/workflows/m1.yml</div>
+              <pre><code>name: M1
+on: [push, pull_request]
+jobs:
+  check:
+    uses: C-Nucifora/m1-ci/.github/workflows/check.yml@${ci.release}
+    with:
+      scripts-path: Scripts
+      project-file: Project.m1prj
+      fail-on-warning: <mark>${byPolicy("false", "true")}</mark></code></pre>
+            </div>
+          </details>
+          <p class="m1-caption">Saved local results with the checks from m1-ci ${ci.release}.</p>
+          <span class="visually-hidden" role="status"></span>
+        </div>`;
+}
+
+function formatExample() {
+  return `<figure>
+          <div class="m1-source">
+            <div>Demo.Estimate.m1scr · Before formatting</div>
+            <pre><code>local yaw=(Calculate.IsNAN(Yaw Rate))?0.0:Yaw Rate;
+Correction=yaw*0.1;</code></pre>
+            <div>After m1-fmt</div>
+            <pre><code>local yaw = (Calculate.IsNAN(Yaw Rate)) ? 0.0 : Yaw Rate;
+Correction = yaw * 0.1;</code></pre>
+          </div>
+          <figcaption>The formatter spaces out the operators in the checked version of the script.</figcaption>
         </figure>`;
+}
+
+// Build the article here so its examples don't ship in the homepage scripts.
+export function toolchainPage(p, { esc, repo }) {
+  const test = p.offThrottle;
+  const ci = p.ci;
+  const workflow = `${ci.url}/blob/${ci.release}/.github/workflows`;
+  return {
+    styles: ["../m1.css", "../m1-article.css"],
+    script: '<script src="../m1-demos.js"></script>',
+    illustration: `
+      <nav class="m1-nav" aria-label="M1 Toolchain topics">
+        <a href="#ci">CI/CD</a>
+        <a href="#editor">Editors</a>
+        <a href="#can">Virtual CAN</a>
+        <a href="#source">Source</a>
+      </nav>
+      <section id="torque" class="m1-demo m1-compare" aria-labelledby="torque-h">
+        <div class="m1-question">
+          <h2 id="torque-h">${esc(test.title)}</h2>
+          <p>${esc(test.intro)}</p>
+          <p>Compare three versions with the pedal released and an invalid yaw rate. Which one keeps the torque request at zero?</p>
+        </div>
+        ${comparison(true)}
+        ${codeExample()}
+        <div class="m1-rules">
+          <section>
+            <h3><a href="${esc(test.lint)}">L012 · Unused variable</a></h3>
+            <p>In the original script, <code>yaw</code> gets a fallback of zero. The next line reads <code>Yaw Rate</code> directly. The linter spots the unused variable, but it can’t tell which value we meant to use.</p>
+          </section>
+          <section>
+            <h3><a href="${esc(test.flow)}">T080 · Invalid value in a critical channel</a></h3>
+            <p>The <code>@m1:safety-critical</code> comment tells the type checker that the request must be finite. It follows the correction back through all three scripts and flags the line where NaN can reach the request.</p>
+          </section>
+        </div>
+        ${typeTrace()}
+        <p class="m1-caption">The values above come from running the example in <code>m1-eval</code>. The test ends at the torque request and doesn’t simulate how the car moves.</p>
+      </section>`,
+    body: `<section class="m1-story m1-chapter" id="ci" aria-labelledby="ci-h">
+        <div class="m1-question">
+          <h2 id="ci-h">Checks on every pull request</h2>
+          <p>Only <code>Demo.Estimate</code> changes between versions, yet the error appears in <code>Demo.Request</code>. That’s why our <a href="${workflow}/check.yml">GitHub Actions workflow</a> checks types across the whole project, even when we limit formatting and lint to the files in a pull request.</p>
+          <p>The four jobs run in parallel. With <strong>Original</strong> selected, switch on <strong>Fail on warnings</strong> to see the lint job fail alongside the type check. Then try <strong>Use check</strong>.</p>
+          <h3 id="releases">Shipping a new set of checks</h3>
+          <p>When we merge a version bump, our <a href="${workflow}/release.yml">release workflow</a> publishes a new <a href="${ci.url}/releases">m1-ci release</a>. Pinning the same release in GitHub Actions and our <a href="${ci.url}/blob/${ci.release}/.pre-commit-hooks.yaml">local Git hooks</a> keeps everyone on the same tools until we choose to upgrade.</p>
+        </div>
+        ${pullRequest(ci)}
+      </section>
+      <section class="m1-story m1-chapter" id="editor" aria-labelledby="editor-h">
+        <div class="m1-question">
+          <h2 id="editor-h">Catching mistakes as we edit</h2>
+          <p>Our VS Code and Neovim plugins share a Rust language server. Both editors and CI read the project’s formatting and lint rules from <code>m1-tools.toml</code>. A teammate using a different editor can format the same file without filling a review with whitespace changes.</p>
+          <p>In Neovim, a warning sometimes came back after I’d fixed the line. The linter had started before my edit and finished afterwards. I <a href="${esc(p.editorFix)}">changed the plugin</a> to discard results if the file or its revision had changed.</p>
+        </div>
+        ${formatExample()}
+      </section>
+      <section class="m1-story" id="can" aria-labelledby="can-h">
+        <div class="m1-question">
+          <h2 id="can-h">A CAN bus on my laptop</h2>
+          <p>On the car, controllers exchange short messages over a CAN bus. I wrote a virtual bus for <code>m1-eval</code> so I could send a script a message and inspect its reply without wiring up a controller.</p>
+          <p>In this <a href="${esc(p.canSource)}">receiver test</a>, the script doubles the incoming byte and adds one. Turn on the bit worth 128. The byte changes from <code>0x02</code> to <code>0x82</code> and the count jumps from 5 to 261.</p>
+        </div>
+        ${canExample()}
+      </section>
+      <section class="m1-story m1-chapter" id="source" aria-labelledby="source-h">
+        <div class="m1-question">
+          <h2 id="source-h">Source code</h2>
+          <p><a href="${esc(repo(p))}">M1 Toolchain on GitHub</a></p>
+          <p class="m1-caption">This community project is independent of MoTeC.</p>
+        </div>
+        <div class="m1-links">
+          ${p.links.map(([label, href]) => `<a href="${esc(href)}">${esc(label)}</a>`).join("")}
+        </div>
+      </section>`,
+  };
 }
