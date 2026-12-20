@@ -13,6 +13,11 @@
 # production
 /dist/
 
+# Generated files that can remain in older checkouts
+/.next/
+next-env.d.ts
+*.tsbuildinfo
+
 # misc
 .DS_Store
 *.pem
