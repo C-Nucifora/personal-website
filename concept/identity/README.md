@@ -27,8 +27,13 @@ baseline. Each entry in `racing.renders` in `content.js` supplies the image,
 caption and engineering topics for one car. The model names link to
 `#ev26` and `#av26`. Only the car previews appear on the homepage.
 Keep the Blender scenes, CAD, original photos and full-size PNGs outside
-the public repository. The AV26 section uses WebP copies of the launch
-cockpit photo and the C125 setup screen.
+the public repository. The build copies WebPs listed in each car's
+`details` or in an individual topic's `details`. The EV26 topics follow
+the front hub photo, with ride height on the left and tyre temperature
+on the right. The paired slick and wet tyre photos use their native
+proportions. Keep the template measurements out of the wiring harness
+crop. The AV26 section uses WebP copies of the launch cockpit photo and
+the C125 setup screen.
 
 The Lakeside figure uses the 30 September course line and 59 cone positions.
 The triangles mark source cones 22, 50 and 53. Distances are measured along

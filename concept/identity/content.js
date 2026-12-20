@@ -223,19 +223,70 @@
         alt: "Three-quarter view of the electric car showing its carbon fibre front wing and sidepods.",
         topics: [
           {
-            title: "IZZE sensors",
+            layout: "overview",
             notes: [
-              "I integrated all the IZZE sensors on EV26. The IRTS sensors give us 16 temperature readings across the tread of each front tyre, so we can compare the inside edge, centre and outside edge.",
-              "One IRRHS ride height sensor sits at the front and two at the rear. I wrote the MoTeC M1 code that calculates pitch, roll and heave from those three readings. We can see how far the nose dips under braking and how much the car rolls in a corner.",
-              "During a bench test, an IZZE SGAMP strain gauge amplifier reported a negative load as the pull increased. Its 16-bit output had overflowed. I wrote M1 code to calculate load from the raw bridge voltage, with a separate calibration for each gauge.",
+              "I integrated additional IZZE sensors on EV26 and reworked the wiring and software for the MoTeC C125 dash.",
+            ],
+            details: [
+              {
+                image: "cars/ev26-sensors.webp",
+                width: 1440, height: 512,
+                alt: "EV26's exposed front hub between the black ride height sensor on the left and the silver tyre temperature sensor on the right.",
+                caption: "Ride height sensor on the left, tyre temperature sensor on the right.",
+              },
             ],
           },
           {
-            title: "Dash wiring and software",
+            title: "Ride height",
+            layout: "sensor",
             notes: [
-              "I moved the wiring for both accelerator pedal sensors, the front brake pressure sensor and both steering angle signals to the MoTeC C125 dash.",
-              "I programmed the C125 to send the raw voltages from those inputs and the rotary dial over CAN. I wrote the M1 code to apply each sensor's calibration and flag missing or out-of-range readings.",
-              "When the driver turns the wheel, one steering voltage rises while the other falls. My tests check that the M1 flags conflicting steering angles and discards the last pedal position if the dash stops sending updates.",
+              "Three IZZE IRRHS sensors measure the distance to the track, one at the front and two at the rear. I built the harness and wrote the MoTeC M1 code that calculates pitch, roll and heave. Those readings show us how far the nose dips under braking and how much the car rolls in a corner.",
+            ],
+            details: [
+              {
+                image: "cars/irrhs-front.webp",
+                width: 896, height: 656,
+                alt: "The black ride height sensor bolted beside the carbon fibre bodywork, inboard of the front tyre.",
+                caption: "Front IRRHS with the bodywork fitted",
+              },
+            ],
+          },
+          {
+            title: "Tyre temperature",
+            layout: "sensor",
+            notes: [
+              "We can compare temperatures at the inside edge, centre and outside edge of each front tyre on both slicks and wets. Each IZZE IRTS sensor reads 16 bands across the tread. I built the harness, soldered the connections and wrote the M1 code to get both sensors working on EV26.",
+            ],
+            details: [
+              {
+                image: "cars/irts-slick.webp",
+                width: 756, height: 898,
+                alt: "A white cable follows the aluminium bracket to the silver sensor facing the smooth tread.",
+                caption: "Slick tyre",
+              },
+              {
+                image: "cars/irts-wet.webp",
+                width: 820, height: 748,
+                alt: "The silver infrared sensor sits just behind the grooved tread of the front tyre.",
+                caption: "Wet tyre",
+              },
+            ],
+          },
+          {
+            title: "Wiring harness and dash",
+            layout: "feature",
+            notes: [
+              "I rerouted five wires in EV26's harness to the C125 dash. Two carry accelerator pedal position, two carry steering angle and one carries front brake pressure.",
+              "On the dash, my code sends the raw voltages and the rotary dial reading over CAN. On the M1, it applies each sensor's calibration and flags missing or out-of-range readings.",
+              "As the driver turns the wheel, one steering voltage rises while the other falls. After calibration, both should give the same angle. I checked that the M1 flags a mismatch and that it discards the last pedal reading if the dash stops sending updates.",
+            ],
+            details: [
+              {
+                image: "cars/ev26-harness.webp",
+                width: 546, height: 546,
+                alt: "Coloured wires branching out to connectors on a marked-up workbench.",
+                caption: "Part of the harness on the wiring template.",
+              },
             ],
           },
         ],

@@ -35,7 +35,9 @@ const assets = [
   ...CN.racing.renders.flatMap(({ id }) =>
     [640, 1280, 1920].map((width) => `cars/${id}-${width}.webp`),
   ),
-  ...CN.racing.renders.flatMap((car) => car.details?.map((detail) => detail.image) ?? []),
+  ...CN.racing.renders.flatMap((car) =>
+    [car, ...car.topics].flatMap(({ details = [] }) => details.map((detail) => detail.image)),
+  ),
   ...CN.projects.flatMap((p) => p.board?.faces.map((face) => face.image) ?? []),
   "resume.css",
   "resume-licenses.txt",

@@ -477,13 +477,18 @@ ${body}
   }
 
   function carTopic(topic, map, replays) {
+    if (topic.layout === "overview")
+      return `<header class="car-overview">${notes(topic)}${carDetails(topic.details)}</header>`;
     const copy = `<div class="case-notes${topic.wide ? " car-wide" : ""}">
               <h3>${esc(topic.title)}</h3>
               ${topic.wide ? `<div>${notes(topic)}</div>` : notes(topic)}
             </div>`;
-    return copy +
+    if (!topic.layout) return copy +
       (topic.comparison ? lapComparison(map) : "") +
       (topic.recordings && replays.length ? replayCarousel(replays) : "");
+    return `<section class="car-${esc(topic.layout)}">
+      ${copy}${topic.details ? carDetails(topic.details) : ""}
+    </section>`;
   }
 
   function lapComparison(map) {
