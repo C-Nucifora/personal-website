@@ -15,11 +15,13 @@
     github: "https://github.com/C-Nucifora",
     linkedin: "https://www.linkedin.com/in/christian-nucifora-501432387/",
     headline: ["Electrical engineering student at UQ.", "Software Lead at UQ Racing."],
-    resumeProjects: ["lidar-cone-evaluation", "m1"],
+    resumeProjects: ["m1", "nfc-business-card", "website"],
     skills: [
-      ["Languages", "C++, Python, Rust, Swift, Lua, TypeScript"],
-      ["Embedded", "MoTeC M1, CAN, STM32, UART, CMake, Make"],
-      ["Tools and libraries", "Git, GitHub Actions, Neovim, Tree-sitter, SwiftUI"],
+      ["Languages", "C++, Python, Lua, MoTeC M1 Script"],
+      ["Embedded systems", "MoTeC M1 Build, MoTeC C125, STM32, CAN"],
+      ["Hardware", "Altium Designer, PCB layout and debugging, soldering, wiring harnesses"],
+      ["Robotics", "ROS 2, CUDA"],
+      ["Software development", "Linux, Neovim, Git, CMake, GitHub Actions"],
     ],
     intro: "I study electrical engineering and computer science at the University of Queensland in Brisbane.",
     about: "My favourite part of UQ Racing is integrating electronics and software, then seeing them work together on the car. I also enjoy making my own tools and developing my own projects.",
@@ -66,6 +68,7 @@
       start: [2026, 3],
       end: null,
       timelineEnd: expectedGraduation,
+      resume: "Debugged PCBs and built CAN splitters. Designed small 3D-printed parts and fitted them to the car.",
       summary:
         "My MoTeC M1 code reads tyre temperature and ride height on EV26. On AV26, I worked on the perception stack, MoTeC state machine and vehicle control software.",
     },
@@ -87,51 +90,13 @@
       org: "UQ Racing",
       start: [2026, 12],
       end: [2027, 12],
+      resumeScope: "electric and driverless cars",
       summary: "I lead UQ Racing's software team for the 2027 season.",
     },
   ];
 
   // Each entry publishes a page at /work/<id>.html.
   const projects = [
-    {
-      id: "lidar-cone-evaluation",
-      name: "LiDAR cone evaluation",
-      started: [2026, 5],
-      kind: "UQ Racing",
-      platform: "C++, CUDA, Python, ROS 2 and Open3D",
-      credit: "UQ Racing",
-      creditUrl: "../uq-racing.html",
-      overview: {
-        name: "UQ Racing",
-        kind: "Formula SAE",
-        href: "uq-racing.html",
-        cars: true,
-        what: "On our electric car, I integrated tyre temperature and ride height sensors. My work on the driverless car covers LiDAR perception, vehicle control and dynamics.",
-        recordingsHref: "uq-racing.html#recordings",
-      },
-      status: "Team project",
-      what: "Check UQ Racing's cone detector against hand-labelled LiDAR scans.",
-      resume: {
-        stack: "C++, CUDA, Python, ROS 2, Open3D",
-        bullets: [
-          "Implemented point filtering, ground removal and cone clustering on the GPU with CUDA.",
-          "Built a 3D labelling tool to measure precision, recall and position error on recorded scans.",
-          "Scored only the labelled range of each scan to avoid false positives from distant cones.",
-        ],
-      },
-      summary:
-        "UQ Racing uses a 3D labelling tool I built to check AV26's GPU cone detector against recorded LiDAR scans.",
-      notes: [
-        "The car moves while the LiDAR sweeps across the track. A cone at the start of a scan and one at the end are seen from slightly different positions. I used the timing of each point and the car's motion to correct the scan before labelling it.",
-        "We mark cones by hand in a 3D view and record how far we've checked. The tool scores only that part of the scan, so a real cone beyond the labelled area won't count as a false positive.",
-        "The old scoring code minimised the total distance between detections and labels, then discarded pairs that were too far apart. That could lose a valid match. I changed it to find as many pairs as possible within tolerance, then choose the combination with the smallest total error.",
-      ],
-      path: [
-        { label: "Label", note: "Mark cone positions in a 3D view of a recorded scan." },
-        { label: "Replay", note: "Run the detector on the same recording." },
-        { label: "Compare", note: "Measure precision, recall and position error at different distances from the car." },
-      ],
-    },
     {
       id: "m1",
       name: "M1 Toolchain",
@@ -140,11 +105,11 @@
       kind: "Language tooling",
       what: "Our car once requested torque with the pedal released. Ned Lane and I built tools to catch faults like this in MoTeC M1 Script. Try three versions with the same missing sensor reading.",
       resume: {
-        stack: "Rust, Tree-sitter",
+        stack: "Rust, Tree-sitter, GitHub Actions",
         bullets: [
-          "Co-developed a formatter and language server for MoTeC M1 Script with Ned Lane.",
-          "Neovim, VS Code and CI use the same Tree-sitter grammar and project rules.",
-          "The formatter skips files with syntax errors and checks that a second pass makes no edits.",
+          "Co-developed MoTeC M1 Script tools with Ned Lane for VS Code and Neovim.",
+          "Integrated the type checker with GitHub code scanning to flag errors in pull requests.",
+          "Built a virtual CAN bus to test controller scripts on a laptop without the car.",
         ],
       },
       summary:
@@ -177,6 +142,12 @@
       name: "NFC business card",
       repo: "nfc-business-card",
       kind: "Two-layer PCB · 85 × 53 mm · Altium renders",
+      resume: {
+        stack: "Altium Designer, 85 × 53 mm PCB",
+        bullets: [
+          "Designed a two-layer board with a five-turn antenna, an NT3H2211 tag and a field-powered LED.",
+        ],
+      },
       what: "I designed a business card to open this site with a tap. The artwork on the front comes from a LiDAR scan during a Trackdrive run.",
       summary: "I designed this two-layer circuit board to open this site with a tap using NFC. It measures that of a typical credit card, and harvests power from devices it interacts with.",
       board: {
@@ -200,11 +171,19 @@
   ];
 
   // The homepage shows these projects in order.
-  const featured = ["lidar-cone-evaluation", "m1", "nfc-business-card"];
+  const featured = ["uq-racing", "m1", "nfc-business-card"];
   const website = {
+    id: "website",
     name: "This website",
     kind: "HTML, CSS and JavaScript",
     repo: "personal-website",
+    resume: {
+      name: "Engineering portfolio",
+      stack: "JavaScript, Canvas, SVG",
+      bullets: [
+        "Built a browser viewer that streams LiDAR scans and overlays AV26's planned path.",
+      ],
+    },
     what: "I built the interactive timeline with SVG and the LiDAR viewer with Canvas.",
   };
 
@@ -214,16 +193,25 @@
   };
 
   const racing = {
-    resume: [
-      "Lead the software team for the 2027 Formula SAE season.",
-      "Integrated IZZE tyre temperature and ride height sensors with MoTeC M1 over CAN.",
-      "Fixed a bug that let a single tracking error reduce the target speed twice.",
-    ],
+    id: "uq-racing",
+    name: "UQ Racing",
+    kind: "Formula SAE",
+    href: "uq-racing.html",
+    what: "On our electric car, I integrated tyre temperature and ride height sensors. My work on the driverless car covers LiDAR perception, vehicle control and dynamics.",
+    recordingsHref: "uq-racing.html#recordings",
     summary: "UQ Racing is the University of Queensland's Formula SAE team. I joined in 2026 to work on electronics and software for both cars and now lead the software team for the 2027 season.",
     renders: [
       {
         id: "e42",
         model: "EV26",
+        resume: {
+          title: "Electric car",
+          bullets: [
+            "Built and soldered IZZE harnesses for three ride height sensors and two tyre temperature sensors.",
+            "Wrote M1 code to read 16 temperature bands per front tyre and calculate pitch, roll and heave.",
+            "Rewired five inputs to the C125 dash and tested for pedal timeouts and steering sensor faults.",
+          ],
+        },
         caption: "Electric · E42",
         alt: "Three-quarter view of the electric car showing its carbon fibre front wing and sidepods.",
         topics: [
@@ -299,6 +287,17 @@
       {
         id: "a48",
         model: "AV26",
+        resume: {
+          title: "Driverless car",
+          bullets: [
+            "Wrote CUDA code to remove ground points from LiDAR scans and detect cones in ROS 2.",
+            "Built the team’s 3D labelling tool to measure cone detection precision, recall and position error.",
+            "At Lakeside, three cones first appeared 11–13 m ahead on track and 37–43 m ahead in simulation.",
+            "Updated the M1 state machine to record the first fault so the team can trace emergency stops.",
+            "Rewrote the dash menus for the D-pad and synchronised the C125 and M1 over CAN.",
+            "Simulated tyre grip, prototyped torque vectoring and worked on steering and speed control.",
+          ],
+        },
         caption: "Autonomous · A48",
         alt: "Three-quarter view of the autonomous car with a carbon fibre seat and a purple stripe along the bodywork.",
         details: [
@@ -364,7 +363,7 @@
       color: "#1f5fd6",
       kinds: ["school", "study"],
     },
-    { id: "team", label: "UQ Racing", color: "#7a5cc2", kinds: ["team"], pageHref: "uq-racing.html" },
+    { id: "team", label: "UQ Racing", color: "#7a5cc2", kinds: ["team"], pageHref: racing.href },
     { id: "work", label: "Employment", color: "#0e9f75", kinds: ["work"] },
   ];
   const events = experience.map((event) => ({

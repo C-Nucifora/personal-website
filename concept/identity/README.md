@@ -73,10 +73,10 @@ separate tracks inside their group.
 About uses a 320 × 320 crop of Christian's original photo with E42.
 Keep the camera file outside the repository and strip metadata from `christian.jpg`.
 
-Edit `featured` to choose the projects in Selected work. A project's optional
-`overview` sets its homepage name, kind, description (`what`) and link
-(`href`). The UQ Racing entry links to the cars while the résumé describes
-the LiDAR project. Set `overview.cars` to reuse the two car renders.
+Edit `featured` to choose the order of Selected work. The `uq-racing` entry
+uses `racing` directly and links to `uq-racing.html`. The car renders and
+the link back to `#uq-racing` use the same entry. AV26's perception section
+contains the cone detection work, Lakeside comparison and LiDAR replays.
 The M1 Toolchain preview shares the off-throttle example with
 `/work/m1.html`. Its second link goes directly to the repository.
 The NFC business card spans the next row. Its two Altium renders in `nfc/`
@@ -145,10 +145,13 @@ page's calculation, `byte * 2 + 1`.
 
 ## Update the résumé
 
-Edit the contact details, skills and experience in `content.js`. Set
-`person.resumeProjects` to the project IDs in the order you want them to
-appear. Each selected project needs a `resume.stack` label and a
-`resume.bullets` list. The web résumé and PDF share the same HTML and
+Edit the contact details, skills and experience in `content.js`. The UQ Racing
+roles come from `experience`. Each car in `racing.renders` has its own
+`resume.title` and `resume.bullets` and links to the matching car section.
+Set `person.resumeProjects` to the project IDs in the order you want them
+to appear. Use `website` for the portfolio itself. Each selected project needs a
+`resume.stack` label and a `resume.bullets` list. Set `resume.name` when
+the heading needs to stand alone in print. The web résumé and PDF share the same HTML and
 `resume.css`. The PDF keeps email and public web links. Site-relative links
 appear as plain text in the PDF.
 

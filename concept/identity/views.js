@@ -557,17 +557,15 @@ ${body}
 
   const site = {
     slots(CN, { recording, demo }) {
-      const featured = CN.featured.map((id) => {
-        const project = CN.projects.find((p) => p.id === id);
-        return project.overview ? { id, ...project.overview } : project;
-      });
+      const portfolio = [CN.racing, ...CN.projects];
+      const featured = CN.featured.map((id) => portfolio.find((p) => p.id === id));
       const common = shared(CN);
       const preview = (p) => {
         if (p.offThrottle) return demo;
         if (p.board)
           return `<a class="board-pair board-preview" href="${esc(projectNotes(p))}" aria-label="Explore the NFC business card">${join(p.board.faces, (face) => boardRender(face, true))}</a>`;
-        if (p.cars)
-          return `<a class="car-preview" href="${esc(p.href)}" aria-label="Explore the UQ Racing cars">${carPair(CN.racing.renders, true)}</a>`;
+        if (p.renders)
+          return `<a class="car-preview" href="${esc(p.href)}" aria-label="Explore the UQ Racing cars">${carPair(p.renders, true)}</a>`;
         return "";
       };
       const projectDetails = (p) => {
@@ -608,16 +606,17 @@ ${body}
     },
 
     resumePage(CN) {
-      const { person, experience, projects } = CN;
+      const { person, experience, projects, racing } = CN;
       const find = (id) => experience.find((role) => role.id === id);
       const degree = find("uq");
       const electrical = find("uqr");
       const lead = find("uqr-software");
-      const selected = person.resumeProjects.map((id) => projects.find((p) => p.id === id));
+      const portfolio = [...projects, CN.website];
+      const selected = person.resumeProjects.map((id) => portfolio.find((p) => p.id === id));
       const profile = (url) => `<a href="${esc(url)}">${esc(url.replace(/^https:\/\/(www\.)?/, "").replace(/\/$/, ""))}</a>`;
       const bullets = (items) => `<ul>${join(items, (item) => `<li>${esc(item)}</li>`)}</ul>`;
       const roleLine = (role) => `<div class="resume-row">
-          <h4>${esc(role.title)}</h4> <span>${period(role)}</span>
+          <h4>${esc(role.title)}${role.resumeScope ? `, ${esc(role.resumeScope)}` : ""}</h4> <span>${period(role)}</span>
         </div>`;
       return sitePage(CN, {
         title: "Résumé",
@@ -652,16 +651,18 @@ ${body}
         <section>
           <h2>Engineering experience</h2>
           <div class="resume-entry">
-            <h3>${esc(lead.org)} <span>Formula SAE</span></h3>
+            <h3><a href="${esc(racing.href)}">${esc(lead.org)}</a> <span>${esc(racing.kind)}</span></h3>
             ${roleLine(lead)}
             ${roleLine(electrical)}
-            ${bullets(CN.racing.resume)}
+            ${bullets([electrical.resume])}
+            ${join(racing.renders, (car) => `<h5><a href="${esc(racing.href)}#${carId(car)}">${esc(car.model)} · ${esc(car.resume.title)}</a></h5>
+            ${bullets(car.resume.bullets)}`)}
           </div>
         </section>
         <section>
           <h2>Selected projects</h2>
           ${join(selected, (p) => `<div class="resume-entry">
-            <h3><a href="${esc(projectHref(p))}">${esc(p.name)}</a> <span>${esc(p.resume.stack)}</span></h3>
+            <h3><a href="${esc(projectHref(p))}">${esc(p.resume.name ?? p.name)}</a> <span>${esc(p.resume.stack)}</span></h3>
             ${bullets(p.resume.bullets)}
           </div>`)}
         </section>
@@ -669,10 +670,9 @@ ${body}
           <h2>Employment</h2>
           ${join([find("dataannotation"), find("st-leos")], (role) => `<div class="resume-entry">
             <div class="resume-row">
-              <h3>${esc(role.title)}</h3>
+              <h3>${esc(role.title)} <span>${esc(role.org)}${role.engagement ? `, ${esc(role.engagement)}` : ""}</span></h3>
               <span>${period(role)}</span>
             </div>
-            <p class="resume-subtitle">${esc(role.org)}${role.engagement ? `, ${esc(role.engagement)}` : ""}</p>
             ${role.resume ? bullets([role.resume]) : ""}
           </div>`)}
         </section>
@@ -722,9 +722,9 @@ ${body}
     teamPage(CN, replays, map) {
       const team = CN.racing;
       return sitePage(CN, {
-        title: "UQ Racing",
+        title: team.name,
         description: team.summary,
-        back: "./#lidar-cone-evaluation",
+        back: `./#${team.id}`,
         backLabel: "Back to work",
         styles: ["lakeside.css"],
         script: '<script src="lakeside.js"></script>' +
