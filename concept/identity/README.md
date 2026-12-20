@@ -1,7 +1,7 @@
 # Portfolio sources
 
 The portfolio starts with a LiDAR hero, then Selected work, About,
-the timeline and Contact. The timeline covers Education, UQRacing
+the timeline and Contact. The timeline covers Education, UQ Racing
 and Employment. The UQ Racing page introduces both cars and includes a
 recording carousel when replays are available.
 
@@ -93,24 +93,32 @@ when the build includes recordings.
 
 ## M1 Toolchain
 
-The three versions in `m1.mjs` use saved results from a synthetic project.
-The switch works without JavaScript. No M1 code runs in the browser.
-The example ends at the torque request and does not model vehicle motion.
+The torque and CI examples in `m1.mjs` share three saved runs of a
+synthetic project. The test ends at the torque request and does not model
+vehicle motion. No M1 code runs in the browser. Both revision pickers and
+the warning setting work without JavaScript. `m1-demos.js` keeps the two
+pickers in sync and announces how many checks passed.
 
 To reproduce the comparison, create a project with the group `Root.Demo`
 and four `f32` channels named `Pedal Demand`, `Yaw Rate`, `Correction` and
-`Torque Request`. Use the three scripts shown on the page as functions in
-that group, each triggered by `Root.Events.On 100Hz`. Put the scripts in
-`Scripts/`. For each version, change only `Demo.Estimate.m1scr`.
+`Torque Request`. Set the channel properties to `Security="Tune"` and
+`SelectedTags="Normal"`. Use the three scripts shown on the page as functions
+in that group in the order Inputs, Estimate, Request. Trigger each with
+`Root.Events.On 100Hz`. Put the scripts in `Scripts/`. For each version,
+change only `Demo.Estimate.m1scr`.
 
-With `m1-lint` 0.24.3, `m1-typecheck` 0.52.1 and `m1-eval` 0.6.1, run each
-command separately from the project directory. The first two tools return
-exit code 1 on a failed check. CSV preserves the distinction between NaN
-and an empty value.
+Use the tools pinned by the example's `ci.release` in `content.js` and
+`m1-eval` 0.6.1. The pin identifies the recorded run and can stay fixed
+when new releases ship. Run each command separately from the project
+directory. The first four correspond to the default jobs in
+[`m1-ci`](https://github.com/C-Nucifora/m1-ci). The last two tools produce
+the explanation and the CSV values displayed on the page.
 
 ```sh
+m1-fmt --check Scripts/*.m1scr
 m1-lint Scripts/*.m1scr
 m1-typecheck --project Project.m1prj Scripts/*.m1scr
+m1-project validate --project Project.m1prj
 m1-typecheck --project Project.m1prj --explain "Demo.Torque Request" Scripts/*.m1scr
 printf 'mode = "whole-project"\nduration_s = 0.01\n' > off.toml
 m1-eval --project "$PWD/Project.m1prj" --scenario off.toml --out trace.csv
@@ -118,9 +126,15 @@ m1-eval --project "$PWD/Project.m1prj" --scenario off.toml --out trace.csv
 
 | Version | Lint | Data flow | Yaw rate | Correction | Torque request |
 | --- | --- | --- | --- | --- | --- |
-| Original | L012 | T080 | NaN | NaN | NaN |
-| Drop check | Pass | T080 | NaN | NaN | NaN |
+| Original | L012 warning | T080 error | NaN | NaN | NaN |
+| Drop check | Pass | T080 error | NaN | NaN | NaN |
 | Use check | Pass | Pass | NaN | 0 | 0 |
+
+Format and project validation pass for every version. The type checker
+returns 1 for T080. L012 leaves the linter's exit code at zero. Turning
+on `fail-on-warning` fails the lint job for Original, dropping the total
+from three passing jobs to two. The other two totals stay at three and four.
+The CI example applies that policy to the local runs without calling GitHub.
 
 `m1-demos.js` enables the CAN bit switches. To reproduce that example, use
 `tests/fixtures/virtual_can` in `m1-eval` 0.6.1. Follow the scenario in

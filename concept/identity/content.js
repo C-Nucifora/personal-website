@@ -120,7 +120,7 @@
         ],
       },
       summary:
-        "UQRacing uses a 3D labelling tool I built to check AV26's GPU cone detector against recorded LiDAR scans.",
+        "UQ Racing uses a 3D labelling tool I built to check AV26's GPU cone detector against recorded LiDAR scans.",
       notes: [
         "The car moves while the LiDAR sweeps across the track. A cone at the start of a scan and one at the end are seen from slightly different positions. I used the timing of each point and the car's motion to correct the scan before labelling it.",
         "We mark cones by hand in a 3D view and record how far we've checked. The tool scores only that part of the scan, so a real cone beyond the labelled area won't count as a false positive.",
@@ -138,7 +138,7 @@
       repo: "m1-tools",
       repositoryCreated: "2026-05-31",
       kind: "Language tooling",
-      what: "Ned Lane and I built tools to test MoTeC scripts on a laptop. In this example the driver is off the throttle and a sensor returns NaN (not a number). Which version keeps the torque request at zero?",
+      what: "Our car once requested torque with the pedal released. Ned Lane and I built tools to catch faults like this in MoTeC M1 Script. Try three versions with the same missing sensor reading.",
       resume: {
         stack: "Rust, Tree-sitter",
         bullets: [
@@ -148,18 +148,23 @@
         ],
       },
       summary:
-        "Ned Lane and I build open-source tools for M1 Script, the language we use to program MoTeC vehicle controllers. I can check a change in my editor and test it with simulated sensor readings on my laptop.",
+        "The driver lifted off the pedal, but our car kept requesting torque. That’s one reason Ned Lane and I built an open-source toolchain for MoTeC M1 Script. We wanted to test changes on a laptop and get the same feedback in our editors and on every pull request.",
       offThrottle: {
         title: "Torque with the pedal released",
-        intro: "An unplugged sensor once sent a NaN (not a number) through our torque vectoring code. The car requested torque even though the driver was off the throttle.",
-        lint: at("m1-lint", "f8295387ce238246709cf95bad4f2f4d91c6f37e", "src/rules/l012_unused_local.rs"),
-        flow: at("m1-typecheck", "11d2adf741c573840549ddc37b68c3c1c40dfe98", "src/invalid_value.rs"),
+        intro: "UQ Racing ran into this fault when an unplugged sensor fed NaN (not a number) into the torque vectoring code. In this simplified example, three scripts adjust the driver’s torque demand based on yaw rate, a measure of how quickly the car turns.",
+        lint: at("m1-lint", "601469ee115230a08d54d77aafbdde08443d147c", "src/rules/l012_unused_local.rs"),
+        flow: at("m1-typecheck", "d63f2cc39ad04586ae2ad2fcc8e244f24cb6f8d0", "src/invalid_value.rs"),
+      },
+      ci: {
+        url: `${gh}m1-ci`,
+        release: "v0.37.1",
       },
       canSource: at("m1-eval", "4c13e7db93d02d8d05fab45ac3b5c4ec90b08ecd", "tests/virtual_can.rs"),
       editorFix: `${gh}nvim-m1/commit/1bde1c47b0688caaecb355207518871fba2f5bb6`,
       links: [
         ["Neovim plugin", `${gh}nvim-m1`],
         ["VS Code extension", "https://github.com/nedlane/m1-vscode"],
+        ["Language server", `${gh}m1-lsp`],
         ["Formatter", `${gh}m1-fmt`],
         ["Linter", `${gh}m1-lint`],
         ["Type checker", `${gh}m1-typecheck`],
@@ -331,7 +336,7 @@
           {
             title: "Vehicle dynamics",
             notes: [
-              "In UQRacing's simulator, I worked on modelling how the car corners, slides and spins as tyre grip changes. That work also covered how suspension movement affects the simulated accelerometer readings.",
+              "In UQ Racing's simulator, I worked on modelling how the car corners, slides and spins as tyre grip changes. That work also covered how suspension movement affects the simulated accelerometer readings.",
               "My torque vectoring prototype uses the curvature of the track ahead to calculate how to split torque between the left and right wheels.",
             ],
           },
@@ -359,7 +364,7 @@
       color: "#1f5fd6",
       kinds: ["school", "study"],
     },
-    { id: "team", label: "UQRacing", color: "#7a5cc2", kinds: ["team"], pageHref: "uq-racing.html" },
+    { id: "team", label: "UQ Racing", color: "#7a5cc2", kinds: ["team"], pageHref: "uq-racing.html" },
     { id: "work", label: "Employment", color: "#0e9f75", kinds: ["work"] },
   ];
   const events = experience.map((event) => ({

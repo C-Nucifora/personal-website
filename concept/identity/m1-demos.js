@@ -1,4 +1,24 @@
 (function () {
+  // Each comparison also works on its own with CSS. Keep them in step
+  // so a reader can follow one edit from the script to the pull request.
+  const revisions = document.querySelectorAll(".m1-settings input");
+  const ci = document.querySelector(".m1-ci");
+  function reportChecks() {
+    const revision = ci.querySelector(".m1-settings :checked").value;
+    const result = ci.querySelector(`[data-version="${revision}"] .m1-total`);
+    ci.querySelector('[role="status"]').textContent = result.innerText;
+  }
+
+  for (const input of revisions) {
+    input.addEventListener("change", () => {
+      for (const other of revisions) {
+        if (other.value === input.value) other.checked = true;
+      }
+      reportChecks();
+    });
+  }
+  ci.querySelector(".m1-policy input").addEventListener("change", reportChecks);
+
   // The virtual CAN example defines Count as an unsigned byte with
   // multiplier 2 and offset 1.
   const form = document.querySelector(".m1-byte");

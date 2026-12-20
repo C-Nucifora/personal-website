@@ -2,12 +2,14 @@
 .m1-compare {
   --good: #007858;
   --error: #a83224;
+  --warning: #875000;
   min-width: 0;
 }
 @supports (color: light-dark(white, black)) {
   .m1-compare {
     --good: light-dark(#007858, #66dfbd);
     --error: light-dark(#a83224, #ffab98);
+    --warning: light-dark(#875000, #ffd47a);
   }
 }
 .m1-preview {
@@ -35,7 +37,7 @@
 }
 .m1-settings input + span {
   display: grid;
-  min-height: 44px;
+  min-height: 45px;
   padding-inline: 4px;
   place-items: center;
   margin-bottom: -1px;
@@ -132,6 +134,9 @@
 }
 .m1-error {
   color: var(--error);
+}
+.m1-warning {
+  color: var(--warning);
 }
 .m1-note {
   text-wrap: pretty;
