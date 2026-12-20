@@ -23,6 +23,7 @@ const { CN, CNViews: { site } } = context.window;
 
 const assets = [
   "favicon.svg",
+  "share.png",
   "christian.jpg",
   "channels.css",
   "hero.css",
@@ -62,7 +63,7 @@ function render(html, slots, file) {
     (_, open, tag, name, close) => {
       if (slots[name] == null)
         throw new Error(`${file}: no view for slot "${name}"`);
-      return open + slots[name] + close;
+      return tag === "template" ? slots[name] : open + slots[name] + close;
     },
   );
   const empty = /data-slot="([\w-]+)"[^>]*><\/\w+>/.exec(html);
