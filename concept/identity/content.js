@@ -67,7 +67,7 @@
       end: null,
       timelineEnd: expectedGraduation,
       summary:
-        "I wrote the MoTeC M1 code that reads tyre temperature and ride height on EV26. For AV26, I wrote software to find cones in LiDAR scans and compared steering controllers in simulation.",
+        "I wrote the MoTeC M1 code that reads tyre temperature and ride height on EV26. I also worked on AV26's perception stack, MoTeC state machine and vehicle control software.",
     },
     {
       id: "dataannotation",
