@@ -19,7 +19,9 @@
 
   bits.addEventListener("change", decode);
   form.querySelector("button").addEventListener("click", () => {
-    form.reset();
+    // WebKit resets the output to plain text on form.reset(), removing the
+    // spans that decode updates. Only the switches need resetting.
+    for (const bit of bits.elements) bit.checked = bit.defaultChecked;
     decode();
   });
   bits.disabled = false;
