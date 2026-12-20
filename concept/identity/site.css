@@ -206,9 +206,6 @@
   font-size: var(--body);
   line-height: inherit;
 }
-.hero .lede span {
-  display: inline-block;
-}
 @media (max-width: 379px) {
   .hero {
     --display: 13vw;
