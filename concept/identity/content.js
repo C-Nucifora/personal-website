@@ -151,8 +151,8 @@
           "Designed a two-layer board with a five-turn antenna, an NT3H2211 tag and a field-powered LED.",
         ],
       },
-      what: "I designed a business card to open this site with a tap. The artwork on the front comes from a LiDAR scan during a Trackdrive run.",
-      summary: "I designed this two-layer circuit board to open this site with a tap using NFC. It measures that of a typical credit card, and harvests power from devices it interacts with.",
+      what: "I designed a business card to open this site with an NFC tap or a QR scan. The artwork on the front comes from a LiDAR scan during a Trackdrive run.",
+      summary: "I designed this two-layer circuit board to open this site with an NFC tap. If your phone doesn't have NFC, you can scan the QR code on the back. The board is about the size of a credit card.",
       board: {
         faces: [
           {
@@ -163,9 +163,9 @@
           },
           {
             image: "nfc/back.webp",
-            alt: "Back of the black card with five copper loops around 'Tap to open' and the NFC tag and LED in the lower left.",
-            title: "Power from the phone",
-            text: "The five-turn copper antenna connects to an NT3H2211 NFC tag. The tag can use the phone's field to light a red LED through a 470 Ω resistor. I'll write the website address to the tag as an NDEF URI record.",
+            alt: "Back of the black card with five copper loops around 'Tap or scan', a QR code on the right and the NFC tag and LED at lower left.",
+            title: "Tap or scan",
+            text: "The QR code links to christiannucifora.com. I'll write the same address to the NT3H2211 NFC tag as an NDEF URI record. The five-turn copper antenna picks up power from the phone's NFC field so the tag can light a red LED through a 470 Ω resistor.",
           },
         ],
         status: "Altium renders · Physical testing pending",
