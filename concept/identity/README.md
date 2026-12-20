@@ -32,8 +32,8 @@ repository.
 ## Links
 
 - The skip link moves focus to `#work`. The timeline remains at `#log`.
-- `#<id>` jumps to a featured project. `#other-projects` points to the GitHub
-  link below Selected work.
+- `#<id>` jumps to a featured project. `#website` links to the portfolio
+  overview and `#other-projects` to the GitHub link below it.
 - Each entry in `projects` generates a page at `/work/<id>.html`. Remove the
   entry to retire its URL. Editing `featured` only changes the homepage.
 - `#YYYY-MM` sets the timeline month. Moving the cursor updates the link without
@@ -67,6 +67,8 @@ Edit `featured` to choose the projects in Selected work. A project's optional
 the LiDAR project. Set `overview.cars` to reuse the two car renders.
 The M1 Toolchain preview shares the off-throttle example with
 `/work/m1.html`. Its second link goes directly to the repository.
+The separate `website` entry adds a short row below both projects and
+links to the portfolio source.
 
 For team work, omit `repo`, `source` and `rev` to link to local notes without
 publishing an internal URL. Set `recordingsHref` to link to the LiDAR replays
@@ -288,7 +290,6 @@ only the start date for an open role.
   torque vectoring prototype from work on the cars. Keep team source files,
   calibration details and benchmark data private.
 - Only the simulated hero shows a caption. The UQ Racing entry links to the recordings.
-- `personal-website` (the rack itself) and the reserved hardware placeholder are left out on purpose.
 
 ## Behaviour and checks
 

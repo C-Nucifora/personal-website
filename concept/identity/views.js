@@ -516,6 +516,15 @@ ${body}
             ${projectDetails(p)}
           </li>`,
         ),
+        website: `<div class="site-name">
+            <img src="favicon.svg" width="44" height="44" alt="">
+            <div>
+              <h3>This website</h3>
+              <p class="project-kind">HTML, CSS and JavaScript</p>
+            </div>
+          </div>
+          <p>${esc(CN.website.what)}</p>
+          <a href="${repo(CN.website)}"><span>View source<span class="visually-hidden"> for this website</span> <span aria-hidden="true">↗</span></span></a>`,
         others: `<a href="${esc(CN.person.github)}?tab=repositories">More projects on GitHub <span aria-hidden="true">↗</span></a>`,
         signature: esc(CN.person.name),
       };

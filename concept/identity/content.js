@@ -171,6 +171,10 @@
 
   // The homepage shows these projects in order.
   const featured = ["lidar-cone-evaluation", "m1"];
+  const website = {
+    repo: "personal-website",
+    what: "I built the interactive timeline with SVG and the LiDAR viewer with Canvas.",
+  };
 
   const scan = {
     simulated:
@@ -272,6 +276,7 @@
     experience,
     projects,
     featured,
+    website,
     scan,
     racing,
     timeline: { groups, events, startYear: universityStart[0] },
