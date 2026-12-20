@@ -740,7 +740,8 @@ a:is(:hover, :focus-visible) > .board-render {
 .car-story h2 {
   font: 800 var(--heading) / 1 "Barlow Condensed", "Barlow Condensed Fallback", sans-serif;
 }
-.car-topics {
+.car-topics,
+.car-details {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: start;
@@ -755,14 +756,65 @@ a:is(:hover, :focus-visible) > .board-render {
 .car-story p {
   text-wrap: pretty;
 }
+.car-wide {
+  grid-column: 1 / -1;
+  max-width: none;
+}
+.car-wide p + p {
+  margin-top: 12px;
+}
+@media (min-width: 761px) {
+  .car-wide > div {
+    columns: 2;
+    column-gap: clamp(32px, 4vw, 56px);
+  }
+  .car-wide p {
+    break-inside: avoid;
+  }
+}
+.car-details {
+  grid-column: 1 / -1;
+  row-gap: 20px;
+}
+.car-details figure {
+  margin: 0;
+  min-width: 0;
+}
+.car-details a {
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 5 / 3;
+  cursor: zoom-in;
+}
+.car-details img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* Keep the button panel in frame and the aisle out of the launch shot. */
+#av26 .car-details figure:first-child img {
+  object-position: right top;
+  transform-origin: right top;
+  transform: scale(1.08);
+}
+.car-details figcaption {
+  margin-top: 8px;
+  color: var(--slate);
+  font-size: var(--small);
+  text-wrap: pretty;
+}
 @media (max-width: 1000px) {
   .car-story {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 @media (max-width: 760px) {
-  .car-topics {
+  .car-topics,
+  .car-details {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .car-topics {
     gap: 28px;
   }
 }
@@ -851,43 +903,61 @@ a:is(:hover, :focus-visible) > .board-render {
   margin-bottom: 32px;
 }
 .replay-carousel {
-  border-top: 2px solid var(--ink);
-  margin-bottom: 36px;
-  padding-top: 12px;
+  grid-column: 1 / -1;
+  min-width: 0;
+  container: recordings / inline-size;
+  scroll-margin-top: 24px;
+  border-block: 1px solid var(--grid);
+  padding-block: 18px 22px;
 }
 .replay-carousel-bar,
 .replay-arrows:not([hidden]),
-.replay-tabs:not([hidden]) {
+.replay-tabs:not([hidden]),
+.replay-links {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 0 16px;
+  flex-wrap: wrap;
 }
 .replay-carousel-bar {
-  justify-content: space-between;
+  gap: 8px 24px;
+  margin-bottom: 14px;
 }
-.replay-carousel h2 {
-  font-size: var(--body);
+.replay-carousel-bar h3 {
+  margin-right: auto;
 }
 .replay-card {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: baseline;
-  gap: 4px 16px;
-  margin: 6px 0 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: 4px 28px;
+  color: var(--slate);
+  font-size: var(--small);
 }
 .replay-card[hidden] {
   display: none;
 }
-.replay-card h3 {
-  font-family: "Barlow Condensed", "Barlow Condensed Fallback", Barlow, system-ui, sans-serif;
-  font-size: var(--heading);
-  overflow-wrap: anywhere;
+.replay-card > :first-child {
+  flex: 1 1 28rem;
+}
+.replay-card h4 {
+  display: inline;
+  margin-right: 10px;
+  font-size: var(--body);
+  color: var(--ink);
+}
+.replay-card h4 + span {
+  display: inline-block;
 }
 .replay-card p {
-  color: var(--slate);
+  margin-top: 4px;
+  max-width: 74ch;
 }
-.replay-card p + p {
-  grid-column: 1 / -1;
+.replay-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ink);
 }
 .replay-carousel .replay {
   margin-bottom: 12px;
@@ -895,19 +965,55 @@ a:is(:hover, :focus-visible) > .board-render {
 .replay-carousel .replay-stage {
   touch-action: pan-y pinch-zoom;
 }
-.replay-tabs:not([hidden]) {
-  flex-wrap: wrap;
+.replay-arrows:not([hidden]) {
+  gap: 6px;
 }
-.replay-tabs button[aria-pressed="true"] {
-  background: var(--ink);
-  color: var(--paper);
+.replay-tabs button {
+  border: 0;
+  color: var(--slate);
 }
 .replay-arrows button,
 .replay-tabs button {
+  font: inherit;
+  font-size: var(--small);
+  font-weight: var(--bold);
+  background: transparent;
+  padding: 0;
+  min-width: 44px;
   min-height: 44px;
+  cursor: pointer;
+}
+.replay-tabs button:is([aria-pressed="true"], :hover, :focus-visible) {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+.replay-tabs button[aria-pressed="true"] {
+  text-decoration-thickness: 2px;
 }
 .replay-arrows button {
-  min-width: 44px;
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+  border: 1px solid var(--grid);
+}
+.replay-arrows [data-replay-step="-1"] svg {
+  transform: rotate(180deg);
+}
+.replay-arrows button:is(:hover, :focus-visible) {
+  border-color: currentColor;
+}
+@container recordings (max-width: 35rem) {
+  .replay-carousel-bar {
+    gap: 12px;
+    justify-content: space-between;
+  }
+  .replay-carousel-bar h3 {
+    flex-basis: 100%;
+  }
+  .replay-tabs:not([hidden]) {
+    column-gap: 8px;
+  }
 }
 .replay-nav ul {
   display: flex;
@@ -954,17 +1060,6 @@ a:is(:hover, :focus-visible) > .board-render {
 }
 .replay-controls :focus-visible {
   outline-color: var(--scan-focus);
-}
-.replay-arrows button,
-.replay-tabs button {
-  font: inherit;
-  font-size: var(--small);
-  color: var(--ink);
-  background: transparent;
-  border: 1px solid var(--ink);
-  border-radius: 999px;
-  padding: 8px 14px;
-  cursor: pointer;
 }
 .replay-controls [data-replay-fullscreen] {
   cursor: pointer;
@@ -1057,14 +1152,9 @@ a:is(:hover, :focus-visible) > .board-render {
   aspect-ratio: auto;
 }
 @media (forced-colors: active) {
-  .scan-controls .pause,
-  .replay-tabs button[aria-pressed="true"] {
+  .scan-controls .pause {
     color: ButtonText;
     background: ButtonFace;
     border-color: ButtonText;
-  }
-  .replay-tabs button[aria-pressed="true"] {
-    text-decoration: underline;
-    text-decoration-thickness: 2px;
   }
 }

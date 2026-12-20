@@ -67,7 +67,7 @@
       end: null,
       timelineEnd: expectedGraduation,
       summary:
-        "I wrote the MoTeC M1 code that reads tyre temperature and ride height on EV26. I also worked on AV26's perception stack, MoTeC state machine and vehicle control software.",
+        "My MoTeC M1 code reads tyre temperature and ride height on EV26. On AV26, I worked on the perception stack, MoTeC state machine and vehicle control software.",
     },
     {
       id: "dataannotation",
@@ -106,7 +106,7 @@
         kind: "Formula SAE",
         href: "uq-racing.html",
         cars: true,
-        what: "I integrated tyre temperature and ride height sensors on our electric car. On our driverless car, I worked on LiDAR perception, steering control and vehicle dynamics.",
+        what: "On our electric car, I integrated tyre temperature and ride height sensors. My work on the driverless car covers LiDAR perception, vehicle control and dynamics.",
         recordingsHref: "uq-racing.html#recordings",
       },
       status: "Team project",
@@ -120,11 +120,11 @@
         ],
       },
       summary:
-        "I worked on AV26's GPU cone detector and built a tool to check it against LiDAR scans I labelled by hand.",
+        "UQRacing uses a 3D labelling tool I built to check AV26's GPU cone detector against recorded LiDAR scans.",
       notes: [
         "The car moves while the LiDAR sweeps across the track. A cone at the start of a scan and one at the end are seen from slightly different positions. I used the timing of each point and the car's motion to correct the scan before labelling it.",
-        "I marked cone positions in a 3D view and recorded how far I'd checked. That let me score a partially labelled scan without treating every detection beyond the last area I reviewed as a mistake.",
-        "Pairing detections with labels took some care. Minimising the total distance first could lose a valid match when I discarded pairs that were too far apart. I changed the scoring to find as many pairs as possible within tolerance, then pick the combination with the smallest total error.",
+        "We mark cones by hand in a 3D view and record how far we've checked. The tool scores only that part of the scan, so a real cone beyond the labelled area won't count as a false positive.",
+        "The old scoring code minimised the total distance between detections and labels, then discarded pairs that were too far apart. That could lose a valid match. I changed it to find as many pairs as possible within tolerance, then choose the combination with the smallest total error.",
       ],
       path: [
         { label: "Label", note: "Mark cone positions in a 3D view of a recorded scan." },
@@ -212,9 +212,9 @@
     resume: [
       "Lead the software team for the 2027 Formula SAE season.",
       "Integrated IZZE tyre temperature and ride height sensors with MoTeC M1 over CAN.",
-      "Compared steering controllers in simulation using the same racing line and target speeds.",
+      "Fixed a bug that let a single tracking error reduce the target speed twice.",
     ],
-    summary: "I joined the University of Queensland's Formula SAE team in 2026 to work on the electronics and software in both cars. I'm leading the software team for the 2027 season.",
+    summary: "UQ Racing is the University of Queensland's Formula SAE team. I joined in 2026 to work on electronics and software for both cars and now lead the software team for the 2027 season.",
     renders: [
       {
         id: "e42",
@@ -245,37 +245,52 @@
         model: "AV26",
         caption: "Autonomous · A48",
         alt: "Three-quarter view of the autonomous car with a carbon fibre seat and a purple stripe along the bodywork.",
+        details: [
+          {
+            image: "cars/cockpit.webp",
+            width: 1440, height: 809,
+            alt: "A steering wheel and a panel of coloured buttons beside the dash under purple lighting.",
+            caption: "The wheel and dash at UQ Racing’s launch.",
+          },
+          {
+            image: "cars/setup.webp",
+            width: 1600, height: 960,
+            alt: "The Drive Setup menu with Mission highlighted above Tyres, Torque map, Traction control and Regeneration.",
+            caption: "AV26’s setup menu, controlled from the D-pad.",
+          },
+        ],
         topics: [
           {
             title: "Perception",
+            comparison: true,
+            recordings: true,
             notes: [
-              "I wrote CUDA code to filter LiDAR points, separate the ground from the rest of the scan and group the remaining points into possible cones.",
-              "To check the detector, I built a 3D labelling tool. When I only labelled nearby cones, a correct detection further away could count as a false positive. The tool now saves how far I checked each scan and scores only that area.",
-              "On a tight bend, a cone can be close to the car but a long way ahead along the track. I recreated a test course in the simulator and measured where each cone first appeared on the planner's map. The simulator mapped cones earlier on bends than the real car did.",
+              "AV26's LiDAR picks up the road as well as the cones. The CUDA code I wrote filters each scan, removes the ground points and groups the remaining points into possible cones.",
+              "The team uses a 3D labelling tool I built to check the detector against recorded scans. A real cone beyond the area we'd labelled could count as a false positive. The tool now records how far we've checked and scores only that part of each scan.",
+              "On a tight bend, a cone can be close to the car but a long way ahead along the track. I recreated the Lakeside test course in the simulator and compared when each cone first appeared on the planner's map. On the bends, the simulator mapped cones earlier than the car did.",
             ],
           },
           {
             title: "Vehicle control",
             notes: [
-              "I combined model predictive contouring control with Stanley steering. The first part predicts how the car will take the next bend. The second corrects for how far the car is off line and where it's pointing.",
-              "I wrote the controller in Python, ported it to C++ and tested both against the team's pure pursuit controller in simulation. All three had the same racing line and target speeds. In those runs the C++ port tracked the line more closely than pure pursuit with less steering movement.",
-              "One tracking error could also reduce the target speed twice, once for the whole lap and again for that section. I changed the controller to apply the tighter limit.",
+              "AV26's planner picks a line through the cones. I worked on the software that steers the car along that line and lowers its target speed if it runs wide.",
+              "My changes to the MoTeC state machine preserve the first fault the car detects, so the team can trace what triggered an emergency stop.",
             ],
           },
           {
             title: "Vehicle dynamics",
             notes: [
-              "A spinning car can have zero forward speed and still be sliding sideways. Our simulator could stop that slide instantly. I changed the model to check the motion of both axles before treating the car as stationary.",
-              "The suspension model runs several times between readings from the simulated inertial sensor. Sampling just the last update could make a descent look like a climb. I changed it to average acceleration over the full interval.",
-              "I also prototyped a torque vectoring controller. It uses the curvature of the road ahead to calculate how to split torque between the left and right wheels. The prototype reports the split without driving the motors.",
+              "In UQRacing's simulator, I worked on modelling how the car corners, slides and spins as tyre grip changes. That work also covered how suspension movement affects the simulated accelerometer readings.",
+              "My torque vectoring prototype uses the curvature of the track ahead to calculate how to split torque between the left and right wheels.",
             ],
           },
           {
             title: "From AUX buttons to a D-pad",
+            wide: true,
             notes: [
-              "I rewrote the dash controls to replace the old AUX buttons with a D-pad. We can now scroll to a setting like the torque map, change it with the left and right buttons and press the centre button to confirm.",
-              "I wrote the menu logic in MoTeC M1 and generated the layouts for the C125 dash. At first, the dash and controller counted button presses separately. One missed press could leave them a row apart.",
-              "The dash already knew which row was on screen, so I had it send that row back to the controller over CAN.",
+              "To change the torque map, we scroll to it with the D-pad, use left and right to choose a setting and press the centre button to confirm.",
+              "I rewrote the menu logic in MoTeC M1 for the switch from AUX buttons to the D-pad and generated the layouts for the C125 dash.",
+              "At first, the dash and controller counted button presses separately. One missed press could leave them a row apart. The dash already knew which row was on screen, so I had it send that row back to the controller over CAN.",
             ],
           },
         ],

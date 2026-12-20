@@ -26,8 +26,15 @@ based on team photos and decals. Export each transparent 3:2 render to
 baseline. Each entry in `racing.renders` in `content.js` supplies the image,
 caption and engineering topics for one car. The model names link to
 `#ev26` and `#av26`. Only the car previews appear on the homepage.
-Keep the Blender scenes, CAD, photos and full-size PNGs outside the public
-repository.
+Keep the Blender scenes, CAD, original photos and full-size PNGs outside
+the public repository. The AV26 section uses WebP copies of the launch
+cockpit photo and the C125 setup screen.
+
+The Lakeside figure uses the 30 September course line and 59 cone positions.
+The triangles mark source cones 22, 50 and 53. Distances are measured along
+the course. The blue arc covers the approximate stretch where those cones
+first appeared on the car's map. The animation runs at constant speed and
+doesn't reproduce the car's lap time.
 
 ## Links
 
@@ -162,9 +169,9 @@ starts the recording download. Skipping the replay or moving the player
 off screen cancels an unfinished transfer. Switching themes repaints the
 current frame, even when paused. The simulated scan also starts with a still.
 
-The UQ Racing page
-(`uq-racing.html#recordings`) features an inline carousel that draws a
-recorded scan for the selected run in the active theme. Standalone replay
+The AV26 perception topic on the UQ Racing page places the LiDAR recordings
+(`uq-racing.html#recordings`) just after the Lakeside comparison. The carousel
+draws a scan for the selected run in the active theme. Standalone replay
 pages also show the themed still before Play. The build
 prefers a scan with visible blue and yellow cones and a recorded planner path
 and exports its still and matching overlays. These players fetch the full

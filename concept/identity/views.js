@@ -463,6 +463,47 @@ ${body}
 
   const carId = (car) => esc(car.model.toLowerCase());
 
+  function carDetails(details) {
+    return `<div class="car-details">
+      ${join(details, (item) => `<figure>
+        <a href="${esc(item.image)}">
+          <span class="visually-hidden">Open full image. </span>
+          <img src="${esc(item.image)}" width="${item.width}" height="${item.height}"
+            loading="lazy" alt="${esc(item.alt)}">
+        </a>
+        <figcaption>${esc(item.caption)}</figcaption>
+      </figure>`)}
+    </div>`;
+  }
+
+  function carTopic(topic, map, replays) {
+    const copy = `<div class="case-notes${topic.wide ? " car-wide" : ""}">
+              <h3>${esc(topic.title)}</h3>
+              ${topic.wide ? `<div>${notes(topic)}</div>` : notes(topic)}
+            </div>`;
+    return copy +
+      (topic.comparison ? lapComparison(map) : "") +
+      (topic.recordings && replays.length ? replayCarousel(replays) : "");
+  }
+
+  function lapComparison(map) {
+    return `<figure id="lakeside" aria-label="Lakeside map comparison">
+      ${map}
+      <div class="lap-controls" hidden>
+        <button type="button" aria-controls="lap-map">Play lap</button>
+        <input type="range" min="0" max="82.3" step="0.1" value="0" aria-label="Distance along the course">
+        <span aria-hidden="true">0.0 m</span>
+      </div>
+      <figcaption>
+        <ol>
+          <li>Simulation <strong>37–43 m ahead</strong></li>
+          <li>Car replay <strong>11–13 m ahead</strong></li>
+        </ol>
+        <p>The simulator mapped the three highlighted cones from a standstill. In the car replay, they appeared mid-turn. Distances follow the track. The marker moves at constant speed in this reconstruction.</p>
+      </figcaption>
+    </figure>`;
+  }
+
   function carPair(cars, preview = false) {
     const sizes = preview
       ? "(max-width: 760px) 46vw, (max-width: 1280px) 22vw, 278px"
@@ -673,14 +714,16 @@ ${body}
       });
     },
 
-    teamPage(CN, replays) {
+    teamPage(CN, replays, map) {
       const team = CN.racing;
       return sitePage(CN, {
         title: "UQ Racing",
         description: team.summary,
         back: "./#lidar-cone-evaluation",
         backLabel: "Back to work",
-        script: replays.length ? '<script type="module" src="recording.mjs"></script>' : "",
+        styles: ["lakeside.css"],
+        script: '<script src="lakeside.js"></script>' +
+          (replays.length ? '<script type="module" src="recording.mjs"></script>' : ""),
         illustration: carPair(team.renders),
         body: `<div class="car-links">
           <a href="${esc(team.cars)}">Explore UQ Racing's cars</a>
@@ -689,13 +732,10 @@ ${body}
         ${join(team.renders, (car) => `<section class="car-story" id="${carId(car)}" aria-labelledby="${carId(car)}-h">
           <h2 id="${carId(car)}-h">${esc(car.model)}</h2>
           <div class="car-topics">
-            ${join(car.topics, (topic) => `<div class="case-notes">
-              <h3>${esc(topic.title)}</h3>
-              ${notes(topic)}
-            </div>`)}
+            ${join(car.topics, (topic) => carTopic(topic, map, replays))}
+            ${car.details ? carDetails(car.details) : ""}
           </div>
-        </section>`)}
-        ${replays.length ? replayCarousel(replays) : ""}`,
+        </section>`)}`,
       });
     },
 
@@ -769,27 +809,36 @@ ${body}
     const fullSkidpad = allReplays.find(({ href }) => href === "lidar-skidpad-full.html");
     const filtered = allReplays.filter((replay) => replay !== fullSkidpad);
     const replays = filtered.length ? filtered : allReplays;
+    const arrow = `<svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M2 9h14m-6-6 6 6-6 6"/>
+    </svg>`;
     return `<section class="replay-carousel" id="recordings" data-replay-carousel aria-labelledby="recordings-h" aria-roledescription="carousel">
       <div class="replay-carousel-bar">
-        <h2 id="recordings-h">LiDAR recordings</h2>
-        ${replays.length > 1 ? `<div class="replay-arrows" hidden data-replay-arrows>
-          <button type="button" data-replay-step="-1" aria-label="Previous recording">←</button>
-          <button type="button" data-replay-step="1" aria-label="Next recording">→</button>
-        </div>` : ""}
-      </div>
-      <div class="replay-cards" aria-live="polite" aria-atomic="true">
-        ${join(replays, (replay, index) => `<div class="replay-card" data-replay-card data-recording="${esc(replay.assetPath)}" data-point-count="${replay.stillPointCount}"${coneOverlay(replay)}${index ? " hidden" : ""}>
-          <h3>${esc(replay.title)}</h3>
-          <p>${recordingDate(replay)} · ${replayLength(replay.duration)}</p>
-          <p>${esc(replay.description)} ${pathGuide(replay)}</p>
-          <p><a href="${esc(replay.href)}">Open replay</a>${replay.href === "lidar-skidpad.html" && fullSkidpad ? ` · <a href="${esc(fullSkidpad.href)}">Full four-lap run</a>` : ""}</p>
-        </div>`)}
+        <h3 id="recordings-h">LiDAR recordings</h3>
+        ${replays.length > 1 ? `
+          <div class="replay-tabs" aria-label="Choose a recording" role="group" hidden data-replay-tabs>
+            ${join(replays, (replay, index) => `<button type="button" data-replay-index="${index}" aria-pressed="${index === 0}">${esc(replay.title)}</button>`)}
+          </div>
+          <div class="replay-arrows" hidden data-replay-arrows>
+            <button type="button" data-replay-step="-1" aria-label="Previous recording">${arrow}</button>
+            <button type="button" data-replay-step="1" aria-label="Next recording">${arrow}</button>
+          </div>` : ""}
       </div>
       ${replayPlayer(replays[0], true)}
-      ${replays.length > 1 ? `<div class="replay-tabs" aria-label="Choose a recording" role="group" hidden data-replay-tabs>
-        ${join(replays, (replay, index) => `<button type="button" data-replay-index="${index}" aria-pressed="${index === 0}">${esc(replay.title)}</button>`)}
-      </div>` : ""}
-      <noscript><ul>${join(allReplays, (replay) => `<li><a href="${esc(replay.href)}">${esc(replay.title)}</a></li>`)}</ul></noscript>
+      <div class="replay-cards" aria-live="polite" aria-atomic="true">
+        ${join(replays, (replay, index) => `<div class="replay-card" data-replay-card data-recording="${esc(replay.assetPath)}" data-point-count="${replay.stillPointCount}"${coneOverlay(replay)}${index ? " hidden" : ""}>
+          <div>
+            <h4 data-replay-title>${esc(replay.title)}</h4>
+            <span>${recordingDate(replay)} · ${replayLength(replay.duration)}</span>
+            <p>${esc(replay.description)} ${pathGuide(replay)}</p>
+          </div>
+          <div class="replay-links">
+            <a href="${esc(replay.href)}">Open replay</a>
+            ${replay.href === "lidar-skidpad.html" && fullSkidpad ? `<a href="${esc(fullSkidpad.href)}">Full four-lap run</a>` : ""}
+          </div>
+        </div>`)}
+      </div>
+      <noscript><ul class="replay-links">${join(allReplays, (replay) => `<li><a href="${esc(replay.href)}">${esc(replay.title)}</a></li>`)}</ul></noscript>
     </section>`;
   }
 

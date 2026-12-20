@@ -30,9 +30,12 @@ const assets = [
   "m1.css",
   "m1-article.css",
   "m1-demos.js",
+  "lakeside.css",
+  "lakeside.js",
   ...CN.racing.renders.flatMap(({ id }) =>
     [640, 1280, 1920].map((width) => `cars/${id}-${width}.webp`),
   ),
+  ...CN.racing.renders.flatMap((car) => car.details?.map((detail) => detail.image) ?? []),
   ...CN.projects.flatMap((p) => p.board?.faces.map((face) => face.image) ?? []),
   "resume.css",
   "resume-licenses.txt",
@@ -396,7 +399,7 @@ for (const replay of replays) {
     for (const file of replay.assets)
       files.set(`${replay.assetPath}/${file}`, recordingAsset(replay, file));
 }
-files.set("uq-racing.html", site.teamPage(CN, replays));
+files.set("uq-racing.html", site.teamPage(CN, replays, await read("cars/lakeside.svg")));
 
 for (const asset of assets) files.set(asset, { from: asset });
 

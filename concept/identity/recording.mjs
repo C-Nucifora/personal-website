@@ -580,7 +580,8 @@ if (carousel) {
     canvas.dataset.recording = slide.dataset.recording;
     if (slide.hasAttribute("data-cone-overlay")) canvas.dataset.coneOverlay = slide.dataset.coneOverlay;
     else delete canvas.dataset.coneOverlay;
-    canvas.closest(".replay").setAttribute("aria-label", `${slide.querySelector("h3").textContent} playback`);
+    const title = slide.querySelector("[data-replay-title]").textContent;
+    canvas.closest(".replay").setAttribute("aria-label", `${title} playback`);
     loadStill(Number(slide.dataset.pointCount), signal);
   }
 

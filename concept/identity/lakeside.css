@@ -1,0 +1,107 @@
+#lakeside {
+  --lap-target: #ffd43b;
+  --lap-edge: #5a4010;
+  margin: 0;
+  min-width: 0;
+  font-size: var(--small);
+  font-variant-numeric: tabular-nums;
+  scroll-margin-top: 24px;
+}
+#lap-map {
+  display: block;
+  width: 100%;
+  max-width: 26rem;
+  margin-inline: auto;
+}
+.lap-sight {
+  opacity: .8;
+}
+#lakeside[data-view="car"] .lap-sight:not(.lap-from-car),
+#lakeside[data-view="sim"] .lap-from-car {
+  opacity: .13;
+}
+.lap-controls:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-block: 4px;
+}
+.lap-controls button {
+  min-width: 5rem;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 1px solid var(--grid);
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-weight: var(--bold);
+  cursor: pointer;
+}
+.lap-controls button:is(:hover, :focus-visible) {
+  border-color: currentColor;
+}
+.lap-controls input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  margin: 0;
+  cursor: pointer;
+  accent-color: var(--ink);
+}
+.lap-controls span {
+  min-width: 3.6em;
+  text-align: right;
+}
+#lakeside ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 8px 20px;
+  margin-block: 10px;
+  border-top: 1px solid var(--grid);
+  padding-top: 12px;
+}
+#lakeside li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+#lakeside li::before {
+  content: "1";
+  display: grid;
+  place-items: center;
+  width: 1.5em;
+  height: 1.5em;
+  flex: none;
+  border-radius: 50%;
+  color: var(--paper);
+  background: var(--channel-team);
+  font-weight: var(--bold);
+}
+#lakeside li + li::before {
+  content: "2";
+  background: var(--study);
+}
+#lakeside strong {
+  font-weight: var(--bold);
+  margin-left: auto;
+}
+#lakeside p {
+  color: var(--slate);
+}
+@media (forced-colors: active) {
+  #lakeside {
+    --lap-edge: CanvasText;
+    --lap-target: Highlight;
+    --ink: CanvasText;
+    --slate: CanvasText;
+    --grid: GrayText;
+    --study: Highlight;
+    --channel-team: CanvasText;
+    --paper: Canvas;
+  }
+  #lap-map,
+  #lakeside li::before {
+    forced-color-adjust: none;
+  }
+}
