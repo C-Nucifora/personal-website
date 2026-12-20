@@ -269,8 +269,9 @@ are served locally with the SIL Open Font License.
 profile update. Christian joined UQ Racing as an Electrical and Software
 Member in March 2026. His Software Lead term runs from December 2026
 through December 2027. The degree and the member track share
-`expectedGraduation`. Setting `timelineEnd` on the membership keeps the
-role current on the résumé.
+`expectedGraduation`. The membership's `timelineEnd` sets the last month
+shown on the chart. Its open `end` keeps the role current in both the
+timeline details and the résumé.
 
 The timeline opens at `snapshot`. All active tracks switch from solid fill
 to hatching at that marker, even when you select another month.

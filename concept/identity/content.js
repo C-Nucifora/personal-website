@@ -23,7 +23,7 @@
       ["Tools and libraries", "Git, GitHub Actions, Neovim, Tree-sitter, SwiftUI"],
     ],
     intro: "I study electrical engineering and computer science at the University of Queensland in Brisbane.",
-    about: "My favourite part of working on the cars is following a signal from a sensor, through the wiring, all the way to the number on the dash. I also like making my own tools. I wrote a Neovim plugin so I could flash an STM32 board without leaving my editor.",
+    about: "My favourite part of UQ Racing is integrating electronics and software, then seeing them work together on the car. I also enjoy making my own tools and developing my own projects.",
   };
 
   // Dates use [year, month]. An open role can have its own
@@ -68,7 +68,7 @@
       end: null,
       timelineEnd: expectedGraduation,
       summary:
-        "I integrated sensors on EV26 and worked on perception, vehicle control and simulation for AV26.",
+        "I wrote the MoTeC M1 code that reads tyre temperature and ride height on EV26. For AV26, I wrote software to find cones in LiDAR scans and compared steering controllers in simulation.",
     },
     {
       id: "dataannotation",
@@ -263,9 +263,8 @@
     { id: "team", label: "UQRacing", color: "#7a5cc2", kinds: ["team"], pageHref: "uq-racing.html" },
     { id: "work", label: "Employment", color: "#0e9f75", kinds: ["work"] },
   ];
-  const events = experience.map(({ timelineEnd, ...event }) => ({
+  const events = experience.map((event) => ({
     ...event,
-    ...(timelineEnd ? { end: timelineEnd, expectedEnd: true } : {}),
     group: groups.find((group) => group.kinds.includes(event.kind)).id,
     label: event.kind === "team" ? event.title : event.org,
   }));

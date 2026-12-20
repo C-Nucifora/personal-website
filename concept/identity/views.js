@@ -191,8 +191,9 @@ ${body}
       .filter((event) => event.group === group.id)
       .map((event) => {
         const s = index(event.start);
-        const milestone = event.end === undefined;
-        const e = milestone ? s : event.end ? index(event.end) : TOTAL - 1;
+        const end = event.timelineEnd ?? event.end;
+        const milestone = end === undefined;
+        const e = milestone ? s : end ? index(end) : TOTAL - 1;
         return { ...event, s, e, milestone };
       });
 
