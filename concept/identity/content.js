@@ -167,10 +167,37 @@
         ["Offline evaluator", `${gh}m1-eval`],
       ],
     },
+    {
+      id: "nfc-business-card",
+      name: "NFC business card",
+      repo: "nfc-business-card",
+      kind: "Two-layer PCB · 85 × 53 mm · Altium renders",
+      what: "I designed a business card to open this site with a tap. The artwork on the front comes from a LiDAR scan during a Trackdrive run.",
+      summary: "I designed this two-layer circuit board to open christiannucifora.com with a tap. It measures 85 × 53 mm and draws power from the phone, so it needs no battery.",
+      board: {
+        faces: [
+          {
+            image: "nfc/front.webp",
+            side: "front",
+            alt: "Front of the black card with Christian Nucifora's name and a dashed path between cones on a LiDAR scan.",
+            title: "Trackdrive in silkscreen",
+            text: "I drew a LiDAR scan from a Trackdrive run in white silkscreen over black solder mask. Each dot is a laser return. The triangles mark cones and the dashed arrow traces the car's path between them.",
+          },
+          {
+            image: "nfc/back.webp",
+            side: "back",
+            alt: "Five copper loops around the tap symbol with the NFC tag and LED in the lower left.",
+            title: "Power from the phone",
+            text: "The five-turn copper antenna connects to an NT3H2211 NFC tag. The tag can use the phone's field to light a red LED through a 470 Ω resistor. I'll write the website address to the tag as an NDEF URI record.",
+          },
+        ],
+        checks: "These are Altium renders. The design rule check reported zero violations and zero waivers. I still need to test the read range, LED brightness and how clearly the smallest dots print on a physical board.",
+      },
+    },
   ];
 
   // The homepage shows these projects in order.
-  const featured = ["lidar-cone-evaluation", "m1"];
+  const featured = ["lidar-cone-evaluation", "m1", "nfc-business-card"];
   const website = {
     name: "This website",
     kind: "HTML, CSS and JavaScript",

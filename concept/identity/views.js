@@ -449,7 +449,7 @@ ${body}
       <nav aria-label="Primary">${navigation(base || "./", resume)}</nav>
     </header>
     <main id="main">
-      ${resume ? "" : `<section class="case-title" aria-labelledby="name">
+      ${resume ? "" : `<section class="case-title${illustration ? " illustrated" : ""}" aria-labelledby="name">
         <p class="case-back"><a href="${back}">${backLabel}</a></p>
         <h1 id="name">${esc(title)}</h1>
         <p class="case-deck">${esc(description)}</p>${illustration}
@@ -480,6 +480,35 @@ ${body}
     </div>`;
   }
 
+  function boardRender(face, preview = false) {
+    return `<span class="board-render">
+      <img src="${preview ? "" : "../"}${esc(face.image)}" width="2120" height="1360"${preview ? ' loading="lazy"' : ""} alt="${esc(face.alt)}">
+    </span>`;
+  }
+
+  function boardPage(p, replays) {
+    const trackdrive = replays.find((replay) => replay.href === "lidar-trackdrive.html");
+    return {
+      illustration: `<div class="board-pair">
+        ${join(p.board.faces, (face) => `<figure>
+          <a href="../${esc(face.image)}" aria-label="View the ${esc(face.side)} of the card at full size">${boardRender(face)}</a>
+          <figcaption class="case-notes">
+            <h2>${esc(face.title)}</h2>
+            <p>${esc(face.text)}</p>
+          </figcaption>
+        </figure>`)}
+      </div>`,
+      body: `<section class="board-checks" aria-labelledby="checks-h">
+        <h2 id="checks-h">Design checks</h2>
+        <p>${esc(p.board.checks)}</p>
+        <div>
+          <a href="${repo(p)}">View Altium project on GitHub</a>
+          ${trackdrive ? `<a href="../${esc(trackdrive.href)}">View Trackdrive replay</a>` : ""}
+        </div>
+      </section>`,
+    };
+  }
+
   const site = {
     slots(CN, { recording, demo }) {
       const featured = CN.featured.map((id) => {
@@ -489,6 +518,8 @@ ${body}
       const common = shared(CN);
       const preview = (p) => {
         if (p.offThrottle) return demo;
+        if (p.board)
+          return `<a class="board-pair board-preview" href="${esc(projectNotes(p))}" aria-label="Explore the NFC business card">${join(p.board.faces, (face) => boardRender(face, true))}</a>`;
         if (p.cars)
           return `<a class="car-preview" href="${esc(p.href)}" aria-label="Explore the UQ Racing cars">${carPair(CN.racing.renders, true)}</a>`;
         return "";
@@ -506,7 +537,7 @@ ${body}
         hero: `<header class="hero">${hero(CN, recording)}</header>`,
         selected: join(
           featured,
-          (p) => `<li class="project-brief" id="${esc(p.id)}">
+          (p) => `<li class="project-brief${p.board ? " project-board" : ""}" id="${esc(p.id)}">
             <div>
               <h3><a href="${esc(p.href ?? projectNotes(p))}">${esc(p.name)}</a></h3>
               <p class="project-kind">${esc(p.kind)}</p>
@@ -607,7 +638,7 @@ ${body}
       });
     },
 
-    projectPage(CN, i, renderToolchain) {
+    projectPage(CN, i, renderToolchain, replays = []) {
       const p = CN.projects[i];
       const home = CN.featured.includes(p.id) ? `../#${p.id}` : "../#work";
       const page = {
@@ -618,6 +649,7 @@ ${body}
         backLabel: "Back to work",
       };
       if (p.offThrottle) return sitePage(CN, { ...page, ...renderToolchain(p, { esc, repo }) });
+      if (p.board) return sitePage(CN, { ...page, ...boardPage(p, replays) });
       return sitePage(CN, {
         ...page,
         body: `<section class="case-body" aria-labelledby="implementation-h">

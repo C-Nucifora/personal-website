@@ -67,8 +67,13 @@ Edit `featured` to choose the projects in Selected work. A project's optional
 the LiDAR project. Set `overview.cars` to reuse the two car renders.
 The M1 Toolchain preview shares the off-throttle example with
 `/work/m1.html`. Its second link goes directly to the repository.
-The separate `website` entry adds a short row below both projects and
-links to the portfolio source.
+The NFC business card spans the next row. Its two Altium renders in `nfc/`
+are lossless WebPs from matching 2120 × 1360 exports. The preview frames
+the 85 × 53 mm board, and the images on `/work/nfc-business-card.html`
+link to the full exports. The Trackdrive link appears only in builds
+that include the replay.
+The separate `website` entry adds a short row below the featured projects
+and links to the portfolio source.
 
 For team work, omit `repo`, `source` and `rev` to link to local notes without
 publishing an internal URL. Set `recordingsHref` to link to the LiDAR replays

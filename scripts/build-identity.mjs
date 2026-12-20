@@ -33,6 +33,7 @@ const assets = [
   ...CN.racing.renders.flatMap(({ id }) =>
     [640, 1280, 1920].map((width) => `cars/${id}-${width}.webp`),
   ),
+  ...CN.projects.flatMap((p) => p.board?.faces.map((face) => face.image) ?? []),
   "resume.css",
   "resume-licenses.txt",
   "fonts/ibm-plex-sans-regular.woff2",
@@ -382,7 +383,7 @@ const demo = flowPreview();
 files.set("index.html", render(html, site.slots(CN, { recording: scan, demo }), "site.html"));
 files.set("resume.html", site.resumePage(CN));
 CN.projects.forEach((project, index) => {
-  files.set(`work/${project.id}.html`, site.projectPage(CN, index, toolchainPage));
+  files.set(`work/${project.id}.html`, site.projectPage(CN, index, toolchainPage, replays));
 });
 
 for (const replay of replays) {
