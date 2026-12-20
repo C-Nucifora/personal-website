@@ -16,6 +16,21 @@
   }
 
   apply();
+  // A painted canvas needs a redraw when the effective colour scheme changes.
+  window.watchSiteTheme = (onChange) => {
+    const dark = matchMedia("(prefers-color-scheme: dark)");
+    let current;
+    function sync() {
+      const theme = root.dataset.theme || (dark.matches ? "dark" : "light");
+      if (theme === current) return;
+      current = theme;
+      onChange(theme);
+    }
+    new MutationObserver(sync).observe(root, { attributeFilter: ["data-theme"] });
+    dark.addEventListener("change", sync);
+    sync();
+  };
+
   document.addEventListener("DOMContentLoaded", () => {
     const picker = document.querySelector("[data-theme-select]");
     if (!picker) return;

@@ -3,11 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta
-      name="description"
-      content="Christian Nucifora studies electrical engineering and computer science at the University of Queensland and leads software at UQ Racing."
-    />
-    <title>Christian Nucifora | Electrical engineering and software</title>
+    <template data-slot="metadata"></template>
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <script src="theme.js"></script>
     <link rel="preload" href="fonts/barlow-condensed-extrabold.woff2" as="font" type="font/woff2" crossorigin />
@@ -16,6 +12,7 @@
     <link rel="stylesheet" href="channels.css" />
     <link rel="stylesheet" href="hero.css" />
     <link rel="stylesheet" href="site.css" />
+    <link rel="stylesheet" href="m1.css" />
     <script>
       document.documentElement.classList.add("js");
     </script>
@@ -26,6 +23,24 @@
     <div class="scan-story" id="top" data-slot="hero"></div>
 
     <main id="main">
+      <section class="work" id="work" tabindex="-1" aria-labelledby="work-h">
+        <div class="work-index">
+          <h2 id="work-h">Selected work</h2>
+          <ul class="project-index" data-slot="selected"></ul>
+          <div class="site-feature" id="website" data-slot="website"></div>
+          <p id="other-projects" data-slot="others"></p>
+        </div>
+      </section>
+
+      <section class="about" id="about" aria-labelledby="about-h">
+        <h2 id="about-h">About me</h2>
+        <div class="about-body">
+          <img class="about-portrait" src="christian.jpg" width="320" height="320" loading="lazy" alt="Christian Nucifora in his UQ Racing team shirt" />
+          <p class="about-lead" data-slot="intro"></p>
+          <p data-slot="about"></p>
+        </div>
+      </section>
+
       <section
         class="log"
         id="log"
@@ -34,25 +49,10 @@
         data-slot="log"
       ></section>
 
-      <section class="work" id="work" aria-labelledby="work-h">
-        <div class="work-index">
-          <h2 id="work-h">Selected work</h2>
-          <ul class="project-index" data-slot="selected"></ul>
-          <p id="other-projects" data-slot="others"></p>
-        </div>
+      <section class="contact" id="contact" aria-labelledby="contact-h">
+        <h2 id="contact-h">Contact me</h2>
+        <address data-slot="contact"></address>
       </section>
-
-      <div class="closing">
-        <section class="about" id="about" aria-labelledby="about-h">
-          <h2 id="about-h">About</h2>
-          <div class="about-text" data-slot="intro"></div>
-        </section>
-
-        <section class="contact" id="contact" aria-labelledby="contact-h">
-          <h2 id="contact-h">Contact me</h2>
-          <address data-slot="contact"></address>
-        </section>
-      </div>
     </main>
 
     <footer class="foot">

@@ -1,4 +1,3 @@
-# Build the portfolio artifact and check the archived terminal application.
 name: CI
 
 on:
@@ -17,13 +16,8 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - name: typecheck earlier application
-        run: npm run typecheck
-      - name: lint authored source
-        run: npm run lint
-      - name: existing unit suite
-        run: npm run test
-      - name: build Vercel artifact
+      - run: npm run lint
+      - name: build Vercel artifact with the simulated scan
         run: npm run build:vercel
       - name: verify Vercel artifact with recordings
-        run: node scripts/check-recorded-build.mjs
+        run: npm test

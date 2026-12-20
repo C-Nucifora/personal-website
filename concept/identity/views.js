@@ -73,7 +73,8 @@
   const sourceLinks = (p) =>
     `<a href="${esc(p.source)}">README at ${esc(p.rev)}</a><a href="${repo(p)}">Repository</a>`;
   const shared = (CN) => ({
-    intro: join(CN.person.intro, (p) => `<p>${esc(p)}</p>`),
+    intro: esc(CN.person.intro),
+    about: esc(CN.person.about),
     contact: `<p>${esc(CN.person.location)}</p>
           <a class="email" href="mailto:${esc(CN.person.email)}">${esc(CN.person.email)}</a>
           <ul class="elsewhere">
@@ -83,15 +84,36 @@
           </ul>`,
   });
 
-  function doc({ title, description, css, body, head = "", base = "" }) {
+  function pageMetadata(href, title, description) {
+    const origin = "https://christiannucifora.com";
+    const image = `${origin}/share.png`;
+    const alt = "The name Christian Nucifora in white beside a mint waveform and a yellow dot.";
+    return `<title>${esc(title)}</title>
+    <meta name="description" content="${esc(description)}" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="${origin}/${esc(href)}" />
+    <meta property="og:title" content="${esc(title)}" />
+    <meta property="og:description" content="${esc(description)}" />
+    <meta property="og:image" content="${image}" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="2400" />
+    <meta property="og:image:height" content="1254" />
+    <meta property="og:image:alt" content="${alt}" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="${esc(title)}" />
+    <meta name="twitter:description" content="${esc(description)}" />
+    <meta name="twitter:image" content="${image}" />
+    <meta name="twitter:image:alt" content="${alt}" />`;
+  }
+
+  function doc({ metadata, css, body, head = "", base = "" }) {
     return `<!doctype html>
 <html lang="en-AU">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="${esc(description)}" />
+    ${metadata}
     <link rel="icon" href="${base}favicon.svg" type="image/svg+xml" />
-    <title>${esc(title)}</title>
 ${head ? `    ${head}\n` : ""}${[css].flat().map((href) => `    <link rel="stylesheet" href="${href}" />`).join("\n")}
   </head>
   <body>
@@ -133,28 +155,46 @@ ${body}
     return ` data-cone-overlay="${recording.classifiedCones ? "classified" : ""}"`;
   }
 
+  function scanPoster(recording, hero = false) {
+    if (!recording?.poster) return "";
+    const classes = [
+      "scan-poster",
+      recording.lightPoster && "scan-light",
+      hero && recording.portraitPoster && "scan-portrait",
+      hero && recording.lightPortraitPoster && "scan-portrait-light",
+    ].filter(Boolean).join(" ");
+    const label = hero ? 'aria-hidden="true"' : 'role="img" aria-label="LiDAR returns and the planned path through the scene"';
+    return `<div class="${classes}" ${label}></div>`;
+  }
+
+  function playButton(noun, sizeMB) {
+    return `<button class="pause" type="button" hidden>
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+        <circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" stroke-width="1.5"/>
+        <path class="play-icon" d="M9.5 7.5v9l7-4.5z"/>
+        <path class="pause-icon" d="M8.5 8h2.5v8H8.5zm4.5 0h2.5v8H13z"/>
+      </svg>
+      <span class="scan-action">Play</span><span class="visually-hidden"> ${noun}</span>
+      ${sizeMB ? `<span class="scan-size">${sizeMB} MB</span>` : ""}
+    </button>`;
+  }
+
   function hero(CN, recording) {
     const name = esc(CN.person.name);
     const skipLabel = recording ? "Skip LiDAR replay" : "Skip LiDAR scan";
-    const skipArrow = `<svg aria-hidden="true" width="0.75em" height="0.875em" viewBox="0 0 12 14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    const skipArrow = `<svg aria-hidden="true" width="0.75em" height="0.875em" viewBox="0 0 12 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
       <path d="M6 2v10M2 8l4 4 4-4"/>
     </svg>`;
-    const intro = `<div class="hero-text"><h1>${name}</h1><p class="lede">${headline(CN.person)}</p></div>`;
-    const content = recording
-      ? `<div class="scan-controls">
-          <div>
-            <p class="scan-status" role="status"></p>
-            <p class="scan-scroll-hint" hidden>Scroll to replay</p>
-          </div>
-          <button class="pause" type="button" hidden>Play recording (${recording.sizeMB} MB)</button>
-        </div>${intro}`
-      : `${intro}<div class="hero-foot"><p class="caption">${esc(CN.scan.simulated)}</p><button class="pause" type="button" aria-pressed="false" hidden>Pause scan</button></div>`;
-    const posterClasses = [
-      "scan",
-      recording?.poster && "scan-recorded",
-      recording?.portraitPoster && "scan-recorded-portrait",
-    ].filter(Boolean).join(" ");
-    return `<canvas class="${posterClasses}"${coneOverlay(recording)} aria-hidden="true"></canvas><nav class="bar" aria-label="Primary"><a class="skip-replay" href="#log">${skipLabel}${skipArrow}</a>${navigation()}</nav>${content}`;
+    const content = `<div class="scan-controls">
+        ${recording ? '<p class="scan-status" role="status"></p>' : ""}
+        ${playButton(recording ? "recording" : "scan", recording?.sizeMB)}
+      </div>
+      <div class="hero-text">
+        <h1>${name}</h1>
+        <p class="lede">${headline(CN.person)}</p>
+        ${recording ? "" : `<p class="caption">${esc(CN.scan.simulated)}</p>`}
+      </div>`;
+    return `${scanPoster(recording, true)}<canvas class="scan"${coneOverlay(recording)} aria-hidden="true"></canvas><nav class="bar" aria-label="Primary"><a class="skip-replay" href="#work">${skipLabel}${skipArrow}</a>${navigation()}</nav>${content}`;
   }
 
   // Channels -----------------------------------------------------------------
@@ -172,8 +212,9 @@ ${body}
       .filter((event) => event.group === group.id)
       .map((event) => {
         const s = index(event.start);
-        const milestone = event.end === undefined;
-        const e = milestone ? s : event.end ? index(event.end) : TOTAL - 1;
+        const end = event.timelineEnd ?? event.end;
+        const milestone = end === undefined;
+        const e = milestone ? s : end ? index(end) : TOTAL - 1;
         return { ...event, s, e, milestone };
       });
 
@@ -270,13 +311,18 @@ ${body}
     let out = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-labelledby="chart-title"><title id="chart-title">Timeline, ${period}. Groups: ${esc(labels)}. Selected events are listed below.</title><defs><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="var(--grid)" stroke-width="2"/></pattern></defs>`;
     const monthly = size <= 24;
     const step = monthly ? (size > 12 ? 3 : size > 6 && narrow ? 2 : 1) : 12;
+    // Keep the grid on calendar boundaries even when only some labels fit.
+    const labelWidth = monthly ? 26 : narrow ? 18 : 32;
+    let nextLabel = 0;
     for (let m = Math.ceil(start / step) * step; m < end; m += step) {
       const gx = x(m);
       out += `<line class="gridline" x1="${gx}" x2="${gx}" y1="${top - 6}" y2="${H - 2}"/>`;
-      if (!monthly && size === TOTAL && narrow && m % 36 !== 0) continue;
+      const labelX = Math.min(gx, W - labelWidth / 2 - 1);
+      if (labelX < nextLabel) continue;
+      nextLabel = labelX + labelWidth + 6;
       const year = FIRST_YEAR + Math.floor(m / 12);
       const tick = monthly ? SHORT[m % 12] : narrow ? `'${String(year).slice(2)}` : year;
-      out += `<text class="tick" x="${gx + 3}" y="${top - 10}">${tick}</text>`;
+      out += `<text class="tick" text-anchor="middle" x="${labelX}" y="${top - 10}">${tick}</text>`;
     }
     for (const group of g.groups) {
       out += `<line class="gridline" x1="0" x2="${W}" y1="${group.top + group.height}" y2="${group.top + group.height}"/>`;
@@ -301,7 +347,7 @@ ${body}
       <strong>${esc(event.title)}</strong>
       <span class="readout-date">${esc(when)}</span>
       ${details.length ? `<span class="readout-detail">${details.join(" · ")}</span>` : ""}
-      <p>${esc(event.summary)}</p>
+      ${event.summary ? `<p>${esc(event.summary)}</p>` : ""}
     </li>`;
   }
 
@@ -328,14 +374,20 @@ ${body}
   function log(CN) {
     const all = readout(CN, null);
     return `<div class="log-head">
-      <h2 id="log-h">Timeline, ${FIRST_YEAR} to ${LAST_YEAR}</h2>
-      <p class="log-note">Updated ${monthName(SNAP)}. <a href="${esc(CN.person.linkedin)}">See more on LinkedIn</a>.</p>
+      <h2 id="log-h">Timeline <span id="timeline-years">${FIRST_YEAR} to ${LAST_YEAR}</span></h2>
+      <p class="log-note"><span>Updated ${monthName(SNAP)}.</span> <span><a href="${esc(CN.person.linkedin)}">See more on LinkedIn</a>.</span></p>
+      <button type="button" id="timeline-toggle" aria-expanded="false" aria-controls="timeline-controls timeline-navigator" hidden>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <path d="M1 4.5h3m4 0h7M1 11.5h7m4 0h3"/><circle cx="6" cy="4.5" r="2"/><circle cx="10" cy="11.5" r="2"/>
+        </svg>
+        Options
+      </button>
     </div>
-    <div class="timeline-controls" data-timeline-controls role="group" aria-label="Timeline view" hidden>
+    <div class="timeline-controls" id="timeline-controls" role="group" aria-label="Timeline view" hidden>
       <label class="timeline-zoom">Zoom
         <input id="timeline-zoom" type="range" min="0" max="${TOTAL - 3}" value="0" />
       </label>
-      <button type="button" id="timeline-fit">Fit</button>
+      <button type="button" id="timeline-fit">All years</button>
       <div class="timeline-filters">
         <label class="timeline-compact"><input id="timeline-compact" type="checkbox" /> Compact</label>
         <details class="timeline-layers">
@@ -361,7 +413,7 @@ ${body}
     </div>
     <div class="chart" data-slot="chart">${chart(geometry(CN, 1200))}</div>
     <div class="scrub" hidden><label for="cursor" class="visually-hidden">Timeline month</label><input id="cursor" type="range" min="0" step="1" /></div>
-    <div class="timeline-navigator" hidden>
+    <div class="timeline-navigator" id="timeline-navigator" hidden>
       <div class="timeline-overview-heading">
         <label for="timeline-pan">Timeline overview</label>
         <span id="timeline-period"></span>
@@ -389,9 +441,9 @@ ${body}
   // Portfolio -----------------------------------------------------------------
 
   const siteNav = [
-    ["log", "Timeline"],
     ["work", "Work"],
     ["about", "About"],
+    ["log", "Timeline"],
     ["contact", "Contact"],
   ];
   function navigation(base = "", resume = false) {
@@ -400,11 +452,10 @@ ${body}
     )}<li><a href="${base}resume.html"${resume ? ' aria-current="page"' : ""}>Résumé</a></li>${themePicker()}</ul>`;
   }
 
-  function sitePage(CN, { title, description, back, backLabel, body, base = "", script = "", resume = false, illustration = "", styles = [] }) {
+  function sitePage(CN, { href, title, description, back, backLabel, body, base = "", script = "", resume = false, illustration = "", styles = [] }) {
     return doc({
       base,
-      title: `${title}, ${CN.person.name}`,
-      description,
+      metadata: pageMetadata(href, `${title}, ${CN.person.name}`, description),
       css: [`${base}channels.css`, `${base}site.css`, ...(resume ? ["resume.css"] : []), ...styles],
       head: [
         `<script src="${base}theme.js"></script>`,
@@ -418,7 +469,7 @@ ${body}
       <nav aria-label="Primary">${navigation(base || "./", resume)}</nav>
     </header>
     <main id="main">
-      ${resume ? "" : `<section class="case-title" aria-labelledby="name">
+      ${resume ? "" : `<section class="case-title${illustration ? " illustrated" : ""}" aria-labelledby="name">
         <p class="case-back"><a href="${back}">${backLabel}</a></p>
         <h1 id="name">${esc(title)}</h1>
         <p class="case-deck">${esc(description)}</p>${illustration}
@@ -430,52 +481,113 @@ ${body}
     });
   }
 
-  function toolchainPage(CN, page, p, demo) {
-    const code = (script) => esc(script).replace("Filter Alpha", "<mark>Filter Alpha</mark>");
-    return sitePage(CN, {
-      ...page,
-      styles: ["../m1.css"],
-      illustration: `
-        <section class="m1-demo" aria-labelledby="filter-h">
-          <div class="m1-question">
-            <h2 id="filter-h">${esc(p.filter.title)}</h2>
-            <p>${esc(p.filter.intro)}</p>
-          </div>
-          ${demo}
-        </section>`,
-      body: `<section class="case-body m1-story" aria-labelledby="script-h">
-        <div class="case-notes">
-          <h2 id="script-h">Inside the script</h2>
-          <p>Every 20 milliseconds, the script reads the sensor. At the medium setting, <code>Filter Alpha</code> is 0.2, so each update closes 20% of the gap between the filtered value and the new reading.</p>
-          <figure class="m1-source">
-            <figcaption>
-              <a href="${esc(p.filter.source)}">Sensors.Filter.m1scr</a>
-              <label><input type="checkbox" checked aria-controls="m1-code"> Formatted</label>
-            </figcaption>
-            <pre class="code" id="m1-code"><code class="m1-before">${code(p.filter.before)}</code><code class="m1-after">${code(p.filter.script)}</code></pre>
-          </figure>
-          <p>The space in <code>Filter Alpha</code> is part of the parameter name. The spaces around <code>*</code> are optional. Our formatter uses a Tree-sitter grammar to tell the difference.</p>
-          <p>Our Rust language server uses the same grammar for code completion and error messages. We keep formatting and lint rules in <code>m1-tools.toml</code> so the editor and the pull request checks agree.</p>
-          <h2>Checking the timing</h2>
-          <p>In our one-second test, the filter should run 50 times. The old check calculated that number from the schedule. It could report 50 even if the evaluator skipped a call.</p>
-          <p>I changed the check to compare the execution log with the schedule. Now if the filter misses its update at 400 ms, the test fails even when the final reading is correct.</p>
-        </div>
-        <aside class="m1-links" aria-label="Toolchain links">
-          <a href="${repo(p)}">M1 Toolchain on GitHub</a>
-          ${join(p.links, ([label, href]) => `<a href="${esc(href)}">${esc(label)}</a>`)}
-          <p>This community project is independent of MoTeC.</p>
-        </aside>
-      </section>`,
-    });
+  const carId = (car) => esc(car.model.toLowerCase());
+
+  function carDetails(details) {
+    return `<div class="car-details">
+      ${join(details, (item) => `<figure>
+        <a href="${esc(item.image)}">
+          <span class="visually-hidden">Open full image. </span>
+          <img src="${esc(item.image)}" width="${item.width}" height="${item.height}"
+            loading="lazy" alt="${esc(item.alt)}">
+        </a>
+        <figcaption>${esc(item.caption)}</figcaption>
+      </figure>`)}
+    </div>`;
+  }
+
+  function carTopic(topic, map, replays) {
+    if (topic.layout === "overview")
+      return `<header class="car-overview">${notes(topic)}${carDetails(topic.details)}</header>`;
+    const copy = `<div class="case-notes${topic.wide ? " car-wide" : ""}">
+              <h3>${esc(topic.title)}</h3>
+              ${topic.wide ? `<div>${notes(topic)}</div>` : notes(topic)}
+            </div>`;
+    if (!topic.layout) return copy +
+      (topic.comparison ? lapComparison(map) : "") +
+      (topic.recordings && replays.length ? replayCarousel(replays) : "");
+    return `<section class="car-${esc(topic.layout)}">
+      ${copy}${topic.details ? carDetails(topic.details) : ""}
+    </section>`;
+  }
+
+  function lapComparison(map) {
+    return `<figure id="lakeside" aria-label="Lakeside map comparison">
+      ${map}
+      <div class="lap-controls" hidden>
+        <button type="button" aria-controls="lap-map">Play lap</button>
+        <input type="range" min="0" max="82.3" step="0.1" value="0" aria-label="Distance along the course">
+        <span aria-hidden="true">0.0 m</span>
+      </div>
+      <figcaption>
+        <ol>
+          <li>Simulation <strong>37–43 m ahead</strong></li>
+          <li>Car replay <strong>11–13 m ahead</strong></li>
+        </ol>
+        <p>The simulator mapped the three highlighted cones from a standstill. In the car replay, they appeared mid-turn. Distances follow the track. The marker moves at constant speed in this reconstruction.</p>
+      </figcaption>
+    </figure>`;
+  }
+
+  function carPair(cars, preview = false) {
+    const sizes = preview
+      ? "(max-width: 760px) 46vw, (max-width: 1280px) 22vw, 278px"
+      : "(max-width: 640px) min(92vw, 560px), (max-width: 1280px) 45vw, 576px";
+    return `<div class="car-pair">
+      ${join(cars, (car) => `<figure class="car-render">
+        <img src="cars/${esc(car.id)}-640.webp"
+          srcset="cars/${esc(car.id)}-640.webp 640w, cars/${esc(car.id)}-1280.webp 1280w, cars/${esc(car.id)}-1920.webp 1920w"
+          sizes="${sizes}" width="1920" height="1280" ${preview ? 'loading="lazy"' : 'fetchpriority="high"'} alt="${esc(car.alt)}">
+        <figcaption>
+          <strong>${preview ? esc(car.model) : `<a href="#${carId(car)}">${esc(car.model)}</a>`}</strong>
+          <span>${esc(car.caption)}</span>
+        </figcaption>
+      </figure>`)}
+    </div>`;
+  }
+
+  function boardRender(face, preview = false) {
+    return `<span class="board-render">
+      <img src="${preview ? "" : "../"}${esc(face.image)}" width="2120" height="1360"${preview ? ' loading="lazy"' : ""} alt="${esc(face.alt)}">
+    </span>`;
+  }
+
+  function boardPage(p, replays) {
+    const trackdrive = replays.find((replay) => replay.href === "lidar-trackdrive.html");
+    const [front, back] = p.board.faces;
+    const figure = (face, link) => `<figure>
+        <a href="../${esc(face.image)}">
+          <span class="visually-hidden">View full-size render. </span>${boardRender(face)}
+        </a>
+        <figcaption class="case-notes">
+          <h2>${esc(face.title)}</h2>
+          <p>${esc(face.text)}</p>
+          ${link}
+        </figcaption>
+      </figure>`;
+    return {
+      illustration: `<p class="board-status">${esc(p.board.status)}</p>
+      <div class="board-pair">
+        ${figure(front, trackdrive ? `<a href="../${esc(trackdrive.href)}">View Trackdrive replay</a>` : "")}
+        ${figure(back, `<a href="${esc(repo(p))}">View Altium project on GitHub</a>`)}
+      </div>`,
+      body: "",
+    };
   }
 
   const site = {
-    slots(CN, { recording }) {
-      const featured = CN.featured.map((id) => {
-        const project = CN.projects.find((p) => p.id === id);
-        return project.overview ? { id, ...project.overview } : project;
-      });
+    slots(CN, { recording, demo }) {
+      const portfolio = [CN.racing, ...CN.projects];
+      const featured = CN.featured.map((id) => portfolio.find((p) => p.id === id));
       const common = shared(CN);
+      const preview = (p) => {
+        if (p.offThrottle) return demo;
+        if (p.board)
+          return `<a class="board-pair board-preview" href="${esc(projectNotes(p))}" aria-label="Explore the NFC business card">${join(p.board.faces, (face) => boardRender(face, true))}</a>`;
+        if (p.renders)
+          return `<a class="car-preview" href="${esc(p.href)}" aria-label="Explore the UQ Racing cars">${carPair(p.renders, true)}</a>`;
+        return "";
+      };
       const projectDetails = (p) => {
         if (p.repo)
           return `<a class="project-notes" href="${repo(p)}">View<span class="visually-hidden"> ${esc(p.name)}</span> on GitHub</a>`;
@@ -485,40 +597,54 @@ ${body}
       };
       return {
         ...common,
-        intro: common.intro + '<p><a href="uq-racing.html">My work with UQ Racing</a></p>',
+        metadata: pageMetadata(
+          "",
+          `${CN.person.name} | Electrical engineering and software`,
+          `${CN.person.name} studies electrical engineering and computer science at the University of Queensland and leads software at UQ Racing.`,
+        ),
         log: log(CN),
         hero: `<header class="hero">${hero(CN, recording)}</header>`,
         selected: join(
           featured,
-          (p) => `<li class="project-brief" id="${esc(p.id)}">
+          (p) => `<li class="project-brief${p.board ? " project-board" : ""}" id="${esc(p.id)}">
             <div>
               <h3><a href="${esc(p.href ?? projectNotes(p))}">${esc(p.name)}</a></h3>
               <p class="project-kind">${esc(p.kind)}</p>
             </div>
-            <div>
-              <p>${esc(p.what)}</p>
-              ${projectDetails(p)}
-            </div>
+            <p class="project-summary">${esc(p.what)}</p>
+            ${preview(p)}
+            ${projectDetails(p)}
           </li>`,
         ),
+        website: `<div class="site-name">
+            <img src="favicon.svg" width="44" height="44" alt="">
+            <div>
+              <h3>${esc(CN.website.name)}</h3>
+              <p class="project-kind">${esc(CN.website.kind)}</p>
+            </div>
+          </div>
+          <p>${esc(CN.website.what)}</p>
+          <a href="${repo(CN.website)}"><span>View source<span class="visually-hidden"> for this website</span> <span aria-hidden="true">↗</span></span></a>`,
         others: `<a href="${esc(CN.person.github)}?tab=repositories">More projects on GitHub <span aria-hidden="true">↗</span></a>`,
         signature: esc(CN.person.name),
       };
     },
 
     resumePage(CN) {
-      const { person, experience, projects } = CN;
+      const { person, experience, projects, racing } = CN;
       const find = (id) => experience.find((role) => role.id === id);
       const degree = find("uq");
       const electrical = find("uqr");
       const lead = find("uqr-software");
-      const selected = person.resumeProjects.map((id) => projects.find((p) => p.id === id));
+      const portfolio = [...projects, CN.website];
+      const selected = person.resumeProjects.map((id) => portfolio.find((p) => p.id === id));
       const profile = (url) => `<a href="${esc(url)}">${esc(url.replace(/^https:\/\/(www\.)?/, "").replace(/\/$/, ""))}</a>`;
       const bullets = (items) => `<ul>${join(items, (item) => `<li>${esc(item)}</li>`)}</ul>`;
       const roleLine = (role) => `<div class="resume-row">
-          <h4>${esc(role.title)}</h4> <span>${period(role)}</span>
+          <h4>${esc(role.title)}${role.resumeScope ? `, ${esc(role.resumeScope)}` : ""}</h4> <span>${period(role)}</span>
         </div>`;
       return sitePage(CN, {
+        href: "resume.html",
         title: "Résumé",
         description: person.headline.join(" "),
         resume: true,
@@ -551,16 +677,18 @@ ${body}
         <section>
           <h2>Engineering experience</h2>
           <div class="resume-entry">
-            <h3>${esc(lead.org)} <span>Formula SAE</span></h3>
+            <h3><a href="${esc(racing.href)}">${esc(lead.org)}</a> <span>${esc(racing.kind)}</span></h3>
             ${roleLine(lead)}
             ${roleLine(electrical)}
-            ${bullets(CN.racing.resume)}
+            ${bullets(electrical.resume)}
+            ${join(racing.renders, (car) => `<h5><a href="${esc(racing.href)}#${carId(car)}">${esc(car.model)} · ${esc(car.resume.title)}</a></h5>
+            ${bullets(car.resume.bullets)}`)}
           </div>
         </section>
         <section>
           <h2>Selected projects</h2>
           ${join(selected, (p) => `<div class="resume-entry">
-            <h3><a href="${esc(projectHref(p))}">${esc(p.name)}</a> <span>${esc(p.resume.stack)}</span></h3>
+            <h3><a href="${esc(projectHref(p))}">${esc(p.resume.name ?? p.name)}</a> <span>${esc(p.resume.stack)}</span></h3>
             ${bullets(p.resume.bullets)}
           </div>`)}
         </section>
@@ -568,11 +696,10 @@ ${body}
           <h2>Employment</h2>
           ${join([find("dataannotation"), find("st-leos")], (role) => `<div class="resume-entry">
             <div class="resume-row">
-              <h3>${esc(role.title)}</h3>
+              <h3>${esc(role.title)} <span>${esc(role.org)}${role.engagement ? `, ${esc(role.engagement)}` : ""}</span></h3>
               <span>${period(role)}</span>
             </div>
-            <p class="resume-subtitle">${esc(role.org)}${role.engagement ? `, ${esc(role.engagement)}` : ""}</p>
-            ${role.resume ? bullets([role.resume]) : ""}
+            ${role.resume ? bullets(role.resume) : ""}
           </div>`)}
         </section>
         <section>
@@ -583,17 +710,19 @@ ${body}
       });
     },
 
-    projectPage(CN, i, demo) {
+    projectPage(CN, i, renderToolchain, replays = []) {
       const p = CN.projects[i];
       const home = CN.featured.includes(p.id) ? `../#${p.id}` : "../#work";
       const page = {
+        href: projectNotes(p),
         title: p.name,
         description: p.summary,
         base: "../",
         back: home,
         backLabel: "Back to work",
       };
-      if (p.filter) return toolchainPage(CN, page, p, demo);
+      if (p.offThrottle) return sitePage(CN, { ...page, ...renderToolchain(p, { esc, repo }) });
+      if (p.board) return sitePage(CN, { ...page, ...boardPage(p, replays) });
       return sitePage(CN, {
         ...page,
         body: `<section class="case-body" aria-labelledby="implementation-h">
@@ -617,40 +746,35 @@ ${body}
       });
     },
 
-    teamPage(CN, replays) {
+    teamPage(CN, replays, map) {
       const team = CN.racing;
       return sitePage(CN, {
-        title: "UQ Racing",
+        href: team.href,
+        title: team.name,
         description: team.summary,
-        back: "./#log",
-        backLabel: "Back to timeline",
-        script: replays.length ? '<script type="module" src="recording.mjs"></script>' : "",
-        illustration: `
-        <div class="car-pair">
-          ${join(team.renders, (car) => `<figure class="car-render">
-            <img src="cars/${esc(car.id)}-1280.webp"
-              srcset="cars/${esc(car.id)}-640.webp 640w, cars/${esc(car.id)}-1280.webp 1280w, cars/${esc(car.id)}-1920.webp 1920w"
-              sizes="(max-width: 640px) min(92vw, 560px), (max-width: 1280px) 45vw, 576px"
-              width="1920" height="1280" fetchpriority="high" alt="${esc(car.alt)}">
-            <figcaption><strong>${esc(car.model)}</strong> <span>${esc(car.caption)}</span></figcaption>
-          </figure>`)}
-        </div>`,
-        body: `<section class="cars" aria-label="Formula SAE cars">
-        <div class="car-story">
-          <div class="case-notes">
-            ${join(team.body, (paragraph) => `<p>${esc(paragraph)}</p>`)}
-          </div>
-          <p class="car-links">
-            <a href="${esc(team.cars)}">Explore UQ Racing's cars</a>
-            ${replays.length ? '<a href="#recordings">View LiDAR recordings</a>' : ""}
-          </p>
+        back: `./#${team.id}`,
+        backLabel: "Back to work",
+        styles: ["lakeside.css"],
+        script: '<script src="lakeside.js"></script>' +
+          (replays.length ? '<script type="module" src="recording.mjs"></script>' : ""),
+        illustration: carPair(team.renders),
+        body: `<div class="car-links">
+          <a href="${esc(team.cars)}">Explore UQ Racing's cars</a>
+          ${replays.length ? '<a href="#recordings">View LiDAR recordings</a>' : ""}
         </div>
-      </section>${replays.length ? replayCarousel(replays) : ""}`,
+        ${join(team.renders, (car) => `<section class="car-story" id="${carId(car)}" aria-labelledby="${carId(car)}-h">
+          <h2 id="${carId(car)}-h">${esc(car.model)}</h2>
+          <div class="car-topics">
+            ${join(car.topics, (topic) => carTopic(topic, map, replays))}
+            ${car.details ? carDetails(car.details) : ""}
+          </div>
+        </section>`)}`,
       });
     },
 
     replayPage(CN, recording, replays) {
       return sitePage(CN, {
+        href: recording.href,
         title: `${recording.title} LiDAR replay`,
         description: recording.description,
         back: "uq-racing.html#recordings",
@@ -663,11 +787,11 @@ ${body}
       <section class="case-body" aria-labelledby="scene-h">
         <div class="case-notes">
           <h2 id="scene-h">What you’re seeing</h2>
-          <p>Mint points show LiDAR returns.${recording.cones ? " Triangles show recorded cone positions and colours." : ""}</p>
-          ${recording.paths ? '<p>Where recorded poses are available, the solid line shows the path visualisation and the dashed line shows the planned path. Alignment is approximate.</p>' : ""}
+          <p>Each point is a LiDAR return.${recording.cones ? " The triangles mark cones." : ""}</p>
+          ${recording.pathStyles.length ? `<p>${pathGuide(recording)} The alignment is approximate.</p>` : ""}
         </div>
         <aside class="case-facts" aria-label="Recording details">
-          <dl><dt>Recorded</dt><dd><time datetime="${recording.recorded}">${recording.recorded}</time></dd>
+          <dl><dt>Recorded</dt><dd>${recordingDate(recording)}</dd>
           <dt>Duration</dt><dd>${replayLength(recording.duration)}</dd>
           <dt>Frames</dt><dd>${recording.frameCount.toLocaleString("en-AU")}</dd></dl>
         </aside>
@@ -676,22 +800,40 @@ ${body}
     },
   };
 
+  function recordingDate({ recorded }) {
+    const [year, month, day] = recorded.split("-").map(Number);
+    return `<time datetime="${recorded}">${day} ${date([year, month])}</time>`;
+  }
+
+  function pathGuide({ pathStyles }) {
+    if (pathStyles.includes("solid") && pathStyles.includes("dashed"))
+      return "The solid line shows the path visualisation. The dashed line shows the planned path.";
+    if (pathStyles.includes("dashed")) return "Follow the dashed line to see where the car planned to go.";
+    if (pathStyles.includes("solid")) return "Follow the solid line to see the route through the turn.";
+    return "";
+  }
+
   function replayPlayer(recording, inline = false) {
     const poster = recording.poster && !inline;
     return `<section class="replay" aria-label="LiDAR playback">
         <div class="replay-stage"${poster ? "" : " hidden"}>
-          ${poster ? '<img src="recording-poster.webp" alt="LiDAR returns and the planned path through the scene" />' : ""}
+          ${poster ? scanPoster(recording) : ""}
           <canvas class="scan replay-canvas" data-recording="${esc(recording.assetPath)}" data-point-count="${recording.stillPointCount}"${coneOverlay(recording)} aria-hidden="true"></canvas>
         </div>
         <div class="scan-controls replay-controls">
           <p class="scan-status" role="status"></p>
-          <button class="pause" type="button" hidden>Play recording</button>
-          <button type="button" data-replay-fullscreen hidden>Fullscreen</button>
+          ${playButton("recording")}
           <label class="replay-seek" hidden>
             <span class="visually-hidden">Recording position</span>
             <input type="range" data-replay-seek min="0" max="0" step="1" value="0" />
             <span data-replay-time aria-hidden="true"></span>
           </label>
+          <button type="button" data-replay-fullscreen aria-label="Fullscreen" title="Fullscreen" hidden>
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 7V3h4m6 0h4v4m0 6v4h-4m-6 0H3v-4"/>
+              <path d="M7 3v4H3m14 0h-4V3m0 14v-4h4M3 13h4v4"/>
+            </svg>
+          </button>
         </div>
         <noscript><p>Enable JavaScript to play the LiDAR recording.</p></noscript>
       </section>`;
@@ -701,27 +843,36 @@ ${body}
     const fullSkidpad = allReplays.find(({ href }) => href === "lidar-skidpad-full.html");
     const filtered = allReplays.filter((replay) => replay !== fullSkidpad);
     const replays = filtered.length ? filtered : allReplays;
+    const arrow = `<svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M2 9h14m-6-6 6 6-6 6"/>
+    </svg>`;
     return `<section class="replay-carousel" id="recordings" data-replay-carousel aria-labelledby="recordings-h" aria-roledescription="carousel">
       <div class="replay-carousel-bar">
-        <h2 id="recordings-h">LiDAR recordings</h2>
-        ${replays.length > 1 ? `<div class="replay-arrows" hidden data-replay-arrows>
-          <button type="button" data-replay-step="-1" aria-label="Previous recording">←</button>
-          <button type="button" data-replay-step="1" aria-label="Next recording">→</button>
-        </div>` : ""}
-      </div>
-      <div class="replay-cards" aria-live="polite" aria-atomic="true">
-        ${join(replays, (replay, index) => `<div class="replay-card" data-replay-card data-recording="${esc(replay.assetPath)}" data-point-count="${replay.stillPointCount}"${coneOverlay(replay)}${index ? " hidden" : ""}>
-          <h3>${esc(replay.title)}</h3>
-          <p><time datetime="${replay.recorded}">${replay.recorded}</time> · ${replayLength(replay.duration)}</p>
-          <p>${esc(replay.description)}</p>
-          <p><a href="${esc(replay.href)}">Open replay</a>${replay.href === "lidar-skidpad.html" && fullSkidpad ? ` · <a href="${esc(fullSkidpad.href)}">Full four-lap run</a>` : ""}</p>
-        </div>`)}
+        <h3 id="recordings-h">LiDAR recordings</h3>
+        ${replays.length > 1 ? `
+          <div class="replay-tabs" aria-label="Choose a recording" role="group" hidden data-replay-tabs>
+            ${join(replays, (replay, index) => `<button type="button" data-replay-index="${index}" aria-pressed="${index === 0}">${esc(replay.title)}</button>`)}
+          </div>
+          <div class="replay-arrows" hidden data-replay-arrows>
+            <button type="button" data-replay-step="-1" aria-label="Previous recording">${arrow}</button>
+            <button type="button" data-replay-step="1" aria-label="Next recording">${arrow}</button>
+          </div>` : ""}
       </div>
       ${replayPlayer(replays[0], true)}
-      ${replays.length > 1 ? `<div class="replay-tabs" aria-label="Choose a recording" role="group" hidden data-replay-tabs>
-        ${join(replays, (replay, index) => `<button type="button" data-replay-index="${index}" aria-pressed="${index === 0}">${esc(replay.title)}</button>`)}
-      </div>` : ""}
-      <noscript><ul>${join(allReplays, (replay) => `<li><a href="${esc(replay.href)}">${esc(replay.title)}</a></li>`)}</ul></noscript>
+      <div class="replay-cards" aria-live="polite" aria-atomic="true">
+        ${join(replays, (replay, index) => `<div class="replay-card" data-replay-card data-recording="${esc(replay.assetPath)}" data-point-count="${replay.stillPointCount}"${coneOverlay(replay)}${index ? " hidden" : ""}>
+          <div>
+            <h4 data-replay-title>${esc(replay.title)}</h4>
+            <span>${recordingDate(replay)} · ${replayLength(replay.duration)}</span>
+            <p>${esc(replay.description)} ${pathGuide(replay)}</p>
+          </div>
+          <div class="replay-links">
+            <a href="${esc(replay.href)}">Open replay</a>
+            ${replay.href === "lidar-skidpad.html" && fullSkidpad ? `<a href="${esc(fullSkidpad.href)}">Full four-lap run</a>` : ""}
+          </div>
+        </div>`)}
+      </div>
+      <noscript><ul class="replay-links">${join(allReplays, (replay) => `<li><a href="${esc(replay.href)}">${esc(replay.title)}</a></li>`)}</ul></noscript>
     </section>`;
   }
 
