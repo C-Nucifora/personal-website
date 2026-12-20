@@ -7,7 +7,6 @@
   const gh = "https://github.com/C-Nucifora/";
   const at = (repo, commit, path = "README.md") =>
     `${gh}${repo}/blob/${commit}/${path}`;
-  const m1Revision = "a8fc3dd83fd09ad1c21f6988637e9d2ad13ecb98";
 
   const person = {
     name: "Christian Nucifora",
@@ -139,7 +138,7 @@
       repo: "m1-tools",
       repositoryCreated: "2026-05-31",
       kind: "Language tooling",
-      what: "Ned Lane and I built tools to test MoTeC scripts without a car. Try changing the filter strength to see how it affects the response time of a simulated sensor.",
+      what: "Ned Lane and I built tools to check MoTeC scripts off the car. Try three versions of a script to see how a bad sensor reading can reach the torque request with the pedal released.",
       resume: {
         stack: "Rust, Tree-sitter",
         bullets: [
@@ -149,21 +148,20 @@
         ],
       },
       summary:
-        "Ned Lane and I build open-source tools for M1 Script, the language used to program MoTeC vehicle controllers. I can edit a script in Neovim, feed it sensor readings on my laptop and check when it runs before I connect to the car.",
-      filter: {
-        title: "How much delay does a filter add?",
-        intro: "I ran the same simulated sensor trace through m1-eval three times. A stronger filter smooths out the noise but reacts more slowly to the jump from 0 to 100. The dot marks the first reading of 90 or more.",
-        source: at("m1-tools", m1Revision, "tests/acceptance-corpus/Scripts/Sensors.Filter.m1scr"),
-        before: "Raw=Raw Level;\nlocal delta=Raw-Filtered;\nFiltered=Filtered+delta*Filter Alpha;",
-        script: "Raw = Raw Level;\nlocal delta = Raw - Filtered;\nFiltered = Filtered + delta * Filter Alpha;",
+        "Ned Lane and I build open-source tools for M1 Script, the language we use to program MoTeC vehicle controllers. I can check a change in my editor and test it with simulated sensor readings on my laptop.",
+      offThrottle: {
+        title: "Torque with the pedal released",
+        intro: "An unplugged sensor once sent a NaN (not a number) through our torque vectoring code. The car requested torque even though the driver was off the throttle.",
+        lint: at("m1-lint", "f8295387ce238246709cf95bad4f2f4d91c6f37e", "src/rules/l012_unused_local.rs"),
+        flow: at("m1-typecheck", "11d2adf741c573840549ddc37b68c3c1c40dfe98", "src/invalid_value.rs"),
       },
       canSource: at("m1-eval", "4c13e7db93d02d8d05fab45ac3b5c4ec90b08ecd", "tests/virtual_can.rs"),
-      timingSource: at("m1-tools", m1Revision, "scripts/eval-golden.sh"),
       editorFix: `${gh}nvim-m1/commit/1bde1c47b0688caaecb355207518871fba2f5bb6`,
       links: [
         ["Neovim plugin", `${gh}nvim-m1`],
         ["VS Code extension", "https://github.com/nedlane/m1-vscode"],
         ["Formatter", `${gh}m1-fmt`],
+        ["Linter", `${gh}m1-lint`],
         ["Type checker", `${gh}m1-typecheck`],
         ["CI checks", `${gh}m1-ci`],
         ["Offline evaluator", `${gh}m1-eval`],

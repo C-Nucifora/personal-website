@@ -8,7 +8,7 @@ import { Writable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { brotliCompressSync, createBrotliDecompress, gunzipSync, gzipSync } from "node:zlib";
 import { near, pathTopics, view, clipPathToSensor, focalLength, project } from "../concept/identity/recording-camera.mjs";
-import { filterDemo, toolchainPage } from "../concept/identity/m1.mjs";
+import { flowPreview, toolchainPage } from "../concept/identity/m1.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const source = path.join(root, "concept/identity");
@@ -378,7 +378,7 @@ if (scan) {
   assets.push("scan.js");
 }
 
-const demo = filterDemo();
+const demo = flowPreview();
 files.set("index.html", render(html, site.slots(CN, { recording: scan, demo }), "site.html"));
 files.set("resume.html", site.resumePage(CN));
 CN.projects.forEach((project, index) => {

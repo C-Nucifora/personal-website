@@ -1,12 +1,4 @@
 (function () {
-  // The example works in CSS, but a visibility change alone can go unannounced.
-  const typo = document.querySelector('[name="typo"]');
-  const feedback = document.querySelector("#m1-feedback");
-  typo.addEventListener("change", () => {
-    const result = document.querySelector(typo.checked ? ".m1-invalid" : ".m1-valid");
-    feedback.textContent = result.textContent;
-  });
-
   // The virtual CAN example defines Count as an unsigned byte with
   // multiplier 2 and offset 1.
   const form = document.querySelector(".m1-byte");

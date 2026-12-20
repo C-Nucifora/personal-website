@@ -488,8 +488,7 @@ ${body}
       });
       const common = shared(CN);
       const preview = (p) => {
-        if (p.filter)
-          return `<div class="m1-demo m1-preview">${demo}</div>`;
+        if (p.offThrottle) return demo;
         if (p.cars)
           return `<a class="car-preview" href="${esc(p.href)}" aria-label="Explore the UQ Racing cars">${carPair(CN.racing.renders, true)}</a>`;
         return "";
@@ -609,7 +608,7 @@ ${body}
         back: home,
         backLabel: "Back to work",
       };
-      if (p.filter) return sitePage(CN, { ...page, ...renderToolchain(p, { esc, repo }) });
+      if (p.offThrottle) return sitePage(CN, { ...page, ...renderToolchain(p, { esc, repo }) });
       return sitePage(CN, {
         ...page,
         body: `<section class="case-body" aria-labelledby="implementation-h">

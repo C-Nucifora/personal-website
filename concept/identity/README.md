@@ -65,7 +65,7 @@ Edit `featured` to choose the projects in Selected work. A project's optional
 `overview` sets its homepage name, kind, description (`what`) and link
 (`href`). The UQ Racing entry links to the cars while the résumé describes
 the LiDAR project. Set `overview.cars` to reuse the two car renders.
-The M1 Toolchain preview shares the interactive filter chart with
+The M1 Toolchain preview shares the off-throttle example with
 `/work/m1.html`. Its second link goes directly to the repository.
 
 For team work, omit `repo`, `source` and `rev` to link to local notes without
@@ -74,41 +74,41 @@ when the build includes recordings.
 
 ## M1 Toolchain
 
-`m1.mjs` builds the chart from three runs of the public
-[`Sensors.Filter` script](https://github.com/C-Nucifora/m1-tools/blob/a8fc3dd83fd09ad1c21f6988637e9d2ad13ecb98/tests/acceptance-corpus/Scripts/Sensors.Filter.m1scr).
-The filter, formatter, type checker and timing examples use saved results.
-Their controls work without JavaScript. `m1-demos.js` also announces changes to
-the type check and enables the CAN bit switches. The site never runs M1 Script
-in the browser.
+The three versions in `m1.mjs` use saved results from a synthetic project.
+The switch works without JavaScript. No M1 code runs in the browser.
+The example ends at the torque request and does not model vehicle motion.
 
-To regenerate the traces, use `m1-eval` 0.6.1 with `Project.m1prj` and
-`parameters.m1cfg` from `tests/acceptance-corpus` in `m1-tools` at `a8fc3dd`.
-Run a whole-project scenario for 2.02 seconds with `Root.Sensors.Filtered`
-initialised to zero. Set `Root.Sensors.Raw Level` to the `raw` series in
-`m1.mjs`, starting at zero seconds and stepping by 20 ms. Run once for
-each constant `Root.Sensors.Filter Alpha` value (0.5, 0.2 and 0.1).
+To reproduce the comparison, create a project with the group `Root.Demo`
+and four `f32` channels named `Pedal Demand`, `Yaw Rate`, `Correction` and
+`Torque Request`. Use the three scripts shown on the page as functions in
+that group, each triggered by `Root.Events.On 100Hz`. Put the scripts in
+`Scripts/`. For each version, change only `Demo.Estimate.m1scr`.
 
-Read `Root.Sensors.Filtered` at the `base_tick` of each `Root.Sensors.Filter`
-entry in `schedule_executions`. Round each of the 101 readings to two decimal
-places. The chart measures the time from the input step at 0.2 s to the first
-reading of at least 90.
+With `m1-lint` 0.24.3, `m1-typecheck` 0.52.1 and `m1-eval` 0.6.1, run each
+command separately from the project directory. The first two tools return
+exit code 1 on a failed check. CSV preserves the distinction between NaN
+and an empty value.
 
-To reproduce the other examples, use the same public project unless noted.
+```sh
+m1-lint Scripts/*.m1scr
+m1-typecheck --project Project.m1prj Scripts/*.m1scr
+m1-typecheck --project Project.m1prj --explain "Demo.Torque Request" Scripts/*.m1scr
+printf 'mode = "whole-project"\nduration_s = 0.01\n' > off.toml
+m1-eval --project "$PWD/Project.m1prj" --scenario off.toml --out trace.csv
+```
 
-- Run `m1-fmt` 0.18.3 on `filter.before` from `content.js`. Check the original
-  and formatted snippets as `Scripts/Sensors.Filter.m1scr` with
-  `m1-typecheck` 0.52.1. Replacing `Filter Alpha` with `FilterAlpha` produces
-  T001 (unresolved reference) and T094 (unused parameter) in both.
-- Use `whole-project.scenario.toml` for the separate one-second timing run.
-  The filter runs 50 times. In copies of the log, remove its execution at
-  base tick 40, then duplicate its execution at tick 42 in the second copy.
-  Leave the channel samples unchanged. Both edited logs fail the comparison
-  in `scripts/eval-golden.sh` even though the second contains 50 calls.
-- For CAN, use `tests/fixtures/virtual_can` in `m1-eval` 0.6.1. Follow the
-  scenario in `tests/virtual_can.rs` with a duration of 2.56 seconds. Send
-  a one-byte message on bus 0, ID `0x123`, every 10 ms starting at zero.
-  Increment the byte from 0 to 255. The 256 samples in
-  `Root.CAN Demo.Rx Value` match the page's calculation, `byte * 2 + 1`.
+| Version | Lint | Data flow | Yaw rate | Correction | Torque request |
+| --- | --- | --- | --- | --- | --- |
+| Original | L012 | T080 | NaN | NaN | NaN |
+| Lint only | Pass | T080 | NaN | NaN | NaN |
+| Use guard | Pass | Pass | NaN | 0 | 0 |
+
+`m1-demos.js` enables the CAN bit switches. To reproduce that example, use
+`tests/fixtures/virtual_can` in `m1-eval` 0.6.1. Follow the scenario in
+`tests/virtual_can.rs` with a duration of 2.56 seconds. Send a one-byte
+message on bus 0, ID `0x123`, every 10 ms starting at zero. Increment the
+byte from 0 to 255. The 256 samples in `Root.CAN Demo.Rx Value` match the
+page's calculation, `byte * 2 + 1`.
 
 ## Update the résumé
 
