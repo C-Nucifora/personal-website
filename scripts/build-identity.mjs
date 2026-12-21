@@ -388,9 +388,9 @@ if (scan) {
 const demo = flowPreview();
 files.set("index.html", render(html, site.slots(CN, { recording: scan, demo }), "site.html"));
 files.set("resume.html", site.resumePage(CN));
-CN.projects.forEach((project, index) => {
-  files.set(`work/${project.id}.html`, site.projectPage(CN, index, toolchainPage, replays));
-});
+for (const project of CN.projects) {
+  files.set(`work/${project.id}.html`, site.projectPage(CN, project, toolchainPage, replays));
+}
 
 for (const replay of replays) {
   const still = await replayStill(replay);

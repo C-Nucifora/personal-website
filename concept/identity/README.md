@@ -88,9 +88,10 @@ that include the replay.
 The separate `website` entry adds a short row below the featured projects
 and links to the portfolio source.
 
-For team work, omit `repo`, `source` and `rev` to link to local notes without
-publishing an internal URL. Set `recordingsHref` to link to the LiDAR replays
-when the build includes recordings.
+The M1 and NFC pages use separate templates. When adding another project
+type, add its renderer to `projectPage` in `views.js`. Keep team repository
+URLs private. The UQ Racing entry uses `recordingsHref` to link to the
+LiDAR replays when the build includes them.
 
 ## M1 Toolchain
 

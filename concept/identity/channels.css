@@ -602,7 +602,6 @@ main > nav,
 .work {
   padding-bottom: clamp(48px, 7vw, 96px);
 }
-.pager > h2,
 .contact > h2 {
   font-size: var(--body);
   font-weight: var(--bold);
@@ -610,63 +609,6 @@ main > nav,
   border-top: 2px solid var(--ink);
   padding-top: 14px;
 }
-.code {
-  margin: 0;
-  padding: 12px 14px;
-  background: var(--ink);
-  color: #dfe8f2;
-  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  font-size: var(--small);
-  overflow-x: auto;
-}
-.pager {
-  display: grid;
-  grid-template-columns: minmax(12rem, 16rem) minmax(0, 1fr);
-  gap: 12px 40px;
-  padding-bottom: 72px;
-}
-.pager > h2 {
-  grid-column: 1 / -1;
-}
-.pager > div {
-  grid-column: 2;
-}
-.pager-list {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0 24px;
-  border-top: 1px solid var(--grid);
-  border-bottom: 1px solid var(--grid);
-}
-.pager-list a {
-  display: block;
-  padding: 14px 0;
-  text-decoration: none;
-}
-.pager-list .next {
-  text-align: right;
-}
-.pager-list small {
-  display: block;
-  font-size: var(--small);
-  color: var(--slate);
-  font-stretch: var(--condensed);
-}
-.pager-list strong {
-  font-size: var(--heading);
-  line-height: 1.1;
-  font-weight: var(--black);
-  font-stretch: var(--expanded);
-  letter-spacing: -0.02em;
-}
-.pager-list a:hover strong {
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-}
-.back {
-  margin-top: 16px;
-}
-
 /* About and contact -------------------------------------------------- */
 
 .about {
@@ -713,12 +655,6 @@ main > nav,
   }
   .log-note {
     grid-column: 1 / -1;
-  }
-  .pager > div {
-    grid-column: 1;
-  }
-  .pager {
-    grid-template-columns: 1fr;
   }
 }
 @container (max-width: 16.5rem) {
