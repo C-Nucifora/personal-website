@@ -43,7 +43,8 @@ doesn't reproduce the car's lap time.
 
 ## Links
 
-- The skip link moves focus to `#work`. The timeline remains at `#log`.
+- On the homepage, Skip to content targets `#main`. The LiDAR skip link
+  jumps to Selected work at `#work`. The timeline is at `#log`.
 - `#<id>` jumps to a featured project. `#website` links to the portfolio
   overview and `#other-projects` to the GitHub link below it.
 - Each entry in `projects` generates a page at `/work/<id>.html`. Remove the
@@ -87,9 +88,10 @@ that include the replay.
 The separate `website` entry adds a short row below the featured projects
 and links to the portfolio source.
 
-For team work, omit `repo`, `source` and `rev` to link to local notes without
-publishing an internal URL. Set `recordingsHref` to link to the LiDAR replays
-when the build includes recordings.
+The M1 and NFC pages use separate templates. When adding another project
+type, add its renderer to `projectPage` in `views.js`. Keep team repository
+URLs private. The UQ Racing entry uses `recordingsHref` to link to the
+LiDAR replays when the build includes them.
 
 ## M1 Toolchain
 
@@ -178,7 +180,7 @@ as `image/svg+xml`.
 Point the build at the verified recording bundle.
 
 ```sh
-SWEEP_RECORDING_DIR=/home/christian/Downloads/personal-site-lidar npm run build:site
+SWEEP_RECORDING_DIR="$HOME/Downloads/personal-site-lidar" npm run build:site
 ```
 
 The build copies `manifest.json`, `lidar.bin.br`, `paths.json.gz` and
@@ -319,13 +321,13 @@ If `confirmedThrough` predates `snapshot`, the readout and résumé show
 only the start date for an open role.
 
 - The M1 Toolchain page credits Ned Lane as co-developer and describes the
-  project as independent of MoTeC.
+  project as independent of MoTeC. The diagnostic and CAN examples link to
+  specific source revisions.
 - The DataAnnotation entry gives the contract start date and omits private
   assignments and clients.
-- Project notes link to the source revision where available. The LiDAR
-  evaluation entry covers motion correction, labelling and scoring. The
-  UQ Racing page distinguishes steering trials in simulation and an advisory
-  torque vectoring prototype from work on the cars. Keep team source files,
+- The AV26 Perception section on the UQ Racing page explains how the team
+  scores cone detections in labelled areas. Vehicle dynamics describes the
+  torque vectoring prototype in the simulator. Keep team source files,
   calibration details and benchmark data private.
 - Only the simulated hero shows a caption. The UQ Racing entry links to the recordings.
 

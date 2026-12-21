@@ -53,25 +53,7 @@
   const headline = (person) => person.headline.map((line) => `<span>${esc(line)}</span>`).join(" ");
   const download = '<a href="resume.pdf" download="Christian-Nucifora-Resume.pdf">Download résumé (PDF)</a>';
 
-  function facts(p) {
-    const list = [
-      ["Platform", esc(p.platform)],
-      ["Status", esc(p.status)],
-    ];
-    if (p.credit)
-      list.unshift([
-        "Credit",
-        p.creditUrl
-          ? `<a href="${esc(p.creditUrl)}">${esc(p.credit)}</a>`
-          : esc(p.credit),
-      ]);
-    return list;
-  }
-  const notes = (p) =>
-    join(p.notes, (n) => `<p>${esc(n)}</p>`) +
-    (p.code ? `<pre class="code"><code>${esc(p.code)}</code></pre>` : "");
-  const sourceLinks = (p) =>
-    `<a href="${esc(p.source)}">README at ${esc(p.rev)}</a><a href="${repo(p)}">Repository</a>`;
+  const notes = (topic) => join(topic.notes, (note) => `<p>${esc(note)}</p>`);
   const shared = (CN) => ({
     intro: esc(CN.person.intro),
     about: esc(CN.person.about),
@@ -121,18 +103,6 @@ ${body}
   </body>
 </html>
 `;
-  }
-
-  // Previous, next and back links for a project page.
-  function pager(CN, i, back) {
-    const prev = CN.projects[i - 1],
-      next = CN.projects[i + 1];
-    const item = (p, rel, label) =>
-      p
-        ? `<li class="${rel}"><a rel="${rel}" href="${p.id}.html"><small>${label}</small><strong>${esc(p.name)}</strong></a></li>`
-        : `<li class="${rel}" aria-hidden="true"></li>`;
-    return `<ul class="pager-list">${item(prev, "prev", "Previous")}${item(next, "next", "Next")}</ul>
-        <p class="back"><a href="${back}">Back to work</a></p>`;
   }
 
   function themePicker() {
@@ -710,8 +680,7 @@ ${body}
       });
     },
 
-    projectPage(CN, i, renderToolchain, replays = []) {
-      const p = CN.projects[i];
+    projectPage(CN, p, renderToolchain, replays = []) {
       const home = CN.featured.includes(p.id) ? `../#${p.id}` : "../#work";
       const page = {
         href: projectNotes(p),
@@ -723,27 +692,7 @@ ${body}
       };
       if (p.offThrottle) return sitePage(CN, { ...page, ...renderToolchain(p, { esc, repo }) });
       if (p.board) return sitePage(CN, { ...page, ...boardPage(p, replays) });
-      return sitePage(CN, {
-        ...page,
-        body: `<section class="case-body" aria-labelledby="implementation-h">
-        <div class="case-notes">
-          <h2 id="implementation-h">Implementation</h2>
-          ${notes(p)}
-          <h3>Flow</h3>
-          <ol class="case-flow">${join(p.path, (step) =>
-            `<li><strong>${esc(step.label)}</strong> <span>${esc(step.note)}</span></li>`,
-          )}</ol>
-        </div>
-        <aside class="case-facts" aria-label="Project details">
-          <dl>${join(facts(p), ([label, value]) => `<dt>${label}</dt><dd>${value}</dd>`)}</dl>
-          ${p.repo ? `<p class="case-sources">${sourceLinks(p)}</p>` : ""}
-        </aside>
-      </section>
-      <nav class="pager" aria-labelledby="more-h">
-        <h2 id="more-h">More work</h2>
-        <div>${pager(CN, i, home)}</div>
-      </nav>`,
-      });
+      throw new Error(`No project page renderer for ${p.id}`);
     },
 
     teamPage(CN, replays, map) {
