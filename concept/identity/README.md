@@ -35,12 +35,6 @@ proportions. Keep the template measurements out of the wiring harness
 crop. The AV26 section uses WebP copies of the launch cockpit photo and
 the C125 setup screen.
 
-The Lakeside figure uses the 30 September course line and 59 cone positions.
-The triangles mark source cones 22, 50 and 53. Distances are measured along
-the course. The blue arc covers the approximate stretch where those cones
-first appeared on the car's map. The animation runs at constant speed and
-doesn't reproduce the car's lap time.
-
 ## Links
 
 - On the homepage, Skip to content targets `#main`. The LiDAR skip link
@@ -77,7 +71,7 @@ Keep the camera file outside the repository and strip metadata from `christian.j
 Edit `featured` to choose the order of Selected work. The `uq-racing` entry
 uses `racing` directly and links to `uq-racing.html`. The car renders and
 the link back to `#uq-racing` use the same entry. AV26's perception section
-contains the cone detection work, Lakeside comparison and LiDAR replays.
+contains the cone detection work and the LiDAR replays.
 The M1 Toolchain preview shares the off-throttle example with
 `/work/m1.html`. Its second link goes directly to the repository.
 The NFC business card spans the next row. Its two Altium renders in `nfc/`
@@ -193,21 +187,71 @@ starts the recording download. Skipping the replay or moving the player
 off screen cancels an unfinished transfer. Switching themes repaints the
 current frame, even when paused. The simulated scan also starts with a still.
 
-The AV26 perception topic on the UQ Racing page places the LiDAR recordings
-(`uq-racing.html#recordings`) just after the Lakeside comparison. The carousel
-draws a scan for the selected run in the active theme. Standalone replay
-pages also show the themed still before Play. The build
-prefers a scan with visible blue and yellow cones and a recorded planner path
-and exports its still and matching overlays. These players fetch the full
-recording on Play. Controls sit over the lower right of the scan on desktop
-and below it on narrow screens, with a seek slider and fullscreen where supported.
+### Explore the AV26 recordings
 
-All players stream the original XYZ points and draw at the recorded timestamps.
-The first cloud loads alongside the overlays. Playback starts when the measured
-transfer rate for both bytes and complete frames suggests the rest of the part
-can arrive in time. A paused seek needs only the requested frame. For runs
-split across files, the player keeps the current part and preloads the next one.
-Switching runs discards both and cancels any pending requests.
+The carousel at `uq-racing.html#recordings` follows Perception. Each run
+opens on one 3D scan with the matching overlays. The build prefers a scan
+with blue and yellow cones and a recorded planner path. You can move the
+camera before pressing Play. The standalone pages use the same viewer.
+Their back links restore the selected run, including Skidpad for the
+full four-lap replay.
+
+- Follow keeps the camera behind the car. Orbit lets you drag around it.
+  Top looks straight down.
+- On a phone, swipe between recordings in Follow or Top. In Orbit,
+  drag to rotate, pinch to zoom or move two fingers together to pan.
+- With the canvas focused, use the arrow keys to rotate, Shift and the
+  arrows to pan, plus or minus to zoom and Home to reset. The buttons
+  also support rotation, panning, zoom and reset without dragging.
+- SLAM map opens a top view of the entire selected recording, even before
+  Play. Grey points show the map, green points show the current scan and
+  the purple line traces the driven route. Choose Follow or Orbit for a
+  closer view. Switching the map off restores the previous camera.
+
+The build uses each scan's recorded `mapFromLaserRowMajor` transform to
+align the points. It stores one point per occupied 20 cm grid cell and
+the full sequence of car positions in `recording/runs/<id>/map.bin.br`.
+The browser fetches this file the first time you enable the map for that
+run. It uses WebGL when available and falls back to Canvas if the browser
+blocks, emulates or loses the WebGL context. A recording without a valid
+pose for every scan still supports 3D navigation with the map switch hidden.
+
+The build fits a road plane to the returns near the car. It estimates
+each cone's base from the surrounding pavement, using other scans of the
+same cone or the fitted plane where coverage is sparse. The tyres and
+planner paths use the same plane. These heights are estimates. When
+successive scans label the same cone at the same map coordinates, the
+marker moves smoothly between the two estimated ground positions.
+
+The viewer draws AV26 from a simplified A48 exterior and a WebP texture.
+The car and its shadows appear at 85% scale. The scan, cones and route
+keep their recorded scale.
+Keep the Blender scene, rig, source mesh and CAD out of the site.
+`cars/a48-exterior.bin.br` contains two little-endian Uint32 counts for
+vertices and indices, followed by 16-byte vertices and Uint16 indices.
+Each vertex holds three Int16 coordinates in millimetres, three signed
+normal bytes, one ambient light byte, two Uint16 texture coordinates,
+a material byte and a padding byte. Both renderers use this buffer.
+The heading arrow marks the car while the model loads.
+
+The opening scan uses the original XYZ points. Playback defaults to Stream
+for runs with recorded poses. The build groups each scan into 10 cm cells
+and writes the occupied cells in one-second files. `stream.json.gz` indexes
+the frames. Original reads the full-resolution files in `manifest.json`.
+Both options use the same timestamps, recorded poses, paths and detections.
+When the same course labels recur throughout a run, the build stores
+them once in the Stream index. It verifies the position and colour of
+every detection before replacing the per-scan lists.
+Between scans the viewer interpolates the car's position and orientation.
+Follow and Orbit move with it. The points stay at their measured positions.
+The map overview keeps the camera fixed as the car moves along the route.
+
+Drag the timeline before or during playback to load the part containing
+that frame. Changing quality keeps the selected frame, camera and map.
+While the player is visible and playing, Stream fetches successive parts
+and keeps them for seeking or replay. Original buffers the current file
+and the next one. Switching runs releases those buffers and cancels
+pending transfers.
 
 Without `SWEEP_RECORDING_DIR`, the hero builds the simulation and omits the recordings.
 
@@ -325,10 +369,12 @@ only the start date for an open role.
   specific source revisions.
 - The DataAnnotation entry gives the contract start date and omits private
   assignments and clients.
-- The AV26 Perception section on the UQ Racing page explains how the team
-  scores cone detections in labelled areas. Vehicle dynamics describes the
-  torque vectoring prototype in the simulator. Keep team source files,
-  calibration details and benchmark data private.
+- The EV26 section covers sensor integration and the midyear harness
+  rebuild. The AV26 section distinguishes the competition software from
+  prototypes and simulator work. Keep team source files, calibration
+  details and benchmark data private.
+- The 2026 season ended on 10 December. The vehicle dynamics section
+  identifies the simulator work that followed competition.
 - Only the simulated hero shows a caption. The UQ Racing entry links to the recordings.
 
 ## Behaviour and checks

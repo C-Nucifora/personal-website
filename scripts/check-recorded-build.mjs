@@ -3,7 +3,9 @@ import { spawnSync } from "node:child_process";
 import { cp, mkdir, mkdtemp, readFile, rename, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { brotliCompressSync, gzipSync } from "node:zlib";
+import { brotliCompressSync, brotliDecompressSync, gzipSync } from "node:zlib";
+import { decodeReplayMap } from "../concept/identity/replay-map.mjs";
+import { cameraState, projection, routeBounds, transform } from "../concept/identity/replay-camera.mjs";
 
 const root = new URL("../", import.meta.url);
 const scratch = await mkdtemp(path.join(os.tmpdir(), "portfolio-recorded-build-"));
@@ -52,7 +54,7 @@ async function writeClip(directory, chunks) {
 try {
   const config = JSON.parse(await readFile(new URL("vercel.json", root), "utf8"));
   assert.equal(config.buildCommand, "npm run build:vercel -- --require-recordings");
-  for (const file of ["package.json", "scripts/build-vercel.mjs", "scripts/build-identity.mjs", "concept/identity"])
+  for (const file of ["package.json", "scripts/build-vercel.mjs", "scripts/build-identity.mjs", "scripts/build-replay-map.mjs", "concept/identity"])
     await cp(new URL(file, root), path.join(project, file), { recursive: true });
   fails({}, /recorded build requires/);
   fails({ SWEEP_RECORDING_BLOB_PREFIX: "/" }, /non-empty replay bundle path/);
@@ -130,15 +132,45 @@ try {
   fails(local, /LiDAR files do not match the frame index/);
   await writeFile(runManifest, JSON.stringify(run));
 
+  // A point five metres ahead, before and after a 90° turn and a metre of travel.
+  // Leave the other clips without poses to exercise scan-only playback.
+  run.frames[0].mapFromLaserRowMajor = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+  run.frames[1].mapFromLaserRowMajor = [0, -1, 0, 1, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+  await writeFile(runManifest, JSON.stringify(run));
+
   const result = build(local);
   assert.equal(result.status, 0, result.stderr);
   const built = (file) => readFile(path.join(project, "dist", file));
   const page = (await built("uq-racing.html")).toString();
+  const mapBytes = brotliDecompressSync(await built("recording/runs/ebs/map.bin.br"));
+  const map = decodeReplayMap(Uint8Array.from(mapBytes).buffer);
+  assert.deepEqual([...map.route], [0, 0, 0, 1, 0, 0]);
+  assert.deepEqual([...map.points], [-4, 0, 0, 0, 5, 0]);
+  // The live return and its map cell must coincide with either camera anchor.
+  const pose = run.frames[1].mapFromLaserRowMajor;
+  const bounds = routeBounds(map.route);
+  for (const mode of ["follow", "orbit", "top"]) {
+    const camera = projection(cameraState(mode, true), 800, 400, pose, { bounds });
+    const local = transform(camera.local, 0, 5, 0);
+    const world = transform(camera.world, -4, 0, 0);
+    assert.ok(local.every((v, i) => Math.abs(v - world[i]) < 1e-5), mode);
+  }
+  assert.throws(() => decodeReplayMap(new ArrayBuffer(8)), /Invalid LiDAR overview/);
+  await assert.rejects(built("recording/runs/skidpad/map.bin.br"), { code: "ENOENT" });
   assert.equal(page.match(/data-replay-card\b/g)?.length, ids.length);
+  assert.match(page, /href="#vehicle-control"/);
+  assert.match(page, /id="vehicle-control"/);
+  assert.match(page, /data-slam role="switch"/);
+  assert.doesNotMatch((await built("index.html")).toString(), /replay\.css|data-slam/);
+  for (const file of ["replay.css", "replay-view.mjs", "replay-map.mjs", "replay-camera.mjs", "replay-car.mjs", "replay-points.mjs"])
+    assert.ok((await built(file)).length);
   for (const file of ["manifest.json", "lidar.bin.br", "decode.mjs", "paths.json.gz"])
     assert.ok((await built(`recording/${file}`)).length);
   for (const id of ids) {
-    assert.match((await built(`lidar-${id}.html`)).toString(), /recording\.mjs/);
+    const standalone = (await built(`lidar-${id}.html`)).toString();
+    assert.match(standalone, /recording\.mjs/);
+    assert.ok(standalone.includes(`uq-racing.html?run=${id}#recordings`));
+    assert.equal(standalone.includes("data-has-map"), id === "ebs");
     for (const file of ["cloud-1.bin.br", "still.bin.br", "still.json"])
       assert.ok((await built(`recording/runs/${id}/${file}`)).length);
   }

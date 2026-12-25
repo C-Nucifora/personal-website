@@ -9,6 +9,7 @@ import { pipeline } from "node:stream/promises";
 import { brotliCompressSync, createBrotliDecompress, gunzipSync, gzipSync } from "node:zlib";
 import { near, pathTopics, view, clipPathToSensor, focalLength, project } from "../concept/identity/recording-camera.mjs";
 import { flowPreview, toolchainPage } from "../concept/identity/m1.mjs";
+import { createReplayMap } from "./build-replay-map.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const source = path.join(root, "concept/identity");
@@ -31,8 +32,6 @@ const assets = [
   "m1.css",
   "m1-article.css",
   "m1-demos.js",
-  "lakeside.css",
-  "lakeside.js",
   ...CN.racing.renders.flatMap(({ id }) =>
     [640, 1280, 1920].map((width) => `cars/${id}-${width}.webp`),
   ),
@@ -135,12 +134,12 @@ async function readRecordedPaths(file) {
   }
 }
 
-async function readRecording(directory) {
+async function readRecording(directory, { overview = false } = {}) {
   const manifest = JSON.parse(await readFile(path.join(directory, "manifest.json"), "utf8"));
   const cloudFiles = manifest.chunks ?? [manifest.data];
   if (
     !cloudFiles.length || new Set(cloudFiles).size !== cloudFiles.length ||
-    !cloudFiles.every((file) => /^[a-z0-9-]+\.bin\.br$/.test(file) && file !== "still.bin.br") ||
+    !cloudFiles.every((file) => /^[a-z0-9-]+\.bin\.br$/.test(file) && !/^(still|map|stream-\d+)\.bin\.br$/.test(file)) ||
     (manifest.paths && manifest.paths.data !== "paths.json.gz") ||
     !Array.isArray(manifest.frames) || !manifest.frames.length ||
     !Number.isFinite(manifest.durationSeconds)
@@ -167,25 +166,6 @@ async function readRecording(directory) {
   }
   if (lengths.length !== cloudFiles.length || !lengths.some(Boolean))
     throw new Error(`LiDAR files do not match the frame index in ${directory}`);
-  if (requireRecordings) {
-    for (const [index, name] of cloudFiles.entries()) {
-      const file = path.join(directory, name);
-      try {
-        const expected = lengths[index];
-        let length = 0;
-        await pipeline(createReadStream(file), createBrotliDecompress(), new Writable({
-          write(bytes, _encoding, done) {
-            length += bytes.length;
-            done(length > expected ? new Error(`expected ${expected} decoded bytes, read at least ${length}`) : undefined);
-          },
-        }));
-        if (length !== expected) throw new Error(`expected ${expected} decoded bytes, read ${length}`);
-      } catch (error) {
-        throw new Error(`Invalid LiDAR cloud ${file}: ${error.message}`, { cause: error });
-      }
-    }
-  }
-
   const assets = ["manifest.json", ...cloudFiles];
   if (manifest.paths) assets.push(manifest.paths.data);
   const [labels, measurements, events] = await Promise.all([
@@ -206,10 +186,37 @@ async function readRecording(directory) {
     coneAsset = gzipSync(JSON.stringify(cones));
   }
 
+  const map = overview ? createReplayMap(manifest.frames, cones?.frames) : null;
+  if (requireRecordings || map) {
+    for (const [index, name] of cloudFiles.entries()) {
+      const file = path.join(directory, name);
+      try {
+        const expected = lengths[index];
+        let length = 0;
+        await pipeline(createReadStream(file), createBrotliDecompress(), new Writable({
+          write(bytes, _encoding, done) {
+            length += bytes.length;
+            if (length > expected) return done(new Error(`expected ${expected} decoded bytes, read at least ${length}`));
+            try {
+              map?.write(bytes);
+              done();
+            } catch (error) {
+              done(error);
+            }
+          },
+        }));
+        if (length !== expected) throw new Error(`expected ${expected} decoded bytes, read ${length}`);
+      } catch (error) {
+        throw new Error(`Invalid LiDAR cloud ${file}: ${error.message}`, { cause: error });
+      }
+    }
+  }
+
   const sizes = await Promise.all(assets.map(async (file) => (await stat(path.join(directory, file))).size));
   if (coneAsset) assets.push("cones.json.gz");
   return {
     directory,
+    ...map?.finish(),
     assets,
     assetPath: "recording",
     sizeMB: sizes.reduce((count, size) => count + size, coneAsset?.length ?? 0) / 1e6,
@@ -276,6 +283,7 @@ async function replayStill(replay) {
       frame,
       overlay: {
         transform,
+        road: frame.road,
         paths: Object.fromEntries(Object.entries(paths).map(([topic, poses]) =>
           [topic, poses.map(({ position }) => ({ position }))])),
         cones,
@@ -348,10 +356,10 @@ if (recording) {
     if (missing.length) throw new Error(`runs.json is missing required replays: ${missing.join(", ")}`);
   }
   replays = await Promise.all(entries.map(async ({ id, title, description }) => ({
-    ...await readRecording(path.join(recording, "runs", id)),
+    ...await readRecording(path.join(recording, "runs", id), { overview: true }),
     assetPath: `recording/runs/${id}`,
     href: `lidar-${id}.html`,
-    title, description,
+    id, title, description,
   })));
   const trackdrive = replays.findIndex((replay) => replay.href === "lidar-trackdrive.html");
   if (trackdrive >= 0) {
@@ -360,6 +368,7 @@ if (recording) {
   } else {
     replays.unshift({
       ...scan,
+      id: "trackdrive",
       href: "lidar-trackdrive.html",
       title: "Trackdrive clip",
       description: "An excerpt from a recorded Trackdrive run.",
@@ -374,7 +383,10 @@ if (scan) {
     '<script src="scan.js"></script>',
     '<script type="module" src="recording.mjs"></script>',
   );
-  assets.push("recording.mjs", "recording-camera.mjs");
+  assets.push("recording.mjs", "recording-camera.mjs", "replay-map.mjs", "replay-camera.mjs",
+    "replay-car.mjs", "replay-car-canvas.mjs", "replay-road.mjs", "replay-points.mjs", "replay-view.mjs", "replay.css");
+  assets.push("cars/a48-paint.webp");
+  files.set("recording/a48-exterior.bin.br", { from: "cars/a48-exterior.bin.br" });
   if (scan.poster) files.set("recording-poster.webp", scan.poster);
   if (scan.portraitPoster) files.set("recording-poster-portrait.webp", scan.portraitPoster);
   if (scan.lightPoster) files.set("recording-poster-light.webp", scan.lightPoster);
@@ -397,12 +409,22 @@ for (const replay of replays) {
   replay.stillPointCount = still.pointCount;
   files.set(`${replay.assetPath}/still.bin.br`, still.bytes);
   files.set(`${replay.assetPath}/still.json`, JSON.stringify(still.overlay));
+  if (replay.map) {
+    files.set(`${replay.assetPath}/map.bin.br`, replay.map);
+    const { durationSeconds, paths } = replay.manifest;
+    const index = { durationSeconds, paths, ...replay.stream.manifest };
+    files.set(`${replay.assetPath}/stream.json.gz`, gzipSync(JSON.stringify(index)));
+    for (const [name, data] of replay.stream.files) files.set(`${replay.assetPath}/${name}`, data);
+    const surfaces = replay.manifest.frames.map(({ road }, i) =>
+      [road, replay.coneFrames?.[i].detections.map(({ baseZ }) => baseZ)]);
+    files.set(`${replay.assetPath}/road.json.gz`, gzipSync(JSON.stringify(surfaces)));
+  }
   files.set(replay.href, site.replayPage(CN, replay, replays));
   if (replay.assetPath !== "recording")
     for (const file of replay.assets)
       files.set(`${replay.assetPath}/${file}`, recordingAsset(replay, file));
 }
-files.set("uq-racing.html", site.teamPage(CN, replays, await read("cars/lakeside.svg")));
+files.set("uq-racing.html", site.teamPage(CN, replays));
 
 for (const asset of assets) files.set(asset, { from: asset });
 

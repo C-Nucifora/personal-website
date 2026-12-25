@@ -466,37 +466,18 @@ ${body}
     </div>`;
   }
 
-  function carTopic(topic, map, replays) {
+  function carTopic(topic, replays) {
     if (topic.layout === "overview")
       return `<header class="car-overview">${notes(topic)}${carDetails(topic.details)}</header>`;
     const copy = `<div class="case-notes${topic.wide ? " car-wide" : ""}">
-              <h3>${esc(topic.title)}</h3>
+              <h3${topic.id ? ` id="${esc(topic.id)}" tabindex="-1"` : ""}>${esc(topic.title)}</h3>
               ${topic.wide ? `<div>${notes(topic)}</div>` : notes(topic)}
             </div>`;
     if (!topic.layout) return copy +
-      (topic.comparison ? lapComparison(map) : "") +
       (topic.recordings && replays.length ? replayCarousel(replays) : "");
     return `<section class="car-${esc(topic.layout)}">
       ${copy}${topic.details ? carDetails(topic.details) : ""}
     </section>`;
-  }
-
-  function lapComparison(map) {
-    return `<figure id="lakeside" aria-label="Lakeside map comparison">
-      ${map}
-      <div class="lap-controls" hidden>
-        <button type="button" aria-controls="lap-map">Play lap</button>
-        <input type="range" min="0" max="82.3" step="0.1" value="0" aria-label="Distance along the course">
-        <span aria-hidden="true">0.0 m</span>
-      </div>
-      <figcaption>
-        <ol>
-          <li>Simulation <strong>37–43 m ahead</strong></li>
-          <li>Car replay <strong>11–13 m ahead</strong></li>
-        </ol>
-        <p>The simulator mapped the three highlighted cones from a standstill. In the car replay, they appeared mid-turn. Distances follow the track. The marker moves at constant speed in this reconstruction.</p>
-      </figcaption>
-    </figure>`;
   }
 
   function carPair(cars, preview = false) {
@@ -695,7 +676,7 @@ ${body}
       throw new Error(`No project page renderer for ${p.id}`);
     },
 
-    teamPage(CN, replays, map) {
+    teamPage(CN, replays) {
       const team = CN.racing;
       return sitePage(CN, {
         href: team.href,
@@ -703,9 +684,8 @@ ${body}
         description: team.summary,
         back: `./#${team.id}`,
         backLabel: "Back to work",
-        styles: ["lakeside.css"],
-        script: '<script src="lakeside.js"></script>' +
-          (replays.length ? '<script type="module" src="recording.mjs"></script>' : ""),
+        script: replays.length ? '<script type="module" src="recording.mjs"></script>' : "",
+        styles: replays.length ? ["replay.css"] : [],
         illustration: carPair(team.renders),
         body: `<div class="car-links">
           <a href="${esc(team.cars)}">Explore UQ Racing's cars</a>
@@ -714,7 +694,7 @@ ${body}
         ${join(team.renders, (car) => `<section class="car-story" id="${carId(car)}" aria-labelledby="${carId(car)}-h">
           <h2 id="${carId(car)}-h">${esc(car.model)}</h2>
           <div class="car-topics">
-            ${join(car.topics, (topic) => carTopic(topic, map, replays))}
+            ${join(car.topics, (topic) => carTopic(topic, replays))}
             ${car.details ? carDetails(car.details) : ""}
           </div>
         </section>`)}`,
@@ -722,13 +702,15 @@ ${body}
     },
 
     replayPage(CN, recording, replays) {
+      const run = recording.id === "skidpad-full" ? "skidpad" : recording.id;
       return sitePage(CN, {
         href: recording.href,
         title: `${recording.title} LiDAR replay`,
         description: recording.description,
-        back: "uq-racing.html#recordings",
+        back: `uq-racing.html?run=${esc(run)}#recordings`,
         backLabel: "Back to UQ Racing",
         script: '<script type="module" src="recording.mjs"></script>',
+        styles: ["replay.css"],
         body: `${replays.length > 1 ? `<nav class="replay-nav" aria-label="LiDAR recordings">
         <ul>${join(replays, (replay) => `<li><a href="${esc(replay.href)}"${replay === recording ? ' aria-current="page"' : ""}>${esc(replay.title)}</a></li>`)}</ul>
       </nav>` : ""}
@@ -736,7 +718,8 @@ ${body}
       <section class="case-body" aria-labelledby="scene-h">
         <div class="case-notes">
           <h2 id="scene-h">What you’re seeing</h2>
-          <p>Each point is a LiDAR return.${recording.cones ? " The triangles mark cones." : ""}</p>
+          <p>${recording.stream ? "Stream groups LiDAR returns into 10 cm cells. Choose Original to see every return." : "Each point is a LiDAR return."}${recording.cones ? " Cone markers sit on the road surface estimated from the scans." : ""} The model shows AV26 in its A48 livery.</p>
+          ${recording.map ? "<p>The SLAM map uses the recorded position and orientation of the car to align scans from the whole run. The highlighted points are the current scan.</p>" : ""}
           ${recording.pathStyles.length ? `<p>${pathGuide(recording)} The alignment is approximate.</p>` : ""}
         </div>
         <aside class="case-facts" aria-label="Recording details">
@@ -762,21 +745,67 @@ ${body}
     return "";
   }
 
+  function replayTools() {
+    const icon = (path) => `<svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`;
+    return `<div class="replay-tools" hidden>
+          <div class="camera-views" role="group" aria-label="Camera view">
+            <button type="button" data-view="follow" aria-pressed="true">${icon("M4 18 9 5m11 13L15 5M12 6v2m0 4v2m0 4v2")}Follow</button>
+            <button type="button" data-view="orbit" aria-pressed="false">${icon("M5 9a8 8 0 1 1 0 6M3 8v4h4m-4 0c0 4 18 4 18 0M12 10v.1")}Orbit</button>
+            <button type="button" data-view="top" aria-pressed="false">${icon("M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5m9-7 3 8-3-1-3 1z")}Top</button>
+          </div>
+          <span class="camera-hint" aria-hidden="true"></span>
+          <button type="button" class="slam-switch" data-slam role="switch" aria-checked="false" aria-describedby="slam-help" hidden>SLAM map<span aria-hidden="true"></span></button>
+          <span class="visually-hidden" id="slam-help">Align scans from the whole run using the car's recorded positions. The current scan stays highlighted.</span>
+        </div>`;
+  }
+
+  function replayCameraControls() {
+    const control = (action, label, path) => `<button type="button" data-camera-action="${action}" aria-label="${label}" title="${label}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg></button>`;
+    return `<div class="camera-controls" role="group" aria-label="Camera controls" hidden>
+            ${control("in", "Zoom in", "M5 12h14M12 5v14")}
+            ${control("out", "Zoom out", "M5 12h14")}
+            ${control("reset", "Reset view", "M3 10a9 9 0 1 1 2 8M3 4v6h6")}
+          </div>
+          <div class="orbit-controls" role="group" aria-label="Orbit camera" hidden>
+            ${control("pan", "Pan mode", "M12 2v20M2 12h20M9 5l3-3 3 3M5 9l-3 3 3 3M19 9l3 3-3 3M9 19l3 3 3-3")}
+            ${control("left", "Rotate left", "m15 5-7 7 7 7")}
+            ${control("up", "Tilt up", "m5 15 7-7 7 7")}
+            ${control("down", "Tilt down", "m5 9 7 7 7-7")}
+            ${control("right", "Rotate right", "m9 5 7 7-7 7")}
+          </div>
+          <div class="map-key" hidden><span>Current scan</span><span>SLAM map</span><span>Driven line</span></div>
+          <p class="map-status" role="status"></p>`;
+  }
+
+  function replayData(recording) {
+    return `data-recording="${esc(recording.assetPath)}" data-point-count="${recording.stillPointCount}" data-duration="${recording.duration}" data-frames="${recording.frameCount}"${recording.map ? " data-has-map" : ""}${recording.stream ? " data-has-stream" : ""}${coneOverlay(recording)}`;
+  }
+
   function replayPlayer(recording, inline = false) {
     const poster = recording.poster && !inline;
     return `<section class="replay" aria-label="LiDAR playback">
+        ${replayTools()}
         <div class="replay-stage"${poster ? "" : " hidden"}>
           ${poster ? scanPoster(recording) : ""}
-          <canvas class="scan replay-canvas" data-recording="${esc(recording.assetPath)}" data-point-count="${recording.stillPointCount}"${coneOverlay(recording)} aria-hidden="true"></canvas>
+          <canvas class="scan replay-canvas" ${replayData(recording)} tabindex="0" role="group" aria-label="3D LiDAR view" aria-describedby="camera-help"></canvas>
+          ${replayCameraControls()}
+          <p class="scan-status" role="status"></p>
+          <span id="camera-help" class="visually-hidden">Arrow keys rotate the view. Shift and arrows pan. Plus and minus zoom. Home resets the view. The car shows AV26’s position and heading.</span>
         </div>
         <div class="scan-controls replay-controls">
-          <p class="scan-status" role="status"></p>
           ${playButton("recording")}
           <label class="replay-seek" hidden>
             <span class="visually-hidden">Recording position</span>
             <input type="range" data-replay-seek min="0" max="0" step="1" value="0" />
             <span data-replay-time aria-hidden="true"></span>
           </label>
+          <label class="replay-quality" hidden><span>Quality</span>
+            <select data-replay-quality aria-describedby="quality-help">
+              <option value="stream">Stream</option>
+              <option value="original">Original</option>
+            </select>
+          </label>
+          <span class="visually-hidden" id="quality-help">Stream groups returns into 10 cm cells. Original loads every point and uses more data.</span>
           <button type="button" data-replay-fullscreen aria-label="Fullscreen" title="Fullscreen" hidden>
             <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
               <path d="M3 7V3h4m6 0h4v4m0 6v4h-4m-6 0H3v-4"/>
@@ -796,6 +825,7 @@ ${body}
       <path d="M2 9h14m-6-6 6 6-6 6"/>
     </svg>`;
     return `<section class="replay-carousel" id="recordings" data-replay-carousel aria-labelledby="recordings-h" aria-roledescription="carousel">
+      <a class="skip" href="#vehicle-control">Skip recordings</a>
       <div class="replay-carousel-bar">
         <h3 id="recordings-h">LiDAR recordings</h3>
         ${replays.length > 1 ? `
@@ -809,11 +839,11 @@ ${body}
       </div>
       ${replayPlayer(replays[0], true)}
       <div class="replay-cards" aria-live="polite" aria-atomic="true">
-        ${join(replays, (replay, index) => `<div class="replay-card" data-replay-card data-recording="${esc(replay.assetPath)}" data-point-count="${replay.stillPointCount}"${coneOverlay(replay)}${index ? " hidden" : ""}>
+        ${join(replays, (replay, index) => `<div class="replay-card" data-replay-card="${esc(replay.id)}" ${replayData(replay)}${index ? " hidden" : ""}>
           <div>
             <h4 data-replay-title>${esc(replay.title)}</h4>
             <span>${recordingDate(replay)} · ${replayLength(replay.duration)}</span>
-            <p>${esc(replay.description)} ${pathGuide(replay)}</p>
+            <p>${esc(replay.description)}${replay.cones ? " The markers show detected cones." : ""} ${pathGuide(replay)}</p>
           </div>
           <div class="replay-links">
             <a href="${esc(replay.href)}">Open replay</a>
