@@ -331,6 +331,7 @@
             ],
           },
           {
+            id: "vehicle-control",
             title: "Vehicle control",
             notes: [
               "I found that AV26's path follower could cut the target speed twice for one wide corner. The same error affected both the limit for that section and the limit for the whole lap. I changed the controller to use the lower of the two.",

@@ -1,0 +1,493 @@
+/* The recording carousel and standalone 3D viewer share a player. */
+.replay {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  color: var(--scan-ink);
+  background: var(--scan-bg);
+  container: player / inline-size;
+  margin-bottom: 32px;
+}
+.replay-carousel {
+  position: relative;
+  grid-column: 1 / -1;
+  min-width: 0;
+  container: recordings / inline-size;
+  scroll-margin-top: 24px;
+  border-block: 1px solid var(--grid);
+  padding-block: 18px 22px;
+}
+.replay-carousel .skip:not(:focus) {
+  clip-path: inset(50%);
+}
+.replay-carousel-bar,
+.replay-arrows:not([hidden]),
+.replay-tabs:not([hidden]),
+.replay-links {
+  display: flex;
+  align-items: center;
+  gap: 0 16px;
+  flex-wrap: wrap;
+}
+.replay-carousel-bar {
+  gap: 8px 24px;
+  margin-bottom: 14px;
+}
+.replay-carousel-bar h3 {
+  margin-right: auto;
+}
+.replay-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: 4px 28px;
+  color: var(--slate);
+  font-size: var(--small);
+}
+.replay-card[hidden] {
+  display: none;
+}
+.replay-card > :first-child {
+  flex: 1 1 28rem;
+}
+.replay-card h4 {
+  display: inline;
+  margin-right: 10px;
+  font-size: var(--body);
+  color: var(--ink);
+}
+.replay-card h4 + span {
+  display: inline-block;
+}
+.replay-card p {
+  margin-top: 4px;
+  max-width: 74ch;
+}
+.replay-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ink);
+}
+.replay-carousel .replay {
+  margin-bottom: 12px;
+}
+.replay-arrows:not([hidden]) {
+  gap: 6px;
+}
+.replay-tabs button {
+  border: 0;
+  color: var(--slate);
+}
+.replay-arrows button,
+.replay-tabs button {
+  font: inherit;
+  font-size: var(--small);
+  font-weight: var(--bold);
+  background: transparent;
+  padding: 0;
+  min-width: 44px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.replay-tabs button:is([aria-pressed="true"], :hover, :focus-visible) {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+.replay-tabs button[aria-pressed="true"] {
+  text-decoration-thickness: 2px;
+}
+.replay-arrows button {
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+  border: 1px solid var(--grid);
+}
+.replay-arrows [data-replay-step="-1"] svg {
+  transform: rotate(180deg);
+}
+.replay-arrows button:is(:hover, :focus-visible) {
+  border-color: currentColor;
+}
+@container recordings (max-width: 35rem) {
+  .replay-carousel-bar {
+    gap: 12px;
+    justify-content: space-between;
+  }
+  .replay-carousel-bar h3 {
+    flex-basis: 100%;
+  }
+  .replay-tabs:not([hidden]) {
+    column-gap: 8px;
+  }
+}
+.replay-nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  margin-bottom: 12px;
+}
+.replay-nav a {
+  display: inline-block;
+  padding: 8px 0;
+}
+.replay-nav a[aria-current] {
+  font-weight: var(--bold);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+.replay-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 2 / 1;
+  min-height: 260px;
+  overflow: hidden;
+  isolation: isolate;
+  touch-action: pan-y pinch-zoom;
+}
+.replay-stage .scan-poster,
+.replay-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.replay-controls {
+  position: relative;
+  align-self: end;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  padding: 0 12px;
+  border-top: 1px solid var(--grid);
+  min-width: 0;
+}
+.replay-controls:has(.pause[hidden]) {
+  display: none;
+}
+.replay-controls :focus-visible {
+  outline-color: var(--scan-focus);
+}
+.replay-controls [data-replay-fullscreen] {
+  cursor: pointer;
+  min-width: 44px;
+  min-height: 44px;
+  margin-left: auto;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  color: inherit;
+}
+.replay-controls [data-replay-fullscreen] svg {
+  display: block;
+  margin: auto;
+}
+.replay:not(:fullscreen) [data-replay-fullscreen] path:last-child,
+.replay:fullscreen [data-replay-fullscreen] path:first-child {
+  display: none;
+}
+.replay-controls [data-replay-fullscreen]:is(:hover, :focus-visible) {
+  color: var(--scan-focus);
+}
+.replay-seek:not([hidden]) {
+  flex: 1 1 12rem;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-inline: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.replay-seek input {
+  flex: 1;
+  min-width: 0;
+  min-height: 36px;
+  margin: 0;
+  accent-color: var(--scan-focus);
+}
+.replay-controls .scan-status:not(:empty) {
+  flex-basis: 100%;
+  padding-top: 8px;
+}
+@container player (max-width: 30rem) {
+  .replay-controls {
+    column-gap: 8px;
+  }
+  .replay-seek:not([hidden]) {
+    flex: 1 1 6rem;
+    flex-direction: column;
+    gap: 6px;
+    padding: 0 0 6px;
+  }
+  .replay-seek input {
+    width: 100%;
+    min-height: 44px;
+  }
+}
+.replay:fullscreen {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  margin: 0;
+  background: var(--scan-bg);
+  overflow: auto;
+}
+.replay:fullscreen .replay-stage {
+  min-height: 0;
+  aspect-ratio: auto;
+}
+
+.replay button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  min-height: 44px;
+  min-width: 44px;
+}
+.replay button:hover {
+  color: var(--scan-focus);
+}
+.replay :focus-visible {
+  outline: 2px solid var(--scan-focus);
+  outline-offset: -3px;
+}
+.replay-tools:not([hidden]),
+.camera-views,
+.camera-views button,
+.slam-switch:not([hidden]) {
+  display: flex;
+  align-items: center;
+}
+.replay-tools {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 12px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--grid);
+  font-weight: var(--bold);
+  font-size: var(--small);
+}
+.camera-views {
+  gap: 16px;
+}
+.camera-views button {
+  position: relative;
+  gap: 6px;
+  color: var(--scan-muted);
+}
+.camera-views [aria-pressed="true"] {
+  color: var(--scan-ink);
+}
+.camera-views [aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: currentColor;
+}
+.slam-switch {
+  gap: 9px;
+}
+.slam-switch span {
+  display: flex;
+  width: 34px;
+  height: 20px;
+  padding: 3px;
+  border: 1px solid currentColor;
+  border-radius: 12px;
+}
+.slam-switch span::before {
+  content: "";
+  width: 12px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.slam-switch[aria-checked="true"] span {
+  background: var(--scan-ink);
+  justify-content: end;
+}
+.slam-switch[aria-checked="true"] span::before {
+  background: var(--scan-bg);
+}
+.replay-canvas {
+  cursor: grab;
+  user-select: none;
+}
+.replay-canvas:active {
+  cursor: grabbing;
+}
+.replay[data-pan] .replay-canvas {
+  cursor: move;
+}
+.orbit-controls [aria-pressed="true"] {
+  background: var(--scan-ink);
+  color: var(--scan-bg);
+}
+.replay[data-camera="orbit"] .replay-canvas {
+  touch-action: none;
+}
+.replay-stage .car-layer,
+.replay-stage .cloud-layer {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.camera-controls,
+.orbit-controls,
+.map-key,
+.map-status:not(:empty) {
+  position: absolute;
+  color: var(--scan-ink);
+  border: 1px solid var(--grid);
+  background: color-mix(in srgb, var(--scan-bg) 94%, transparent);
+  font-size: var(--small);
+}
+.camera-controls:not([hidden]),
+.orbit-controls:not([hidden]),
+.map-key:not([hidden]) {
+  display: flex;
+}
+.camera-controls {
+  right: 12px;
+  top: 12px;
+  flex-direction: column;
+}
+.camera-controls button + button {
+  border-top: 1px solid var(--grid);
+}
+.camera-controls svg,
+.orbit-controls svg {
+  display: block;
+  margin: auto;
+}
+.orbit-controls {
+  left: 12px;
+  bottom: 12px;
+}
+.map-key,
+.map-status:not(:empty) {
+  left: 12px;
+  top: 12px;
+  padding: 6px 10px;
+  gap: 12px;
+  pointer-events: none;
+  line-height: 1.3;
+  max-width: calc(100% - 84px);
+}
+.map-key span {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.map-key span::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--scan-active);
+}
+.map-key span + span::before {
+  background: var(--scan-muted);
+}
+.map-key span:last-child::before {
+  height: 2px;
+  width: 14px;
+  border-radius: 0;
+  background: light-dark(#7546c9, #cfb1ff);
+}
+.camera-hint {
+  color: var(--scan-muted);
+  text-align: center;
+  flex: 1;
+}
+.camera-hint::before {
+  content: "Drag to orbit · Shift-drag to pan";
+}
+.replay[data-pan] .camera-hint::before {
+  content: "Drag to pan · Turn off Pan mode to orbit";
+}
+@media (pointer: coarse) {
+  .camera-hint::before {
+    content: "Choose Orbit to drag and pinch";
+  }
+  [data-camera="orbit"] .camera-hint::before {
+    content: "Drag to orbit · Pinch to zoom";
+  }
+}
+.replay-controls:has(.replay-seek:not([hidden])) .camera-hint {
+  display: none;
+}
+@container player (max-width: 32rem) {
+  .replay-tools {
+    padding-inline: 8px;
+    gap: 0 4px;
+  }
+  .camera-views {
+    gap: 6px;
+  }
+  .camera-views svg {
+    display: none;
+  }
+  .slam-switch {
+    gap: 5px;
+  }
+  .camera-controls {
+    top: 6px;
+    right: 6px;
+  }
+  .replay[data-camera="top"] .camera-controls {
+    top: auto;
+    bottom: 6px;
+    flex-direction: row;
+  }
+  .replay[data-camera="top"] .camera-controls button + button {
+    border-top: none;
+    border-left: 1px solid var(--grid);
+  }
+  .orbit-controls {
+    bottom: 6px;
+    left: 6px;
+  }
+  .map-key {
+    top: 6px;
+    left: 6px;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    padding: 4px 6px;
+    font-size: 0.8125rem;
+  }
+  .replay[data-camera="top"] .map-key {
+    max-width: calc(100% - 12px);
+  }
+  .camera-hint {
+    font-size: 0.8125rem;
+  }
+  .replay-controls {
+    padding-inline: 8px;
+  }
+}
+@media (forced-colors: active) {
+  .slam-switch span,
+  .map-key span::before,
+  .camera-views [aria-pressed="true"]::after {
+    forced-color-adjust: none;
+  }
+  .slam-switch span {
+    color: ButtonText;
+    background: ButtonFace;
+  }
+  .slam-switch[aria-checked="true"] span,
+  .camera-views [aria-pressed="true"]::after {
+    background: Highlight;
+  }
+  .slam-switch[aria-checked="true"] span::before {
+    background: HighlightText;
+  }
+  .orbit-controls [aria-pressed="true"] {
+    outline: 2px solid Highlight;
+    outline-offset: -5px;
+  }
+}

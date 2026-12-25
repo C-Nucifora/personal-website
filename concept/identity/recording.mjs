@@ -1,7 +1,7 @@
 // LiDAR playback. Clouds stay in laser_link. Recorded map paths use the
 // inverse of each frame's mapFromLaser transform before camera projection.
 import { decodeFrame } from "./recording/decode.mjs";
-import { near, pathTopics, view, clipPathToSensor, focalLength, project, drawCloud } from "./recording-camera.mjs";
+import { near, pathTopics, view, mapToSensor, clipPathToSensor, focalLength, project, drawCloud } from "./recording-camera.mjs";
 
 const canvas = document.querySelector(".scan");
 const button = document.querySelector(".pause");
@@ -16,6 +16,7 @@ const portraitPoster = matchMedia("(max-aspect-ratio: 3/4)");
 // The transparent canvas leaves the still visible until the first frame draws.
 const ctx = canvas.getContext("2d");
 const asset = (name) => new URL(`${canvas.dataset.recording ?? "recording"}/${name}`, import.meta.url);
+let viewer;
 
 async function fetchAsset(name, signal) {
   const response = await fetch(asset(name), { signal });
@@ -68,10 +69,15 @@ async function loadRecording(signal) {
   // Start the cloud alongside the overlays, but never draw it without them.
   signal.throwIfAborted();
   loadChunk(parts[0], manifest.frames);
-  const [paths, cones] = await Promise.all([
+  const [paths, cones, surfaces] = await Promise.all([
     manifest.paths ? loadGzipJSON(manifest.paths.data, signal) : null,
     canvas.hasAttribute("data-cone-overlay") ? loadGzipJSON("cones.json.gz", signal) : null,
+    canvas.hasAttribute("data-has-map") ? loadGzipJSON("road.json.gz", signal) : null,
   ]);
+  surfaces?.forEach(([road, bases], i) => {
+    manifest.frames[i].road = road;
+    if (cones) bases?.forEach((z, j) => { cones.frames[i].detections[j].baseZ = z; });
+  });
   return { manifest, paths, cones, parts };
 }
 
@@ -81,7 +87,7 @@ let focal = 0;
 let markerScale = 1;
 
 function screen(point) {
-  return project(point, width, height, focal);
+  return viewer ? viewer.project(point) : project(point, width, height, focal);
 }
 
 function clipToNear(a, b) {
@@ -94,11 +100,12 @@ function drawPath(poses, transform, color, dash) {
   ctx.lineWidth = 1.8 * markerScale;
   ctx.setLineDash(markerScale === 1 ? dash : dash.map((length) => length * markerScale));
   ctx.beginPath();
-  for (const polyline of clipPathToSensor(poses, transform)) {
+  const lines = viewer ? [poses.map(p => mapToSensor(p.position, transform))] : clipPathToSensor(poses, transform);
+  for (const polyline of lines) {
     let previous;
     let joined = false;
     for (const sensorPoint of polyline) {
-      const point = view(...sensorPoint);
+      const point = (viewer?.view ?? view)(...sensorPoint);
       if (previous && (previous[2] >= near || point[2] >= near)) {
         if (previous[2] < near) ctx.moveTo(...screen(clipToNear(previous, point)));
         else if (!joined) ctx.moveTo(...screen(previous));
@@ -120,7 +127,7 @@ const coneColors = {
 };
 const lightConeColors = { blue: "#1b5eb8", yellow: "#ffd43b", orange: "#a34013", unknown: "#47596b" };
 
-function drawCones(detections) {
+function drawHeroCones(detections) {
   const classified = canvas.dataset.coneOverlay === "classified";
   for (const { position, color } of detections) {
     if (classified && color === "unknown") continue;
@@ -269,14 +276,18 @@ function draw() {
   const cloud = points ?? still?.points;
   if (!cloud || !width || !height) return;
   ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
-  ctx.fillStyle = lightTheme ? "#e5edf1" : "#0b1f2a";
-  ctx.fillRect(0, 0, width, height);
-  ctx.fillStyle = lightTheme ? "#185747" : "#92d3c7";
-  ctx.globalAlpha = 0.48;
-  drawCloud(ctx, cloud, width, height, focal, markerScale);
-  ctx.globalAlpha = 1;
   const frame = points ? recording.manifest.frames[frameIndex] : null;
   const transform = frame ? frame.mapFromLaserRowMajor : still.transform;
+  if (viewer) {
+    focal = viewer.render(cloud, transform, width, height, lightTheme, (frame ?? still).road);
+  } else {
+    ctx.fillStyle = lightTheme ? "#e5edf1" : "#0b1f2a";
+    ctx.fillRect(0, 0, width, height);
+    ctx.fillStyle = lightTheme ? "#185747" : "#92d3c7";
+    ctx.globalAlpha = 0.48;
+    drawCloud(ctx, cloud, width, height, focal, markerScale);
+    ctx.globalAlpha = 1;
+  }
   if (transform) {
     for (const [topic, color, dash] of pathTopics) {
       const poses = frame
@@ -289,7 +300,11 @@ function draw() {
     }
   }
   const detections = frame ? recording.cones?.frames[frameIndex]?.detections : still.cones;
-  if (detections) drawCones(detections);
+  if (detections) {
+    if (viewer) viewer.cones(detections, lightTheme);
+    else drawHeroCones(detections);
+  }
+  viewer?.car(lightTheme);
 }
 
 function replayClock(seconds) {
@@ -513,9 +528,10 @@ new IntersectionObserver(([entry]) => {
   syncVisibility();
 }).observe(canvas);
 document.addEventListener("visibilitychange", syncVisibility);
-button.hidden = false;
 
 async function loadStill(pointCount, signal) {
+  const stage = canvas.closest(".replay-stage");
+  stage.setAttribute("aria-busy", "true");
   try {
     const [bytes, overlay] = await Promise.all([
       loadClouds("still.bin.br", pointCount * 12, { signal }),
@@ -528,6 +544,8 @@ async function loadStill(pointCount, signal) {
     if (signal.aborted) return;
     console.warn("LiDAR still:", error);
     if (!loading && !recording && !loadFailed) status.textContent = "Preview unavailable. Press Play to try the recording.";
+  } finally {
+    if (!signal.aborted) stage.removeAttribute("aria-busy");
   }
 }
 
@@ -537,8 +555,20 @@ window.watchSiteTheme((theme) => {
 });
 
 if (seek) {
+  const { createReplayView } = await import("./replay-view.mjs");
+  viewer = createReplayView(ctx, draw, async signal => {
+    const response = await fetchAsset("map.bin.br", signal);
+    return new Response(decodedStream(response, "brotli")).arrayBuffer();
+  }, async () => {
+    const response = await fetch(new URL("recording/a48-exterior.bin.br", import.meta.url));
+    if (!response.ok) throw new Error("Car unavailable");
+    return new Response(decodedStream(response, "brotli")).arrayBuffer();
+  });
   canvas.closest(".replay-stage").hidden = false;
-  if (!carousel) loadStill(Number(canvas.dataset.pointCount), selection.signal);
+  if (!carousel) {
+    viewer.reset();
+    loadStill(Number(canvas.dataset.pointCount), selection.signal);
+  }
 }
 
 hero?.querySelector(".skip-replay").addEventListener("click", (event) => {
@@ -578,6 +608,8 @@ if (carousel) {
     slides.forEach((item) => { item.hidden = item !== slide; });
     choices.forEach((choice, position) => choice.setAttribute("aria-pressed", String(position === index)));
     canvas.dataset.recording = slide.dataset.recording;
+    canvas.toggleAttribute("data-has-map", slide.hasAttribute("data-has-map"));
+    viewer.reset();
     if (slide.hasAttribute("data-cone-overlay")) canvas.dataset.coneOverlay = slide.dataset.coneOverlay;
     else delete canvas.dataset.coneOverlay;
     const title = slide.querySelector("[data-replay-title]").textContent;
@@ -585,7 +617,7 @@ if (carousel) {
     loadStill(Number(slide.dataset.pointCount), signal);
   }
 
-  const step = (offset) => select((active + offset + slides.length) % slides.length);
+  const step = (offset, from = active) => select((from + offset + slides.length) % slides.length);
   if (slides.length > 1) {
     const arrows = carousel.querySelector("[data-replay-arrows]");
     const tabs = carousel.querySelector("[data-replay-tabs]");
@@ -599,7 +631,8 @@ if (carousel) {
       if (!inTabs && !inArrows) return;
       if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
         event.preventDefault();
-        step(event.key === "ArrowRight" ? 1 : -1);
+        const start = inTabs ? choices.indexOf(event.target.closest("button")) : active;
+        step(event.key === "ArrowRight" ? 1 : -1, start);
         if (inTabs) choices[active].focus();
       } else if (inTabs && (event.key === "Home" || event.key === "End")) {
         event.preventDefault();
@@ -609,8 +642,8 @@ if (carousel) {
     });
     let touchStart;
     const stage = canvas.closest(".replay-stage");
-    stage.addEventListener("touchstart", ({ touches }) => {
-      touchStart = touches.length === 1 ? touches[0] : undefined;
+    stage.addEventListener("touchstart", ({ touches, target }) => {
+      touchStart = !viewer.exploring && target === canvas && touches.length === 1 ? touches[0] : undefined;
     }, { passive: true });
     stage.addEventListener("touchend", ({ changedTouches }) => {
       if (!touchStart) return;
@@ -622,5 +655,8 @@ if (carousel) {
     stage.addEventListener("touchcancel", () => { touchStart = undefined; });
   }
 
-  select(0);
+  const requested = new URLSearchParams(location.search).get("run");
+  select(Math.max(0, slides.findIndex(slide => slide.dataset.replayCard === requested)));
 }
+
+button.hidden = false;

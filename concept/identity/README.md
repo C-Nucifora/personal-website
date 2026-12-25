@@ -187,16 +187,50 @@ starts the recording download. Skipping the replay or moving the player
 off screen cancels an unfinished transfer. Switching themes repaints the
 current frame, even when paused. The simulated scan also starts with a still.
 
-The AV26 perception topic on the UQ Racing page places the LiDAR recordings
-(`uq-racing.html#recordings`) directly below its notes. The carousel
-draws a scan for the selected run in the active theme. Standalone replay
-pages also show the themed still before Play. The build
-prefers a scan with visible blue and yellow cones and a recorded planner path
-and exports its still and matching overlays. These players fetch the full
-recording on Play. Controls sit over the lower right of the scan on desktop
-and below it on narrow screens, with a seek slider and fullscreen where supported.
+### Explore the AV26 recordings
 
-All players stream the original XYZ points and draw at the recorded timestamps.
+The carousel at `uq-racing.html#recordings` follows Perception. Each run
+opens on one 3D scan with the matching overlays. The build prefers a scan
+with blue and yellow cones and a recorded planner path. You can move the
+camera before pressing Play. The standalone pages use the same viewer.
+Their back links restore the selected run, including Skidpad for the
+full four-lap replay.
+
+- Follow keeps the camera behind the car. Orbit lets you drag around it.
+  Top looks straight down.
+- On a phone, swipe between recordings in Follow or Top. In Orbit,
+  drag to rotate, pinch to zoom or move two fingers together to pan.
+- With the canvas focused, use the arrow keys to rotate, Shift and the
+  arrows to pan, plus or minus to zoom and Home to reset. The buttons
+  also support rotation, panning, zoom and reset without dragging.
+- SLAM map opens a top view of the entire selected recording, even before
+  Play. Grey points show the map, green points show the current scan and
+  the purple line traces the driven route. Choose Follow or Orbit for a
+  closer view. Switching the map off restores the previous camera.
+
+The build uses each scan's recorded `mapFromLaserRowMajor` transform to
+align the points. It stores one point per occupied 20 cm grid cell and
+the full sequence of car positions in `recording/runs/<id>/map.bin.br`.
+The browser fetches this file the first time you enable the map for that
+run. It uses WebGL when available and falls back to Canvas if the browser
+blocks, emulates or loses the WebGL context. A recording without a valid
+pose for every scan still supports 3D navigation with the map switch hidden.
+
+The build fits a road plane to the returns near the car. It estimates
+each cone's base from the surrounding pavement, using other scans of the
+same cone or the fitted plane where coverage is sparse. The tyres and
+planner paths use the same plane. These heights are estimates.
+
+The viewer draws AV26 from a simplified A48 exterior and a WebP texture.
+Keep the Blender scene, rig, source mesh and CAD out of the site.
+`cars/a48-exterior.bin.br` contains two little-endian Uint32 counts for
+vertices and indices, followed by 16-byte vertices and Uint16 indices.
+Each vertex holds three Int16 coordinates in millimetres, three signed
+normal bytes, one ambient light byte, two Uint16 texture coordinates,
+a material byte and a padding byte. Both renderers use this buffer.
+The heading arrow marks the car while the model loads.
+
+Play streams the original XYZ points at the recorded timestamps.
 The first cloud loads alongside the overlays. Playback starts when the measured
 transfer rate for both bytes and complete frames suggests the rest of the part
 can arrive in time. A paused seek needs only the requested frame. For runs
