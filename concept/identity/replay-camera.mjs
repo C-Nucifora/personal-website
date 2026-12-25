@@ -30,6 +30,37 @@ export function transform(m, x, y, z) {
   ];
 }
 
+function unit(x, y, z) {
+  const length = Math.hypot(x, y, z);
+  return [x / length, y / length, z / length];
+}
+
+function cross([x, y, z], [a, b, c]) {
+  return [y * c - z * b, z * a - x * c, x * b - y * a];
+}
+
+// Rebuild perpendicular axes so transposing the rotation remains a valid
+// inverse on a slope and between two successive recorded orientations.
+function vehicleAxes(forward, normal, x, y, z) {
+  const f = unit(...forward);
+  const r = unit(...cross(f, normal));
+  const u = cross(r, f);
+  return [r[0], f[0], u[0], x, r[1], f[1], u[1], y, r[2], f[2], u[2], z];
+}
+
+function ground([a, b, c] = [0, 0, -1.05]) {
+  return vehicleAxes([0, 1, b], [-a, -b, 1], 0, 0, c);
+}
+
+function carPose(pose, road, next, fraction) {
+  const from = compose(pose, ground(road));
+  if (!fraction || !next?.mapFromLaserRowMajor) return from;
+  const to = compose(next.mapFromLaserRowMajor, ground(next.road));
+  const blend = i => from[i] + (to[i] - from[i]) * fraction;
+  return vehicleAxes([blend(1), blend(5), blend(9)], [blend(2), blend(6), blend(10)],
+    blend(3), blend(7), blend(11));
+}
+
 // Fit the driven route, including the turns, rather than distant reflections.
 export function routeBounds(route) {
   const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
@@ -45,15 +76,15 @@ export function cameraState(mode, mapped) {
     mode, fixed: mapped && mode === "top", zoom: 1, panX: 0, panY: 0,
     yaw: mode === "orbit" ? -0.68 : 0,
     elevation: mode === "top" ? Math.PI / 2 : mode === "orbit" ? 0.52 : 0.34,
-    target: mode === "follow" ? [0, 3.9, -0.9] : [0, 0.65, -0.75],
+    target: mode === "follow" ? [0, 3.9, 0.15] : [0, 0.65, 0.3],
     distance: mode === "follow" ? 10.5 : mode === "top" ? 20 : 7.8,
   };
 }
 
-export function projection(state, width, height, pose, map) {
+export function projection(state, width, height, pose, map, road, next, fraction) {
   const focal = Math.min(width, height * 1.25);
   let { yaw, distance, target } = state;
-  const fixed = state.fixed && map && pose;
+  const fixed = Boolean(state.fixed && map && pose);
   if (fixed) {
     const { centre, size: [x, y] } = map.bounds;
     const turn = (width > height) !== (x > y);
@@ -72,10 +103,14 @@ export function projection(state, width, height, pose, map) {
     ...row(s * up, c * up, ahead, -state.panY * height * distance / focal),
     ...row(s * ahead, c * ahead, -up, distance),
   ]);
-  const local = fixed ? compose(eye, pose) : eye;
-  const world = fixed ? eye : pose && map ? compose(eye, inverse(pose)) : null;
+  // The scanner data stays at its recorded pose. Only the vehicle and a
+  // camera attached to it move between scans. The overview stays fixed.
+  const car = pose && carPose(pose, road, next, fraction);
+  const world = fixed ? eye : car && compose(eye, inverse(car));
+  const vehicle = fixed ? compose(eye, car) : eye;
+  const local = world ? compose(world, pose) : compose(eye, inverse(ground(road)));
   function project([x, y, depth]) {
     return [width / 2 + x * focal / depth, height / 2 - y * focal / depth];
   }
-  return { local, world, focal, width, height, project, distance: baseDistance };
+  return { local, world, vehicle, fixed, focal, width, height, project, distance: baseDistance };
 }

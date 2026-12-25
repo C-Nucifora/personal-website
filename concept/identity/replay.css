@@ -1,5 +1,6 @@
 /* The recording carousel and standalone 3D viewer share a player. */
 .replay {
+  --scan-active: light-dark(#005747, #61ffd1);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   color: var(--scan-ink);
@@ -168,6 +169,9 @@
 .replay-controls :focus-visible {
   outline-color: var(--scan-focus);
 }
+.replay-controls .pause {
+  flex: 0 0 5.75rem;
+}
 .replay-controls [data-replay-fullscreen] {
   cursor: pointer;
   min-width: 44px;
@@ -205,23 +209,64 @@
   margin: 0;
   accent-color: var(--scan-focus);
 }
-.replay-controls .scan-status:not(:empty) {
-  flex-basis: 100%;
-  padding-top: 8px;
+.replay-seek [data-replay-time] {
+  min-width: 12ch;
+  text-align: right;
+  white-space: nowrap;
 }
-@container player (max-width: 30rem) {
+.replay-quality:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--scan-muted);
+}
+.replay-quality select {
+  cursor: pointer;
+  font: inherit;
+  font-weight: var(--bold);
+  color: var(--scan-ink);
+  background-color: var(--scan-bg);
+  min-height: 44px;
+  border: 0;
+  padding-inline: 4px;
+}
+.replay-stage .scan-status:not(:empty) {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 24px);
+  padding: 6px 10px;
+  border: 1px solid var(--grid);
+  background: var(--scan-bg);
+  font-size: var(--small);
+  text-align: center;
+  pointer-events: none;
+}
+.replay[data-camera="orbit"] .scan-status:not(:empty) {
+  bottom: 64px;
+}
+@container player (max-width: 36rem) {
   .replay-controls {
     column-gap: 8px;
   }
+  .replay-quality:not([hidden]) {
+    margin-inline: auto;
+  }
   .replay-seek:not([hidden]) {
-    flex: 1 1 6rem;
-    flex-direction: column;
-    gap: 6px;
-    padding: 0 0 6px;
+    order: -1;
+    flex-basis: 100%;
+    padding: 0;
   }
   .replay-seek input {
-    width: 100%;
     min-height: 44px;
+  }
+  .replay-controls [data-replay-fullscreen] {
+    margin-left: 0;
+  }
+  .replay[data-camera="top"] .scan-status:not(:empty) {
+    bottom: 64px;
   }
 }
 .replay:fullscreen {
@@ -401,6 +446,7 @@
 .camera-hint {
   color: var(--scan-muted);
   text-align: center;
+  font-weight: 400;
   flex: 1;
 }
 .camera-hint::before {
@@ -417,8 +463,10 @@
     content: "Drag to orbit · Pinch to zoom";
   }
 }
-.replay-controls:has(.replay-seek:not([hidden])) .camera-hint {
-  display: none;
+@container player (max-width: 40rem) {
+  .camera-hint {
+    display: none;
+  }
 }
 @container player (max-width: 32rem) {
   .replay-tools {
@@ -462,11 +510,14 @@
   .replay[data-camera="top"] .map-key {
     max-width: calc(100% - 12px);
   }
-  .camera-hint {
-    font-size: 0.8125rem;
-  }
   .replay-controls {
     padding-inline: 8px;
+  }
+}
+@container player (max-width: 20rem) {
+  .replay-quality span {
+    position: absolute;
+    clip-path: inset(50%);
   }
 }
 @media (forced-colors: active) {

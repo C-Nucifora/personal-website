@@ -718,7 +718,7 @@ ${body}
       <section class="case-body" aria-labelledby="scene-h">
         <div class="case-notes">
           <h2 id="scene-h">What you’re seeing</h2>
-          <p>Each point is a LiDAR return.${recording.cones ? " Cone markers sit on the road surface estimated from the scans." : ""} The model shows AV26 in its A48 livery.</p>
+          <p>${recording.stream ? "Stream groups LiDAR returns into 10 cm cells. Choose Original to see every return." : "Each point is a LiDAR return."}${recording.cones ? " Cone markers sit on the road surface estimated from the scans." : ""} The model shows AV26 in its A48 livery.</p>
           ${recording.map ? "<p>The SLAM map uses the recorded position and orientation of the car to align scans from the whole run. The highlighted points are the current scan.</p>" : ""}
           ${recording.pathStyles.length ? `<p>${pathGuide(recording)} The alignment is approximate.</p>` : ""}
         </div>
@@ -753,6 +753,7 @@ ${body}
             <button type="button" data-view="orbit" aria-pressed="false">${icon("M5 9a8 8 0 1 1 0 6M3 8v4h4m-4 0c0 4 18 4 18 0M12 10v.1")}Orbit</button>
             <button type="button" data-view="top" aria-pressed="false">${icon("M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5m9-7 3 8-3-1-3 1z")}Top</button>
           </div>
+          <span class="camera-hint" aria-hidden="true"></span>
           <button type="button" class="slam-switch" data-slam role="switch" aria-checked="false" aria-describedby="slam-help" hidden>SLAM map<span aria-hidden="true"></span></button>
           <span class="visually-hidden" id="slam-help">Align scans from the whole run using the car's recorded positions. The current scan stays highlighted.</span>
         </div>`;
@@ -776,25 +777,35 @@ ${body}
           <p class="map-status" role="status"></p>`;
   }
 
+  function replayData(recording) {
+    return `data-recording="${esc(recording.assetPath)}" data-point-count="${recording.stillPointCount}" data-duration="${recording.duration}" data-frames="${recording.frameCount}"${recording.map ? " data-has-map" : ""}${recording.stream ? " data-has-stream" : ""}${coneOverlay(recording)}`;
+  }
+
   function replayPlayer(recording, inline = false) {
     const poster = recording.poster && !inline;
     return `<section class="replay" aria-label="LiDAR playback">
         ${replayTools()}
         <div class="replay-stage"${poster ? "" : " hidden"}>
           ${poster ? scanPoster(recording) : ""}
-          <canvas class="scan replay-canvas" data-recording="${esc(recording.assetPath)}" data-point-count="${recording.stillPointCount}"${recording.map ? " data-has-map" : ""}${coneOverlay(recording)} tabindex="0" role="group" aria-label="3D LiDAR view" aria-describedby="camera-help"></canvas>
+          <canvas class="scan replay-canvas" ${replayData(recording)} tabindex="0" role="group" aria-label="3D LiDAR view" aria-describedby="camera-help"></canvas>
           ${replayCameraControls()}
+          <p class="scan-status" role="status"></p>
           <span id="camera-help" class="visually-hidden">Arrow keys rotate the view. Shift and arrows pan. Plus and minus zoom. Home resets the view. The car shows AV26’s position and heading.</span>
         </div>
         <div class="scan-controls replay-controls">
-          <p class="scan-status" role="status"></p>
           ${playButton("recording")}
-          <span class="camera-hint" aria-hidden="true"></span>
           <label class="replay-seek" hidden>
             <span class="visually-hidden">Recording position</span>
             <input type="range" data-replay-seek min="0" max="0" step="1" value="0" />
             <span data-replay-time aria-hidden="true"></span>
           </label>
+          <label class="replay-quality" hidden><span>Quality</span>
+            <select data-replay-quality aria-describedby="quality-help">
+              <option value="stream">Stream</option>
+              <option value="original">Original</option>
+            </select>
+          </label>
+          <span class="visually-hidden" id="quality-help">Stream groups returns into 10 cm cells. Original loads every point and uses more data.</span>
           <button type="button" data-replay-fullscreen aria-label="Fullscreen" title="Fullscreen" hidden>
             <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
               <path d="M3 7V3h4m6 0h4v4m0 6v4h-4m-6 0H3v-4"/>
@@ -828,7 +839,7 @@ ${body}
       </div>
       ${replayPlayer(replays[0], true)}
       <div class="replay-cards" aria-live="polite" aria-atomic="true">
-        ${join(replays, (replay, index) => `<div class="replay-card" data-replay-card="${esc(replay.id)}" data-recording="${esc(replay.assetPath)}" data-point-count="${replay.stillPointCount}"${replay.map ? " data-has-map" : ""}${coneOverlay(replay)}${index ? " hidden" : ""}>
+        ${join(replays, (replay, index) => `<div class="replay-card" data-replay-card="${esc(replay.id)}" ${replayData(replay)}${index ? " hidden" : ""}>
           <div>
             <h4 data-replay-title>${esc(replay.title)}</h4>
             <span>${recordingDate(replay)} · ${replayLength(replay.duration)}</span>

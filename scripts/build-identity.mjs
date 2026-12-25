@@ -139,7 +139,7 @@ async function readRecording(directory, { overview = false } = {}) {
   const cloudFiles = manifest.chunks ?? [manifest.data];
   if (
     !cloudFiles.length || new Set(cloudFiles).size !== cloudFiles.length ||
-    !cloudFiles.every((file) => /^[a-z0-9-]+\.bin\.br$/.test(file) && !["still.bin.br", "map.bin.br"].includes(file)) ||
+    !cloudFiles.every((file) => /^[a-z0-9-]+\.bin\.br$/.test(file) && !/^(still|map|stream-\d+)\.bin\.br$/.test(file)) ||
     (manifest.paths && manifest.paths.data !== "paths.json.gz") ||
     !Array.isArray(manifest.frames) || !manifest.frames.length ||
     !Number.isFinite(manifest.durationSeconds)
@@ -216,7 +216,7 @@ async function readRecording(directory, { overview = false } = {}) {
   if (coneAsset) assets.push("cones.json.gz");
   return {
     directory,
-    map: map?.finish(),
+    ...map?.finish(),
     assets,
     assetPath: "recording",
     sizeMB: sizes.reduce((count, size) => count + size, coneAsset?.length ?? 0) / 1e6,
@@ -410,11 +410,15 @@ for (const replay of replays) {
   files.set(`${replay.assetPath}/still.bin.br`, still.bytes);
   files.set(`${replay.assetPath}/still.json`, JSON.stringify(still.overlay));
   if (replay.map) {
+    files.set(`${replay.assetPath}/map.bin.br`, replay.map);
+    const { durationSeconds, paths } = replay.manifest;
+    const index = { durationSeconds, paths, ...replay.stream.manifest };
+    files.set(`${replay.assetPath}/stream.json.gz`, gzipSync(JSON.stringify(index)));
+    for (const [name, data] of replay.stream.files) files.set(`${replay.assetPath}/${name}`, data);
     const surfaces = replay.manifest.frames.map(({ road }, i) =>
       [road, replay.coneFrames?.[i].detections.map(({ baseZ }) => baseZ)]);
     files.set(`${replay.assetPath}/road.json.gz`, gzipSync(JSON.stringify(surfaces)));
   }
-  if (replay.map) files.set(`${replay.assetPath}/map.bin.br`, replay.map);
   files.set(replay.href, site.replayPage(CN, replay, replays));
   if (replay.assetPath !== "recording")
     for (const file of replay.assets)

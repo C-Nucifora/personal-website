@@ -5,6 +5,15 @@ import { canvasCar } from "./replay-car-canvas.mjs";
 import { near } from "./recording-camera.mjs";
 import { compose, transform } from "./replay-camera.mjs";
 
+// Scale the exterior and its shadows about the car's centre on the road.
+const displayScale = 0.85;
+const centreY = 0.63;
+const modelToVehicle = [
+  displayScale, 0, 0, 0,
+  0, displayScale, 0, centreY * (1 - displayScale),
+  0, 0, displayScale, 0,
+];
+
 const vertex = `
   attribute vec3 position, normal;
   attribute float exposure, material;
@@ -127,7 +136,7 @@ function shadow(ctx, camera, matrix, x, y, w, h, opacity) {
 }
 
 function locator(ctx, camera, matrix, light, arrow) {
-  const centre = transform(matrix, 0, 0.63, 0.2);
+  const centre = transform(matrix, 0, centreY, 0.2);
   if (centre[2] < near) return;
   const [x, y] = camera.project(centre);
   const [u, v] = camera.project(transform(matrix, 0, 1.6, 0.2));
@@ -200,9 +209,9 @@ export function carLayer(ctx, redraw, loadMesh) {
       last = null;
       layer.hidden = true;
     },
-    draw(camera, [a, b, c], light) {
-      const matrix = compose(camera.vehicle ?? camera.local, [1,0,-a,0, 0,1,-b,0, a,b,1,c]);
-      const depth = transform(matrix, 0, 0.63, 0.2)[2];
+    draw(camera, light) {
+      const matrix = compose(camera.vehicle, modelToVehicle);
+      const depth = transform(matrix, 0, centreY, 0.2)[2];
       const ready = draw || fallback;
       if (depth > 0 && (!ready || camera.focal / depth < 12))
         locator(ctx, camera, matrix, light, !ready);

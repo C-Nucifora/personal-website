@@ -1,6 +1,25 @@
-import { brotliCompressSync } from "node:zlib";
+import { brotliCompressSync, constants } from "node:zlib";
 import { roadHeight } from "../concept/identity/replay-road.mjs";
 import { transform } from "../concept/identity/replay-camera.mjs";
+import { mapToSensor } from "../concept/identity/recording-camera.mjs";
+
+// A fixed course can repeat the same labels in every sweep. Store them
+// once only if the reverse transform recovers every colour and position.
+function courseLabels(frames, cones) {
+  if (!cones?.[0].detections.length) return;
+  const labels = cones[0].detections.map(({ color, position }) => ({
+    color, position: transform(frames[0].mapFromLaserRowMajor, ...position),
+  }));
+  for (const [i, { detections }] of cones.entries()) {
+    if (detections.length !== labels.length) return;
+    for (const [j, { color, position }] of detections.entries()) {
+      if (color !== labels[j].color) return;
+      const sensor = mapToSensor(labels[j].position, frames[i].mapFromLaserRowMajor);
+      if (!sensor.every((v, axis) => Math.abs(v - position[axis]) < 1e-6)) return;
+    }
+  }
+  return labels;
+}
 
 // Fit z = ax + by + c in laser coordinates. The nearby strip of tarmac
 // follows the car's roll and pitch. Refit without kerbs and cone returns.
@@ -82,8 +101,10 @@ function groundCones(points, detections, road, pose, observations) {
   });
 }
 
-// Only the overview uses a grid. Each live sweep keeps its original Float32 XYZ.
-const spacing = 0.2;
+// The overview spans the whole drive. The denser playback grid is local
+// to each sweep. Original quality still uses the untouched Float32 data.
+const mapSpacing = 0.2;
+const streamSpacing = 0.1;
 const base = 65536;
 const bias = base / 2;
 
@@ -99,32 +120,35 @@ function decodeScan(bytes) {
   return xyz;
 }
 
+function cell(x, y, z, spacing) {
+  const a = bias + Math.round(x / spacing);
+  const b = bias + Math.round(y / spacing);
+  const c = bias + Math.round(z / spacing);
+  // Three unsigned 16-bit coordinates fit exactly in one JS number.
+  if (!(a >= 0 && a < base && b >= 0 && b < base && c >= 0 && c < base))
+    throw new Error("Invalid or out-of-range LiDAR grid position");
+  return (a * base + b) * base + c;
+}
+
 function addScan(cells, xyz, pose, origin) {
+  const scan = new Set();
   const dx = pose[3] - origin[3];
   const dy = pose[7] - origin[7];
   const dz = pose[11] - origin[11];
   for (let i = 0; i < xyz.length; i += 3) {
     const x = xyz[i], y = xyz[i + 1], z = xyz[i + 2];
-    const a = bias + Math.round((pose[0] * x + pose[1] * y + pose[2] * z + dx) / spacing);
-    const b = bias + Math.round((pose[4] * x + pose[5] * y + pose[6] * z + dy) / spacing);
-    const c = bias + Math.round((pose[8] * x + pose[9] * y + pose[10] * z + dz) / spacing);
-    // Three unsigned 16-bit coordinates fit exactly in one JS number.
-    if (!(a >= 0 && a < base && b >= 0 && b < base && c >= 0 && c < base))
-      throw new Error("Invalid or out-of-range LiDAR map position");
-    cells.add((a * base + b) * base + c);
+    scan.add(cell(x, y, z, streamSpacing));
+    cells.add(cell(
+      pose[0] * x + pose[1] * y + pose[2] * z + dx,
+      pose[4] * x + pose[5] * y + pose[6] * z + dy,
+      pose[8] * x + pose[9] * y + pose[10] * z + dz, mapSpacing,
+    ));
   }
+  return scan;
 }
 
-function encode(cells, poses) {
-  // Two Float32 header words, then one XYZ scanner position per frame.
-  // The remaining three Int16 planes contain sorted, delta-coded grid cells.
-  const header = 2 + poses.length * 3;
-  const data = new ArrayBuffer(4 * header + 6 * cells.size);
-  const track = new Float32Array(data, 0, header);
-  track.set([spacing, poses.length]);
-  poses.forEach((pose, i) => track.set([pose[3], pose[7], pose[11]], 2 + i * 3));
+function writeGrid(cells, planes) {
   const sorted = Float64Array.from(cells).sort();
-  const planes = new Int16Array(data, 4 * header);
   let x = 0, y = 0, z = 0;
   for (let i = 0; i < sorted.length; i++) {
     const key = sorted[i];
@@ -138,7 +162,53 @@ function encode(cells, poses) {
     y = b;
     z = c;
   }
+}
+
+function encode(cells, poses) {
+  // Two Float32 header words, then one XYZ scanner position per frame.
+  const header = 2 + poses.length * 3;
+  const data = new ArrayBuffer(4 * header + 6 * cells.size);
+  const track = new Float32Array(data, 0, header);
+  track.set([mapSpacing, poses.length]);
+  poses.forEach((pose, i) => track.set([pose[3], pose[7], pose[11]], 2 + i * 3));
+  writeGrid(cells, new Int16Array(data, 4 * header));
   return brotliCompressSync(new Uint8Array(data));
+}
+
+// Group by recorded time so a seek can request the relevant second directly.
+// Compress each part as we go. Only one second of uncompressed grids is held.
+function replayStream() {
+  const chunks = [], frames = [], files = new Map();
+  const grids = [];
+  let second, byteOffset = 0;
+  function flush() {
+    if (!grids.length) return;
+    const name = `stream-${String(chunks.length).padStart(3, "0")}.bin.br`;
+    files.set(name, brotliCompressSync(Buffer.concat(grids), {
+      params: { [constants.BROTLI_PARAM_QUALITY]: 5 },
+    }));
+    chunks.push(name);
+    grids.length = 0;
+    byteOffset = 0;
+  }
+  return {
+    append({ timeSeconds, mapFromLaserRowMajor, pathEvents }, scan) {
+      if (Math.floor(timeSeconds) !== second) flush();
+      second = Math.floor(timeSeconds);
+      const grid = new Int16Array(3 * scan.size);
+      writeGrid(scan, grid);
+      frames.push({
+        timeSeconds, mapFromLaserRowMajor, pathEvents, chunk: chunks.length,
+        pointCount: scan.size, byteOffset, byteLength: grid.byteLength,
+      });
+      byteOffset += grid.byteLength;
+      grids.push(Buffer.from(grid.buffer));
+    },
+    finish() {
+      flush();
+      return { files, manifest: { gridSpacing: streamSpacing, frames, chunks } };
+    },
+  };
 }
 
 export function createReplayMap(frames, coneFrames) {
@@ -147,6 +217,7 @@ export function createReplayMap(frames, coneFrames) {
     return null;
 
   const cells = new Set();
+  const stream = replayStream();
   const observations = new Map(), surfaces = [];
   let index = 0;
   let frame;
@@ -155,7 +226,7 @@ export function createReplayMap(frames, coneFrames) {
     write(bytes) {
       let start = 0;
       while (start < bytes.length) {
-        while (frames[index]?.byteLength === 0) index++;
+        while (frames[index]?.byteLength === 0) stream.append(frames[index++], new Set());
         frame ??= Buffer.allocUnsafe(frames[index].byteLength);
         const count = bytes.copy(frame, offset, start);
         start += count;
@@ -163,7 +234,7 @@ export function createReplayMap(frames, coneFrames) {
         if (offset === frame.length) {
           const points = decodeScan(frame);
           const pose = poses[index];
-          addScan(cells, points, pose, poses[0]);
+          stream.append(frames[index], addScan(cells, points, pose, poses[0]));
           const road = fitRoad(points);
           const detections = coneFrames?.[index].detections ?? [];
           surfaces[index] = { road, bases: groundCones(points, detections, road, pose, observations) };
@@ -174,6 +245,8 @@ export function createReplayMap(frames, coneFrames) {
       }
     },
     finish() {
+      while (frames[index]?.byteLength === 0) stream.append(frames[index++], new Set());
+      if (index !== frames.length) throw new Error("Incomplete LiDAR frames");
       for (const heights of observations.values()) heights.sort((a, b) => a - b);
       for (const [i, surface] of surfaces.entries()) {
         if (!surface) continue;
@@ -182,7 +255,9 @@ export function createReplayMap(frames, coneFrames) {
           coneFrames[i].detections[j].baseZ = height();
         });
       }
-      return encode(cells, poses);
+      const playback = stream.finish();
+      playback.manifest.courseLabels = courseLabels(frames, coneFrames);
+      return { map: encode(cells, poses), stream: playback };
     },
   };
 }

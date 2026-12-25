@@ -219,9 +219,13 @@ pose for every scan still supports 3D navigation with the map switch hidden.
 The build fits a road plane to the returns near the car. It estimates
 each cone's base from the surrounding pavement, using other scans of the
 same cone or the fitted plane where coverage is sparse. The tyres and
-planner paths use the same plane. These heights are estimates.
+planner paths use the same plane. These heights are estimates. When
+successive scans label the same cone at the same map coordinates, the
+marker moves smoothly between the two estimated ground positions.
 
 The viewer draws AV26 from a simplified A48 exterior and a WebP texture.
+The car and its shadows appear at 85% scale. The scan, cones and route
+keep their recorded scale.
 Keep the Blender scene, rig, source mesh and CAD out of the site.
 `cars/a48-exterior.bin.br` contains two little-endian Uint32 counts for
 vertices and indices, followed by 16-byte vertices and Uint16 indices.
@@ -230,12 +234,24 @@ normal bytes, one ambient light byte, two Uint16 texture coordinates,
 a material byte and a padding byte. Both renderers use this buffer.
 The heading arrow marks the car while the model loads.
 
-Play streams the original XYZ points at the recorded timestamps.
-The first cloud loads alongside the overlays. Playback starts when the measured
-transfer rate for both bytes and complete frames suggests the rest of the part
-can arrive in time. A paused seek needs only the requested frame. For runs
-split across files, the player keeps the current part and preloads the next one.
-Switching runs discards both and cancels any pending requests.
+The opening scan uses the original XYZ points. Playback defaults to Stream
+for runs with recorded poses. The build groups each scan into 10 cm cells
+and writes the occupied cells in one-second files. `stream.json.gz` indexes
+the frames. Original reads the full-resolution files in `manifest.json`.
+Both options use the same timestamps, recorded poses, paths and detections.
+When the same course labels recur throughout a run, the build stores
+them once in the Stream index. It verifies the position and colour of
+every detection before replacing the per-scan lists.
+Between scans the viewer interpolates the car's position and orientation.
+Follow and Orbit move with it. The points stay at their measured positions.
+The map overview keeps the camera fixed as the car moves along the route.
+
+Drag the timeline before or during playback to load the part containing
+that frame. Changing quality keeps the selected frame, camera and map.
+While the player is visible and playing, Stream fetches successive parts
+and keeps them for seeking or replay. Original buffers the current file
+and the next one. Switching runs releases those buffers and cancels
+pending transfers.
 
 Without `SWEEP_RECORDING_DIR`, the hero builds the simulation and omits the recordings.
 
