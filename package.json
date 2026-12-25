@@ -20,7 +20,7 @@
     "@eslint/js": "^10",
     "eslint": "^10",
     "globals": "^16.4.0",
-    "playwright": "^1.63.0"
+    "playwright": "^1.66.1"
   },
   "overrides": {
     "@vercel/cli-config@0.3.1": {
