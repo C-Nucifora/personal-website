@@ -210,9 +210,9 @@
         resume: {
           title: "Electric car",
           bullets: [
-            "Built and soldered IZZE harnesses for three ride height sensors and two tyre temperature sensors.",
-            "Wrote M1 code to read 16 temperature bands per front tyre and calculate pitch, roll and heave.",
-            "Rewired five inputs to the C125 dash and tested for pedal timeouts and steering sensor faults.",
+            "Wrote M1 code for three ride height sensors and two 16-channel tyre temperature sensors.",
+            "Rerouted at least five sensors to the MoTeC C125 dash during EV26's midyear harness rebuild.",
+            "Configured the C125 to send all sensor readings back to the M1 ECU over CAN.",
           ],
         },
         caption: "Electric · E42",
@@ -221,7 +221,7 @@
           {
             layout: "overview",
             notes: [
-              "I integrated additional IZZE sensors on EV26 and reworked the wiring and software for the MoTeC C125 dash.",
+              "I integrated EV26's ride height and tyre temperature sensors and helped rebuild the car's wiring harness.",
             ],
             details: [
               {
@@ -236,7 +236,8 @@
             title: "Ride height",
             layout: "sensor",
             notes: [
-              "Three IZZE IRRHS sensors measure the distance to the track, one at the front and two at the rear. I built the harness and wrote the MoTeC M1 code that calculates pitch, roll and heave. Those readings show us how far the nose dips under braking and how much the car rolls in a corner.",
+              "Three IZZE IRRHS sensors measure the distance to the track, one at the front and two at the rear. Those readings show how far the nose dips under braking and how much the car rolls in a corner.",
+              "I wrote the MoTeC M1 code to integrate all three sensors.",
             ],
             details: [
               {
@@ -251,7 +252,8 @@
             title: "Tyre temperature",
             layout: "sensor",
             notes: [
-              "We can compare temperatures at the inside edge, centre and outside edge of each front tyre on both slicks and wets. Each IZZE IRTS sensor reads 16 bands across the tread. I built the harness, soldered the connections and wrote the M1 code to get both sensors working on EV26.",
+              "Each front tyre has an IZZE IRTS sensor that reads 16 temperature bands across the tread. That lets us compare the inside edge, centre and outside edge of the tyre.",
+              "I built the harness and wrote the M1 code to read both sensors.",
             ],
             details: [
               {
@@ -272,9 +274,9 @@
             title: "Wiring harness and dash",
             layout: "feature",
             notes: [
-              "I rerouted five wires in EV26's harness to the C125 dash. Two carry accelerator pedal position, two carry steering angle and one carries front brake pressure.",
-              "On the dash, my code sends the raw voltages and the rotary dial reading over CAN. On the M1, it applies each sensor's calibration and flags missing or out-of-range readings.",
-              "As the driver turns the wheel, one steering voltage rises while the other falls. After calibration, both should give the same angle. I checked that the M1 flags a mismatch and that it discards the last pedal reading if the dash stops sending updates.",
+              "Midway through the year, I helped the electrical team overhaul EV26's wiring. We pulled the entire harness out of the car and reworked much of it.",
+              "I rerouted at least five sensors to the MoTeC C125 dash and wrote the dash configuration to send all their readings back to the M1 ECU over CAN.",
+              "We ended up with one of UQ Racing's cleanest wiring harnesses.",
             ],
             details: [
               {
@@ -293,11 +295,11 @@
         resume: {
           title: "Driverless car",
           bullets: [
-            "Wrote CUDA code to remove ground points from LiDAR scans and detect cones in ROS 2.",
-            "Built the team’s 3D labelling tool to measure cone detection precision, recall and position error.",
-            "Updated the M1 state machine to record the first fault so the team can trace emergency stops.",
-            "Rewrote the dash menus for the D-pad and synchronised the C125 and M1 over CAN.",
-            "Simulated tyre grip, prototyped torque vectoring and worked on steering and speed control.",
+            "Wrote CUDA code to filter LiDAR scans and cluster points for cone detection in ROS 2.",
+            "Built a 3D labelling tool and a scorer for cone detection precision, recall and position error.",
+            "Fixed duplicate speed reductions and made the M1 retain the first fault during an emergency stop.",
+            "Wrote the D-pad menu logic in M1 and built a C125 dash map of cones and the planned path.",
+            "Prototyped torque vectoring and fixed how the simulator models a car sliding through a spin.",
           ],
         },
         caption: "Autonomous · A48",
@@ -313,41 +315,48 @@
             image: "cars/setup.webp",
             width: 1600, height: 960,
             alt: "The Drive Setup menu with Mission highlighted above Tyres, Torque map, Traction control and Regeneration.",
-            caption: "AV26’s setup menu, controlled from the D-pad.",
+            caption: "Drive Setup on the C125. Ned Lane designed the screen. I wrote the menu logic.",
           },
         ],
         topics: [
           {
             title: "Perception",
-            comparison: true,
+            wide: true,
             recordings: true,
             notes: [
-              "AV26's LiDAR picks up the road as well as the cones. The CUDA code I wrote filters each scan, removes the ground points and groups the remaining points into possible cones.",
-              "The team uses a 3D labelling tool I built to check the detector against recorded scans. A real cone beyond the area we'd labelled could count as a false positive. The tool now records how far we've checked and scores only that part of each scan.",
-              "On a tight bend, a cone can be close to the car but a long way ahead along the track. I recreated the Lakeside test course in the simulator and compared when each cone first appeared on the planner's map. On the bends, the simulator mapped cones earlier than the car did.",
+              "In May, I wrote the CUDA code that AV26 used at competition to filter LiDAR scans and group points into possible cones.",
+              "My code divides the scan into a grid so the GPU can search neighbouring cells in parallel. Once it finds a cluster above the road, it checks the points around the base to see whether the cluster is the right size for a cone.",
+              "I built a 3D tool for marking cones in recorded scans and a separate program to score the detector. It counts missed cones and false detections, then measures how far each detection is from its matching label.",
+              "In July, the team used the scoring tool to compare three cone detectors. The version adapted from my CUDA code scored best.",
             ],
           },
           {
             title: "Vehicle control",
             notes: [
-              "AV26's planner picks a line through the cones. I worked on the software that steers the car along that line and lowers its target speed if it runs wide.",
-              "My changes to the MoTeC state machine preserve the first fault the car detects, so the team can trace what triggered an emergency stop.",
+              "I found that AV26's path follower could cut the target speed twice for one wide corner. The same error affected both the limit for that section and the limit for the whole lap. I changed the controller to use the lower of the two.",
+              "I also found that a gap in position data could count as time spent following the line. I changed the controller to wait for a continuous stretch of good tracking before raising the limit again.",
+              "At a November test day, I made the radius of AV26's Skidpad path adjustable. Between runs I varied the radius, cornering speed limit and rear motor speed limit.",
+              "The car's selected event shares a byte in a CAN message with several status flags. I fixed the decoder so changing a flag couldn't change which event the controller thought it was running.",
+              "One fault can trigger several more as the car stops. I changed the M1 state machine to keep a record of the first fault, so we can trace what started an emergency stop.",
             ],
           },
           {
             title: "Vehicle dynamics",
             notes: [
-              "In UQ Racing's simulator, I worked on modelling how the car corners, slides and spins as tyre grip changes. That work also covered how suspension movement affects the simulated accelerometer readings.",
-              "My torque vectoring prototype uses the curvature of the track ahead to calculate how to split torque between the left and right wheels.",
+              "My torque vectoring prototype uses the curvature of the track ahead to calculate how to split torque between the left and right wheels. It reports the split without driving the motors.",
+              "Since competition, I've been working on our simulator. I added a way to recreate tracks from recorded laps, cone positions and aerial photos. The photos let me trace the edges of the road even where the car weaves through a slalom.",
+              "During a spin, a car can slide sideways even when its forward speed drops to zero. Our simulator used to stop the slide at that point. I changed the model to check how fast each axle is moving sideways and added a test that puts the car into a spin.",
+              "I also changed how the simulated accelerometer samples suspension movement. Using only the last part of each sample could make a descent look like a climb. It now averages the acceleration over the full interval.",
             ],
           },
           {
-            title: "From AUX buttons to a D-pad",
+            title: "The D-pad and dash",
             wide: true,
             notes: [
-              "To change the torque map, we scroll to it with the D-pad, use left and right to choose a setting and press the centre button to confirm.",
-              "I rewrote the menu logic in MoTeC M1 for the switch from AUX buttons to the D-pad and generated the layouts for the C125 dash.",
-              "At first, the dash and controller counted button presses separately. One missed press could leave them a row apart. The dash already knew which row was on screen, so I had it send that row back to the controller over CAN.",
+              "I wrote the MoTeC M1 code for AV26's D-pad menus. With the car idle, we can highlight the torque map, press the centre button to edit it, cycle through the options with left and right, then press the centre button again to save.",
+              "I tested every sequence of three button presses in a Python model of the menu. If I moved to a new row and pressed the centre button straight away, the menu could pick up the previous row's value. I fixed it by moving the cursor before reading the setting.",
+              "My code also used to treat a button held down at startup as a new press. I changed it to wait for a release and a fresh press before opening a setting, both at startup and if the CAN link drops out and comes back.",
+              "I also built a map for the C125 dash. It keeps the car in the centre and shows the cones and planned path around it. I wrote a ROS 2 node to send the map over CAN and tested the display in MoTeC's simulator.",
             ],
           },
         ],

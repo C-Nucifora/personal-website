@@ -466,7 +466,7 @@ ${body}
     </div>`;
   }
 
-  function carTopic(topic, map, replays) {
+  function carTopic(topic, replays) {
     if (topic.layout === "overview")
       return `<header class="car-overview">${notes(topic)}${carDetails(topic.details)}</header>`;
     const copy = `<div class="case-notes${topic.wide ? " car-wide" : ""}">
@@ -474,29 +474,10 @@ ${body}
               ${topic.wide ? `<div>${notes(topic)}</div>` : notes(topic)}
             </div>`;
     if (!topic.layout) return copy +
-      (topic.comparison ? lapComparison(map) : "") +
       (topic.recordings && replays.length ? replayCarousel(replays) : "");
     return `<section class="car-${esc(topic.layout)}">
       ${copy}${topic.details ? carDetails(topic.details) : ""}
     </section>`;
-  }
-
-  function lapComparison(map) {
-    return `<figure id="lakeside" aria-label="Lakeside map comparison">
-      ${map}
-      <div class="lap-controls" hidden>
-        <button type="button" aria-controls="lap-map">Play lap</button>
-        <input type="range" min="0" max="82.3" step="0.1" value="0" aria-label="Distance along the course">
-        <span aria-hidden="true">0.0 m</span>
-      </div>
-      <figcaption>
-        <ol>
-          <li>Simulation <strong>37–43 m ahead</strong></li>
-          <li>Car replay <strong>11–13 m ahead</strong></li>
-        </ol>
-        <p>The simulator mapped the three highlighted cones from a standstill. In the car replay, they appeared mid-turn. Distances follow the track. The marker moves at constant speed in this reconstruction.</p>
-      </figcaption>
-    </figure>`;
   }
 
   function carPair(cars, preview = false) {
@@ -695,7 +676,7 @@ ${body}
       throw new Error(`No project page renderer for ${p.id}`);
     },
 
-    teamPage(CN, replays, map) {
+    teamPage(CN, replays) {
       const team = CN.racing;
       return sitePage(CN, {
         href: team.href,
@@ -703,9 +684,7 @@ ${body}
         description: team.summary,
         back: `./#${team.id}`,
         backLabel: "Back to work",
-        styles: ["lakeside.css"],
-        script: '<script src="lakeside.js"></script>' +
-          (replays.length ? '<script type="module" src="recording.mjs"></script>' : ""),
+        script: replays.length ? '<script type="module" src="recording.mjs"></script>' : "",
         illustration: carPair(team.renders),
         body: `<div class="car-links">
           <a href="${esc(team.cars)}">Explore UQ Racing's cars</a>
@@ -714,7 +693,7 @@ ${body}
         ${join(team.renders, (car) => `<section class="car-story" id="${carId(car)}" aria-labelledby="${carId(car)}-h">
           <h2 id="${carId(car)}-h">${esc(car.model)}</h2>
           <div class="car-topics">
-            ${join(car.topics, (topic) => carTopic(topic, map, replays))}
+            ${join(car.topics, (topic) => carTopic(topic, replays))}
             ${car.details ? carDetails(car.details) : ""}
           </div>
         </section>`)}`,

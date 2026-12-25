@@ -35,12 +35,6 @@ proportions. Keep the template measurements out of the wiring harness
 crop. The AV26 section uses WebP copies of the launch cockpit photo and
 the C125 setup screen.
 
-The Lakeside figure uses the 30 September course line and 59 cone positions.
-The triangles mark source cones 22, 50 and 53. Distances are measured along
-the course. The blue arc covers the approximate stretch where those cones
-first appeared on the car's map. The animation runs at constant speed and
-doesn't reproduce the car's lap time.
-
 ## Links
 
 - On the homepage, Skip to content targets `#main`. The LiDAR skip link
@@ -77,7 +71,7 @@ Keep the camera file outside the repository and strip metadata from `christian.j
 Edit `featured` to choose the order of Selected work. The `uq-racing` entry
 uses `racing` directly and links to `uq-racing.html`. The car renders and
 the link back to `#uq-racing` use the same entry. AV26's perception section
-contains the cone detection work, Lakeside comparison and LiDAR replays.
+contains the cone detection work and the LiDAR replays.
 The M1 Toolchain preview shares the off-throttle example with
 `/work/m1.html`. Its second link goes directly to the repository.
 The NFC business card spans the next row. Its two Altium renders in `nfc/`
@@ -194,7 +188,7 @@ off screen cancels an unfinished transfer. Switching themes repaints the
 current frame, even when paused. The simulated scan also starts with a still.
 
 The AV26 perception topic on the UQ Racing page places the LiDAR recordings
-(`uq-racing.html#recordings`) just after the Lakeside comparison. The carousel
+(`uq-racing.html#recordings`) directly below its notes. The carousel
 draws a scan for the selected run in the active theme. Standalone replay
 pages also show the themed still before Play. The build
 prefers a scan with visible blue and yellow cones and a recorded planner path
@@ -325,10 +319,12 @@ only the start date for an open role.
   specific source revisions.
 - The DataAnnotation entry gives the contract start date and omits private
   assignments and clients.
-- The AV26 Perception section on the UQ Racing page explains how the team
-  scores cone detections in labelled areas. Vehicle dynamics describes the
-  torque vectoring prototype in the simulator. Keep team source files,
-  calibration details and benchmark data private.
+- The EV26 section covers sensor integration and the midyear harness
+  rebuild. The AV26 section distinguishes the competition software from
+  prototypes and simulator work. Keep team source files, calibration
+  details and benchmark data private.
+- The 2026 season ended on 10 December. The vehicle dynamics section
+  identifies the simulator work that followed competition.
 - Only the simulated hero shows a caption. The UQ Racing entry links to the recordings.
 
 ## Behaviour and checks
